@@ -745,6 +745,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   font-variant-numeric:tabular-nums;
 }
 .caseta-bizum-num strong.is-pendiente{ font-family:var(--body); font-size:15px; font-weight:700; color:var(--white-faint); letter-spacing:0; }
+.caseta-bizum-label{ margin-top:18px; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--white-faint); }
+.caseta-bizum-label + .caseta-bizum-num{ margin-top:6px; }
 .caseta-pasos{ display:grid; gap:14px; counter-reset:paso; }
 .caseta-pasos li{
   counter-increment:paso;
@@ -1135,13 +1137,14 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <p class="caseta-forma-quien">Donaciones</p>
         <h3>Colabora por Bizum</h3>
         <p class="caseta-texto" style="margin-top:10px">Rápido y desde el móvil. Cualquier cantidad suma, y <strong>desde 20 €</strong> tu nombre va al mural.</p>
+        <p class="caseta-bizum-label">Código Bizum del club</p>
         <div class="caseta-bizum-num">
-          <strong id="bizumNumero" class="is-pendiente">Número de Bizum pendiente</strong>
+          <strong id="bizumNumero" class="is-pendiente">Código pendiente</strong>
           <button class="caseta-btn caseta-btn-ghost" type="button" id="btnCopiarBizum" style="display:none">Copiar</button>
         </div>
       </div>
       <ol class="caseta-pasos">
-        <li><span>Haz un Bizum al número del club por la cantidad que quieras. <strong>Con 20 € o más</strong>, tu nombre irá al mural.</span></li>
+        <li><span>Abre Bizum en tu móvil y entra en <strong>«Donar»</strong> (donaciones a entidades). Introduce el <strong>código del club</strong> y la cantidad que quieras. <strong>Con 20 € o más</strong>, tu nombre irá al mural.</span></li>
         <li><span>Si aportas 20 € o más, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu empresa o el de tu entidad.<br><span class="caseta-concepto">Ej.: Familia Garcia Puig</span></span></li>
         <li><span>Tu nombre aparecerá en el <strong>mural de la pared principal de la caseta</strong>, junto al nombre y el escudo del club. Todos los nombres, del mismo tamaño. Las aportaciones de menos de 20 € también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural.</span></li>
       </ol>
@@ -1287,8 +1290,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
      aporta una, se cambia conseguido:false por conseguido:true (y si se
      quiere, quien:"Nombre" para darle las gracias). El porcentaje de la
      barra de colaboraciones se calcula solo.
-   - BIZUM_NUMERO: número (o código) de Bizum del club. Vacío = se
-     muestra "Número de Bizum pendiente".
+   - BIZUM_CODIGO: código Bizum de donaciones del club (5 cifras, cuenta
+     del club en BBVA). Vacío = se muestra "Código pendiente".
    ============================================================ */
 const OBJETIVO_EUROS = 2000;
 const MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
@@ -1299,7 +1302,7 @@ const donacionesCaseta = [
   { euros: 5 },
 ];
 const RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
-const BIZUM_NUMERO = "";
+const BIZUM_CODIGO = "";
 
 /* Fases de la obra. "avance" es el % hecho de cada fase (0 a 100) y
    "fecha" la fecha estimada (texto libre). La barra de consecución
@@ -1487,18 +1490,18 @@ document.addEventListener("keydown", e => { if(e.key === "Escape") visor.hidden 
 
 
 function pintarBizum(){
-  if(!BIZUM_NUMERO) return;
+  if(!BIZUM_CODIGO) return;
   const num = document.getElementById("bizumNumero");
   const btn = document.getElementById("btnCopiarBizum");
-  num.textContent = BIZUM_NUMERO;
+  num.textContent = BIZUM_CODIGO;
   num.classList.remove("is-pendiente");
   btn.style.display = "";
   btn.addEventListener("click", async () => {
     try{
-      await navigator.clipboard.writeText(BIZUM_NUMERO.replace(/\s/g, ""));
+      await navigator.clipboard.writeText(BIZUM_CODIGO.replace(/\s/g, ""));
       btn.textContent = "¡Copiado!";
       setTimeout(() => { btn.textContent = "Copiar"; }, 2000);
-    }catch(e){ /* sin portapapeles: el número ya se ve en pantalla */ }
+    }catch(e){ /* sin portapapeles: el código ya se ve en pantalla */ }
   });
 }
 pintarBizum();
