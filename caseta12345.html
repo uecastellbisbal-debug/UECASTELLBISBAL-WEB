@@ -1685,7 +1685,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
    - BIZUM_CODIGO: código Bizum de donaciones del club (5 cifras, cuenta
      del club en BBVA). Vacío = se muestra "Código pendiente".
    ============================================================ */
-const OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
+const RENDER_CASETA = [];   // funciones que pintan datos; se ejecutan cuando llegan los datos de la hoja
+let OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
 /* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
    El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
 const presupuestoCaseta = [
@@ -1705,17 +1706,17 @@ const sobranteCaseta = {
   euros: 500,
   texto: "El importe sobrante se dedicará a posibles derramas o a productos y especies no conseguidos.",
 };
-const MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
+let MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
 // EJEMPLO: estas tres donaciones son de prueba; borrarlas al empezar de verdad.
 const donacionesCaseta = [
   { euros: 50, ejemplo: true },
   { euros: 20, ejemplo: true },
   { euros: 5,  ejemplo: true },
 ];
-const RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
-const BIZUM_CODIGO = "";
+let RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
+let BIZUM_CODIGO = "";
 // fecha de la última vez que se actualizaron donaciones, necesidades o fases
-const ULTIMA_ACTUALIZACION = "28/11/2026";
+let ULTIMA_ACTUALIZACION = "28/11/2026";
 
 /* Equipo del proyecto ("Quién está detrás"). Nombre y rol; publicar
    solo con su permiso. Vacío = "Muy pronto…". */
@@ -1853,7 +1854,7 @@ function pintarMeta(){
     llenar();
   }
 }
-pintarMeta();
+RENDER_CASETA.push(pintarMeta);
 
 const ICONO_CALENDARIO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
 
@@ -1897,7 +1898,7 @@ function pintarFases(){
     llenar();
   }
 }
-pintarFases();
+RENDER_CASETA.push(pintarFases);
 
 const ICONO_CAMARA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
@@ -1946,7 +1947,7 @@ function pintarBizum(){
     }catch(e){ /* sin portapapeles: el código ya se ve en pantalla */ }
   });
 }
-pintarBizum();
+RENDER_CASETA.push(pintarBizum);
 
 function pintarAutorizadas(){
   const cont = document.getElementById("autorizadasLista");
@@ -1960,19 +1961,19 @@ function pintarAutorizadas(){
     return `<span class="caseta-autorizada"><span class="caseta-autorizada-ini">${escaparHTML(ini)}</span>${escaparHTML(n.trim())}</span>`;
   }).join("");
 }
-pintarAutorizadas();
+RENDER_CASETA.push(pintarAutorizadas);
 
 /* ---------- contador de colaboradores y última actualización ---------- */
-(function(){
+RENDER_CASETA.push(function(){
   const n = donacionesCaseta.length + necesidadesCaseta.filter(x => x.conseguido).length;
   document.getElementById("contadorColaboradores").innerHTML = n
     ? `Ya somos <b>${n}</b> ${n === 1 ? "colaborador" : "colaboradores"}`
     : "¡Sé el primero en colaborar!";
   document.getElementById("ultimaActualizacion").textContent = ULTIMA_ACTUALIZACION ? `Actualizado el ${ULTIMA_ACTUALIZACION}` : "";
-})();
+});
 
 /* ---------- necesidades: "ver todas" en el móvil ---------- */
-(function(){
+RENDER_CASETA.push(function(){
   const lista = document.getElementById("necesidadesLista");
   const btn = document.getElementById("btnVerNecesidades");
   const total = necesidadesCaseta.length;
@@ -1984,10 +1985,10 @@ pintarAutorizadas();
   };
   btn.addEventListener("click", () => { lista.classList.toggle("is-recogida"); pinta(); });
   pinta();
-})();
+});
 
 /* ---------- equipo del proyecto ---------- */
-(function(){
+RENDER_CASETA.push(function(){
   const cont = document.getElementById("equipoLista");
   const gente = equipoProyecto.filter(p => p && p.nombre);
   if(!gente.length){
@@ -1998,7 +1999,7 @@ pintarAutorizadas();
     const ini = p.nombre.trim().split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
     return `<div class="caseta-equipo-persona"><span class="caseta-equipo-ini">${escaparHTML(ini)}</span><div><strong>${escaparHTML(p.nombre)}</strong>${p.rol ? `<span>${escaparHTML(p.rol)}</span>` : ""}</div></div>`;
   }).join("");
-})();
+});
 
 /* ---------- botón fijo "Quiero aportar" (móvil) ----------
    Aparece al pasar la portada y se esconde cuando ya se ve el apartado
@@ -2061,7 +2062,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- «¿En qué invertiremos el dinero?» ---------- */
-(function(){
+RENDER_CASETA.push(function(){
   const modal = document.getElementById("modalPresupuesto");
   const subtotal = presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0);
   const sobrante = Number(sobranteCaseta.euros) || 0;
@@ -2103,7 +2104,7 @@ document.addEventListener("keydown", e => {
   btn.addEventListener("focus", abrir);
   btn.addEventListener("blur", cerrar);
   document.addEventListener("keydown", e => { if(e.key === "Escape") wrap.classList.remove("is-abierto"); });
-})();
+});
 
 /* ---------- formulario "Escríbenos" ---------- */
 const modalContacto = document.getElementById("modalContacto");
@@ -2288,6 +2289,113 @@ if("IntersectionObserver" in window){
   revealEls.forEach(el => el.classList.add("is-visible"));
 }
 
+
+/* ============================================================
+   DATOS DESDE GOOGLE SHEETS
+   ------------------------------------------------------------
+   Mismo Google Sheet que el resto de la web. Cada pestaña de la
+   caseta se lee como CSV publicado; solo hay que poner su gid
+   (el número que sale en la dirección al abrir la pestaña:
+   ...#gid=123456789). Pestaña sin gid = se usan los datos de
+   ejemplo escritos arriba en esta página.
+   ============================================================ */
+const SHEET_CASETA = "https://docs.google.com/spreadsheets/d/e/2PACX-1vReBRASG82d__O1Pj4WbSjIuVlSk4oViN0mYSoZ-wjQmubwFjLBlqb17GyLoGyHx9NeqTNKEm6ugbyj/pub";
+const GID_CASETA = {
+  config:      "",   // pestaña CASETA_CONFIG       (clave | valor)
+  donaciones:  "",   // pestaña CASETA_DONACIONES   (fecha | importe | nombre_mural | via)
+  necesidades: "",   // pestaña CASETA_NECESIDADES  (tipo | necesidad | detalle | conseguido | quien)
+  fases:       "",   // pestaña CASETA_FASES        (fase | nombre | texto | fecha | avance)
+  presupuesto: "",   // pestaña CASETA_PRESUPUESTO  (concepto | importe)
+  equipo:      "",   // pestaña CASETA_EQUIPO       (nombre | rol | autorizado_efectivo)
+};
+
+function csvCaseta(texto){
+  const filas = [];
+  let fila = [], campo = "", comillas = false;
+  const t = texto.replace(/^﻿/, "").replace(/\r\n/g, "\n");
+  for(let i = 0; i < t.length; i++){
+    const c = t[i];
+    if(comillas){
+      if(c === '"'){ if(t[i + 1] === '"'){ campo += '"'; i++; } else comillas = false; }
+      else campo += c;
+    }else if(c === '"') comillas = true;
+    else if(c === ","){ fila.push(campo); campo = ""; }
+    else if(c === "\n"){ fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+    else campo += c;
+  }
+  if(campo !== "" || fila.length){ fila.push(campo); filas.push(fila); }
+  const cab = (filas.shift() || []).map(h => h.trim().toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "_"));
+  return filas.filter(f => f.some(v => v.trim() !== ""))
+              .map(f => Object.fromEntries(cab.map((h, i) => [h, (f[i] || "").trim()])));
+}
+// "1.234,50 €", "50", "50€", "30 %" -> número
+function numCaseta(v){
+  const s = String(v || "").replace(/[€%\s]/g, "");
+  if(!s) return 0;
+  const n = s.includes(",") ? Number(s.replace(/\./g, "").replace(",", ".")) : Number(s.replace(/\.(?=\d{3}(\D|$))/g, ""));
+  return isFinite(n) ? n : 0;
+}
+// sí / si / x / true / 1 / conseguido / ok -> true
+function siCaseta(v){
+  return /^(si|sí|s|x|true|1|ok|conseguido|hecho|yes)$/i.test(String(v || "").trim());
+}
+function reemplazar(arr, nuevos){ arr.splice(0, arr.length, ...nuevos); }
+
+async function cargarDatosCaseta(){
+  const pedir = async gid => {
+    if(!gid) return null;
+    const url = `${SHEET_CASETA}?gid=${gid}&single=true&output=csv&cb=${Date.now()}`;
+    const r = await fetch(url, { cache:"no-store" });
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return csvCaseta(await r.text());
+  };
+  const claves = Object.keys(GID_CASETA);
+  const resultados = await Promise.allSettled(claves.map(k => pedir(GID_CASETA[k])));
+  const d = {};
+  claves.forEach((k, i) => { if(resultados[i].status === "fulfilled") d[k] = resultados[i].value; });
+
+  if(d.config){
+    const c = Object.fromEntries(d.config.map(f => [String(f.clave || "").toLowerCase(), f.valor]));
+    if(c.objetivo_euros) OBJETIVO_EUROS = numCaseta(c.objetivo_euros);
+    if(c.minimo_mural) MINIMO_MURAL_EUROS = numCaseta(c.minimo_mural);
+    if(c.bizum_codigo !== undefined) BIZUM_CODIGO = c.bizum_codigo;
+    if(c.ultima_actualizacion) ULTIMA_ACTUALIZACION = c.ultima_actualizacion;
+    if(c.sobrante_euros) sobranteCaseta.euros = numCaseta(c.sobrante_euros);
+    if(c.sobrante_texto) sobranteCaseta.texto = c.sobrante_texto;
+  }
+  if(d.donaciones){
+    reemplazar(donacionesCaseta, d.donaciones
+      .filter(f => numCaseta(f.importe) > 0)
+      .map(f => ({ euros: numCaseta(f.importe), nombre: f.nombre_mural || "" })));
+  }
+  if(d.necesidades){
+    reemplazar(necesidadesCaseta, d.necesidades.filter(f => f.necesidad).map(f => ({
+      tipo: /serv/i.test(f.tipo) ? "servicio" : "especie",
+      cosa: f.necesidad, detalle: f.detalle || "",
+      conseguido: siCaseta(f.conseguido), quien: f.quien || "",
+    })));
+  }
+  if(d.fases){
+    reemplazar(fasesCaseta, d.fases.filter(f => f.nombre).map(f => ({
+      nombre: f.nombre, texto: f.texto || "", fecha: f.fecha || "", avance: numCaseta(f.avance),
+    })));
+  }
+  if(d.presupuesto){
+    reemplazar(presupuestoCaseta, d.presupuesto.filter(f => f.concepto).map(f => ({ concepto: f.concepto, euros: numCaseta(f.importe) })));
+  }
+  if(d.equipo){
+    reemplazar(equipoProyecto, d.equipo.filter(f => f.nombre).map(f => ({ nombre: f.nombre, rol: f.rol || "" })));
+    reemplazar(personasAutorizadas, d.equipo.filter(f => f.nombre && siCaseta(f.autorizado_efectivo)).map(f => f.nombre));
+  }
+  RECAUDADO_EUROS = donacionesCaseta.reduce((s, x) => s + (Number(x.euros) || 0), 0);
+}
+
+// se pinta todo cuando llegan los datos (o, como mucho, a los 5 s con los de ejemplo)
+Promise.race([
+  cargarDatosCaseta().catch(e => console.warn("Caseta: no se pudieron leer los datos de la hoja", e)),
+  new Promise(r => setTimeout(r, 5000)),
+]).finally(() => RENDER_CASETA.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }));
 </script>
 </body>
 </html>
