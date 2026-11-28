@@ -475,6 +475,43 @@ ul{ list-style:none; }
 .caseta-card .caseta-lista{ margin-top:14px; }
 .caseta-card .caseta-lista li{ font-size:13.5px; }
 
+/* "Para quién": imagen en segundo plano, como la portada */
+.caseta-quien-fondo{ position:relative; overflow:hidden; isolation:isolate; }
+.caseta-quien-fondo::before{
+  content:"";
+  position:absolute; inset:0;
+  background:var(--quien-foto) center 40%/cover no-repeat;
+  opacity:0.6;
+  z-index:-2;
+}
+.caseta-quien-fondo::after{
+  content:"";
+  position:absolute; inset:0;
+  /* oscurece arriba para el título y funde a negro abajo, igual que la portada */
+  background:
+    linear-gradient(180deg, var(--black) 0%, rgba(5,5,5,0.55) 22%, rgba(5,5,5,0.35) 55%, rgba(5,5,5,0.75) 85%, var(--black) 100%);
+  z-index:-1;
+}
+.caseta-quien-fondo .caseta-card{
+  background:rgba(14,14,16,0.72);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+.caseta-quien-nota{ margin-top:14px; text-align:right; color:var(--white-faint); font-size:11.5px; }
+@media (max-width:900px){
+  /* en el móvil la panorámica se vería muy ampliada: cada tarjeta lleva su escena */
+  .caseta-quien-fondo::before{ display:none; }
+  .caseta-quien-fondo::after{ display:none; }
+  .caseta-quien-fondo .caseta-card{
+    background:
+      linear-gradient(180deg, rgba(14,14,16,0.45) 0%, rgba(14,14,16,0.82) 45%, rgba(14,14,16,0.92) 100%),
+      var(--card-foto) center 30%/cover no-repeat;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .caseta-quien-fondo .caseta-card .caseta-card-icono{ margin-top:70px; }
+}
+
 /* fases */
 .caseta-fases{
   margin-top:40px;
@@ -1047,13 +1084,13 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 </section>
 
 <!-- ============ PARA QUIÉN ============ -->
-<section class="section reveal" id="para-quien">
+<section class="section reveal caseta-quien-fondo" id="para-quien" style="--quien-foto:url('assets/caseta/para-quien.jpg')">
   <div class="wrap">
     <p class="section-eyebrow">Para quién</p>
     <h2 class="section-title">Un espacio para todo el club</h2>
 
     <div class="caseta-cards">
-      <article class="caseta-card">
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-equipos.jpg')">
         <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>
         <h3>Equipos</h3>
         <p>Un lugar propio para preparar los partidos y hacer piña.</p>
@@ -1063,7 +1100,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
           <li>Comidas y celebraciones de equipo</li>
         </ul>
       </article>
-      <article class="caseta-card">
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-familias.jpg')">
         <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M14 20c0-2.6 1.4-4.5 3.5-4.5S22 17.4 22 20"/></svg></div>
         <h3>Familias</h3>
         <p>Un sitio donde esperar, conocerse y sentirse parte del club.</p>
@@ -1073,7 +1110,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
           <li>Información del club en un mismo lugar</li>
         </ul>
       </article>
-      <article class="caseta-card">
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-aficionados.jpg')">
         <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M4 11h16"/><path d="M9 7h6"/><path d="M10 16h4"/></svg></div>
         <h3>Aficionados</h3>
         <p>La sede social de la grada, antes y después de cada partido.</p>
@@ -1084,6 +1121,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         </ul>
       </article>
     </div>
+    <p class="caseta-quien-nota">Imágenes ilustrativas</p>
   </div>
 </section>
 
