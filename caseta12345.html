@@ -841,6 +841,14 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-aviso p{ color:var(--white-dim); font-size:13.5px; line-height:1.6; }
 .caseta-aviso strong{ color:var(--white); }
 
+.caseta-proyecto-claves{
+  margin-top:32px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px 28px;
+  max-width:900px;
+}
+@media (max-width:760px){ .caseta-proyecto-claves{ grid-template-columns:1fr; } }
 /* muro de la sede social */
 .caseta-muro-claves{
   margin-top:32px;
@@ -1013,6 +1021,26 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
     <div class="caseta-acciones">
       <a class="caseta-btn" href="#colaborar">Quiero colaborar</a>
       <a class="caseta-btn caseta-btn-ghost" href="#proyecto">Cómo está y cómo quedará</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EL PROYECTO (alcance y objetivo) ============ -->
+<section class="section reveal" id="el-proyecto">
+  <div class="wrap">
+    <p class="section-eyebrow">El proyecto</p>
+    <h2 class="section-title">La histórica caseta del club, como sede social</h2>
+    <p class="caseta-texto">La caseta del campo lleva décadas formando parte de la vida de la UE. Este proyecto quiere darle una segunda vida, sin construir nada nuevo: aprovechando el edificio que ya forma parte del campo.</p>
+
+    <div class="caseta-proyecto-claves">
+      <div class="caseta-compromiso">
+        <h3>Alcance</h3>
+        <p>Rehabilitar la caseta existente por dentro y por fuera, poner al día lo imprescindible y equiparla para que se pueda usar durante toda la temporada.</p>
+      </div>
+      <div class="caseta-compromiso">
+        <h3>Objetivo</h3>
+        <p>Que la UE Castellbisbal tenga, por fin, una sede social propia en su campo: un lugar estable, cuidado y gestionado con normas claras.</p>
+      </div>
     </div>
   </div>
 </section>
