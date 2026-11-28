@@ -1046,6 +1046,20 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 /* ============================================================
    MEJORAS DE LA REVISIÓN
    ============================================================ */
+/* presupuesto */
+.caseta-presupuesto-enlace{
+  margin-top:12px; padding:0; border:0; background:none; cursor:pointer;
+  font-family:var(--body); font-size:13.5px; text-align:left;
+}
+.caseta-presupuesto{ width:100%; margin-top:18px; border-collapse:collapse; font-size:14px; }
+.caseta-presupuesto th, .caseta-presupuesto td{ padding:10px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.caseta-presupuesto thead th{ font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:rgba(245,245,243,0.55); padding-top:0; }
+.caseta-presupuesto td{ color:var(--white-dim); line-height:1.5; }
+.caseta-presupuesto td:last-child, .caseta-presupuesto th:last-child{ text-align:right; white-space:nowrap; padding-left:16px; font-variant-numeric:tabular-nums; }
+.caseta-presupuesto td:last-child{ color:var(--white); font-weight:700; }
+.caseta-presupuesto tfoot th, .caseta-presupuesto tfoot td{ border-bottom:0; border-top:2px solid var(--lilac); padding-top:14px; font-family:var(--display); font-weight:400; font-size:18px; color:var(--white); text-transform:uppercase; }
+.caseta-presupuesto tfoot td{ color:var(--lilac-light) !important; }
+.caseta-presupuesto-nota{ font-size:13px; }
 /* contador de colaboradores y última actualización */
 .caseta-estado{ margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
 .caseta-contador{
@@ -1307,6 +1321,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <div class="caseta-barra" role="img" id="metaBarraWrap" aria-label="Recaudación"><i id="metaBarra"></i></div>
         <div class="caseta-necesidades" id="donacionesLista"></div>
         <p class="caseta-meta-nota">Aportaciones económicas de empresas, entidades, personas y familias, sobre un objetivo de <span id="metaObjetivoTexto"></span>. Todo suma: desde 20 €, con tu nombre en el mural; las aportaciones menores también se aceptan, aunque no aparecen en el mural.</p>
+        <button class="caseta-enlace caseta-presupuesto-enlace" type="button" id="btnPresupuesto">¿En qué invertiremos el dinero? →</button>
       </div>
       <div class="caseta-meta">
         <div class="caseta-meta-cab">
@@ -1499,6 +1514,24 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   </div>
 </div>
 
+<div class="caseta-modal" id="modalPresupuesto" hidden role="dialog" aria-modal="true" aria-labelledby="modalPresupuestoTitulo">
+  <div class="caseta-modal-caja">
+    <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+    <p class="caseta-forma-quien">Inversión teórica estimada</p>
+    <h3 id="modalPresupuestoTitulo">¿En qué invertiremos el dinero?</h3>
+    <table class="caseta-presupuesto">
+      <thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead>
+      <tbody id="presupuestoFilas"></tbody>
+      <tfoot><tr><th scope="row">Total</th><td id="presupuestoTotal"></td></tr></tfoot>
+    </table>
+    <p class="caseta-modal-intro caseta-presupuesto-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto.</p>
+    <div class="caseta-form-acciones">
+      <a class="caseta-btn" href="#donar" data-cerrar-modal>Quiero aportar</a>
+      <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="caseta-modal" id="modalContacto" hidden role="dialog" aria-modal="true" aria-labelledby="modalContactoTitulo">
   <div class="caseta-modal-caja">
     <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
@@ -1606,6 +1639,20 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
      del club en BBVA). Vacío = se muestra "Código pendiente".
    ============================================================ */
 const OBJETIVO_EUROS = 2000;
+/* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
+   El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
+const presupuestoCaseta = [
+  { concepto: "Mueble tipo cocina para el espacio de lavadora y fregadero",     euros: 260 },
+  { concepto: "Doble vitrina para trofeos y material de la historia del club", euros: 250 },
+  { concepto: "Dos mesas altas con 8 taburetes para la zona de charla y ocio", euros: 300 },
+  { concepto: "Material eléctrico (cableado, enchufes, pulsadores, etc.)",      euros: 100 },
+  { concepto: "Material de fontanería (tubo, codos y materiales necesarios)",   euros: 50 },
+  { concepto: "Climatización (frío y calor)",                                   euros: 150 },
+  { concepto: "Armario con cierre de seguridad para guardar ropa y material",   euros: 300 },
+  { concepto: "Mural para los nombres de los colaboradores",                    euros: 150 },
+  { concepto: "Neón con el texto «UE CASTELLBISBAL»",                           euros: 160 },
+  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 280 },
+];
 const MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
 // EJEMPLO: estas tres donaciones son de prueba; borrarlas al empezar de verdad.
 const donacionesCaseta = [
@@ -1960,6 +2007,16 @@ document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
   document.querySelectorAll(".caseta-modal:not([hidden])").forEach(cerrarModal);
 });
+
+/* ---------- «¿En qué invertiremos el dinero?» ---------- */
+(function(){
+  const modal = document.getElementById("modalPresupuesto");
+  document.getElementById("presupuestoFilas").innerHTML = presupuestoCaseta.map(p =>
+    `<tr><td>${escaparHTML(p.concepto)}</td><td>${fmtEuros(p.euros)}</td></tr>`).join("");
+  document.getElementById("presupuestoTotal").textContent =
+    fmtEuros(presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0));
+  document.getElementById("btnPresupuesto").addEventListener("click", () => abrirModal(modal));
+})();
 
 /* ---------- formulario "Escríbenos" ---------- */
 const modalContacto = document.getElementById("modalContacto");
