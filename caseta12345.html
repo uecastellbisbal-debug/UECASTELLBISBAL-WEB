@@ -747,6 +747,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-bizum-num strong.is-pendiente{ font-family:var(--body); font-size:15px; font-weight:700; color:var(--white-faint); letter-spacing:0; }
 .caseta-bizum-label{ margin-top:18px; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--white-faint); }
 .caseta-bizum-label + .caseta-bizum-num{ margin-top:6px; }
+.caseta-enlace{ color:var(--lilac-light); font-weight:700; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; transition:color .2s ease; }
+.caseta-enlace:hover{ color:var(--white); }
 .caseta-pasos{ display:grid; gap:14px; counter-reset:paso; }
 .caseta-pasos li{
   counter-increment:paso;
@@ -1146,7 +1148,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <ol class="caseta-pasos">
         <li><span>Abre Bizum en tu móvil y entra en <strong>«Donar»</strong> (donaciones a entidades). Introduce el <strong>código del club</strong> y la cantidad que quieras. <strong>Con 20 € o más</strong>, tu nombre irá al mural.</span></li>
         <li><span>Si aportas 20 € o más, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu empresa o el de tu entidad.<br><span class="caseta-concepto">Ej.: Familia Garcia Puig</span></span></li>
-        <li><span>Tu nombre aparecerá en el <strong>mural de la pared principal de la caseta</strong>, junto al nombre y el escudo del club. Todos los nombres, del mismo tamaño. Las aportaciones de menos de 20 € también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural.</span></li>
+        <li><span>Tu nombre aparecerá en el <strong>mural de la pared principal de la caseta</strong>, junto al nombre y el escudo del club. Todos los nombres, del mismo tamaño. Las aportaciones de menos de 20 € también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></span></li>
       </ol>
       <div class="caseta-aviso">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
