@@ -307,6 +307,20 @@ ul{ list-style:none; }
 .caseta-btn:hover{ background:var(--lilac-light); border-color:var(--lilac-light); transform:translateY(-2px); }
 .caseta-btn-ghost{ background:transparent; border-color:rgba(245,245,243,0.28); }
 .caseta-btn-ghost:hover{ background:rgba(245,245,243,0.06); border-color:var(--white); }
+/* todos los botones con el mismo tamaño y el texto centrado;
+   en el móvil ocupan todo el ancho (uno debajo de otro) */
+.caseta-btn{
+  width:230px;
+  max-width:100%;
+  min-height:48px;
+  justify-content:center;
+  text-align:center;
+  padding:12px 18px;
+  line-height:1.25;
+}
+@media (max-width:640px){
+  .caseta-btn{ width:280px; }
+}
 
 .caseta-texto{
   max-width:680px;
@@ -602,7 +616,7 @@ ul{ list-style:none; }
   flex-wrap:wrap;
 }
 .caseta-meta-cab > div{ min-width:0; flex:1 1 200px; }
-.caseta-btn-cab{ flex:none; padding:10px 16px; font-size:11.5px; }
+.caseta-btn-cab{ flex:none; }
 
 /* formulario de colaboración en servicios o especies */
 .caseta-modal{
@@ -979,8 +993,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   <div class="wrap">
     <p class="section-eyebrow">El proyecto</p>
     <h2 class="section-title">De histórica caseta a nuestra sede social</h2>
-    <p class="caseta-texto">La caseta forma parte de la historia del club, pero hoy no está a la altura de lo que somos. Queremos <strong>recuperarla y darle vida</strong>: que sea el lugar donde el club se reúne, donde se celebra, donde se espera, donde se crece.</p>
-    <p class="caseta-texto">Un proyecto hecho por y para la gente de la UE: con las manos de los voluntarios y el apoyo de quienes creen en el club.</p>
+    <p class="caseta-texto">La caseta forma parte de la historia del club, pero para que este proyecto sea una realidad, tenemos que <strong>recuperarla y darle vida</strong>: que sea el lugar donde el club se reúne, donde se celebra, donde se queda, donde se crece.</p>
+    <p class="caseta-texto">Un proyecto hecho por y para la gente de la UE: con las manos de los voluntarios y el apoyo de quienes quieran colaborar con el club.</p>
 
     <div class="caseta-dos">
       <div class="caseta-panel caseta-panel-fotos">
