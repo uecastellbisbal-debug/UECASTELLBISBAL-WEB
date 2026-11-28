@@ -703,6 +703,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-donaciones-vacio{ padding:12px 0 2px; border-top:1px solid var(--line); color:var(--white-faint); font-size:13.5px; }
 .caseta-necesidad-ok{ font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#4ade80; }
 
+.caseta-formas-unica{ grid-template-columns:1fr !important; }
+.caseta-formas-unica .caseta-forma > p{ max-width:760px; }
+.caseta-formas-unica .caseta-lista{ grid-template-columns:1fr 1fr; column-gap:32px; }
+@media (max-width:760px){ .caseta-formas-unica .caseta-lista{ grid-template-columns:1fr; } }
 .caseta-formas{
   margin-top:24px;
   display:grid;
@@ -1091,35 +1095,18 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </div>
     </div>
 
-    <div class="caseta-formas">
+    <div class="caseta-formas caseta-formas-unica">
       <article class="caseta-forma">
-        <p class="caseta-forma-quien">Empresas y comercios</p>
-        <h3>Patrocina la caseta</h3>
-        <p>Pon tu nombre en la sede social del club y llega a toda la familia de la UE.</p>
-        <ul class="caseta-lista">
-          <li>Aportación económica para la obra</li>
-          <li>Material, mano de obra o servicios profesionales</li>
-          <li>Vuestro nombre en el mural de la caseta</li>
-          <li>Visibilidad en la web y en redes</li>
-        </ul>
-      </article>
-      <article class="caseta-forma">
-        <p class="caseta-forma-quien">Entidades</p>
-        <h3>Hagámoslo juntos</h3>
-        <p>Asociaciones, peñas, escuelas y entidades del pueblo: hay sitio para todos.</p>
-        <ul class="caseta-lista">
-          <li>Acuerdos de colaboración</li>
-          <li>Uso compartido del espacio</li>
-          <li>Actividades conjuntas</li>
-        </ul>
-      </article>
-      <article class="caseta-forma">
-        <p class="caseta-forma-quien">Personas y familias</p>
-        <h3>Pon tu granito</h3>
-        <p>Con poco, entre muchos, se llega lejos. Con 20 € o más, tu nombre, o el que elijas, en el mural de la caseta.</p>
+        <p class="caseta-forma-quien">Empresas, entidades, personas y familias</p>
+        <h3>Todos podemos sumar</h3>
+        <p>Hay sitio para todos: comercios y empresas, asociaciones, peñas y escuelas del pueblo, y cada persona y familia de la UE. Con poco, entre muchos, se llega lejos.</p>
         <ul class="caseta-lista">
           <li>Bizum de la cantidad que quieras (desde 20 €, con nombre en el mural)</li>
+          <li>Material, mano de obra o servicios profesionales</li>
           <li>Prestar herramientas, furgoneta o almuerzo</li>
+          <li>Acuerdos de colaboración y actividades conjuntas</li>
+          <li>Uso compartido del espacio para entidades</li>
+          <li>Visibilidad en la web y en redes para empresas y comercios</li>
         </ul>
       </article>
     </div>
