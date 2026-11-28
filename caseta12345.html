@@ -1323,7 +1323,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <div class="caseta-barra is-material" role="img" id="materialBarraWrap" aria-label="Necesidades cubiertas"><i id="materialBarra"></i></div>
         <div class="caseta-necesidades is-recogida" id="necesidadesLista"></div>
         <button class="caseta-ver-todas" type="button" id="btnVerNecesidades" aria-expanded="false" aria-controls="necesidadesLista"></button>
-        <p class="caseta-meta-nota">¿Puedes conseguir, prestar o donar alguna de estas cosas, o echar una mano con tu oficio? Elige lo que puedes aportar y tu nombre irá en el mural de la caseta.</p>
+        <p class="caseta-meta-nota">¿Puedes conseguir, prestar o donar alguna de estas cosas, o echar una mano con tu oficio? Elige lo que puedes aportar y tu nombre irá en el mural de la caseta. <strong>Los productos no tienen por qué ser nuevos</strong>: nos sirve material usado o retirado, siempre que esté en buen estado.</p>
       </div>
     </div>
 
@@ -1334,7 +1334,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <p>Hay sitio para todos: comercios y empresas, asociaciones, peñas y escuelas del pueblo, y cada persona y familia de la UE. Con poco, entre muchos, se llega lejos.</p>
         <ul class="caseta-lista">
           <li>Bizum o efectivo de la cantidad que quieras: todo suma (desde 20 €, con nombre en el mural)</li>
-          <li>Material, mano de obra o servicios profesionales</li>
+          <li>Material (nuevo o usado en buen estado), mano de obra o servicios profesionales</li>
           <li>Prestar herramientas, furgoneta o almuerzo</li>
           <li>Acuerdos de colaboración y actividades conjuntas</li>
           <li>Uso compartido del espacio para entidades</li>
@@ -1452,7 +1452,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
     <form id="formColabora" novalidate>
       <p class="caseta-forma-quien" style="color:#4ade80">Servicios o especies</p>
       <h3 id="modalColaboraTitulo">Quiero colaborar</h3>
-      <p class="caseta-modal-intro">Marca lo que puedes aportar. Lo que ya tiene a alguien que se encarga aparece con un check.</p>
+      <p class="caseta-modal-intro">Marca lo que puedes aportar. Lo que ya tiene a alguien que se encarga aparece con un check. Los productos no tienen por qué ser nuevos: también nos sirven usados o retirados, en buen estado.</p>
 
       <fieldset class="caseta-campo">
         <legend>¿Qué puedes aportar?</legend>
@@ -1669,7 +1669,7 @@ const necesidadesCaseta = [
 ];
 const GRUPOS_NECESIDADES = [
   { tipo: "servicio", titulo: "Servicios", ayuda: "Horas de personas capacitadas" },
-  { tipo: "especie",  titulo: "En especie o producto", ayuda: "Material o productos" },
+  { tipo: "especie",  titulo: "En especie o producto", ayuda: "Nuevo o usado, en buen estado" },
 ];
 
 /* Fotos de "Cómo está" y "Cómo quedará": 4 por apartado, 2 exteriores
