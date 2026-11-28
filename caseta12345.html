@@ -763,6 +763,31 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   font-variant-numeric:tabular-nums;
 }
 .caseta-bizum-num strong.is-pendiente{ font-family:var(--body); font-size:15px; font-weight:700; color:var(--white-faint); letter-spacing:0; }
+.caseta-autorizadas{ grid-column:1 / -1; }
+.caseta-autorizadas .caseta-bizum-label{ margin-top:0; }
+.caseta-autorizadas-lista{ margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; }
+.caseta-autorizada{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 14px 7px 8px;
+  border-radius:999px;
+  border:1px solid rgba(123,53,200,0.45);
+  background:rgba(123,53,200,0.12);
+  font-size:13.5px;
+  font-weight:700;
+}
+.caseta-autorizada-ini{
+  width:26px; height:26px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--lilac);
+  color:#fff;
+  font-size:11.5px;
+  font-weight:800;
+}
+.caseta-autorizadas-vacio{ color:var(--white-faint); font-size:13.5px; }
+.caseta-efectivo-nota{ grid-column:1 / -1; margin-top:4px; padding-top:14px; border-top:1px solid var(--line); color:var(--white-faint); font-size:13px; line-height:1.6; }
 .caseta-bizum-label{ margin-top:18px; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--white-faint); }
 .caseta-bizum-label + .caseta-bizum-num{ margin-top:6px; }
 .caseta-enlace{ color:var(--lilac-light); font-weight:700; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; transition:color .2s ease; }
@@ -1158,6 +1183,24 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <p><strong>Nombres válidos.</strong> El nombre del mural debe ser real y respetuoso: el de una persona, una familia, una empresa o una entidad (o «Anónimo»). No se aceptan insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. El club revisará cada nombre y, <strong>si alguno no encaja, se devolverá el Bizum</strong>.</p>
       </div>
     </div>
+
+    <div class="caseta-bizum caseta-efectivo" id="efectivo">
+      <div>
+        <p class="caseta-forma-quien">En efectivo</p>
+        <h3>Colabora en mano</h3>
+        <p class="caseta-texto" style="margin-top:10px">¿Prefieres aportar en efectivo? Puedes hacerlo a través de las <strong>personas autorizadas del club</strong>, que te lo explicarán todo en los partidos y actos de la UE.</p>
+      </div>
+      <ol class="caseta-pasos">
+        <li><span>Busca a una <strong>persona autorizada</strong> del equipo del proyecto (irá identificada) y entrégale tu aportación.</span></li>
+        <li><span>Te entregará un <strong>recibo</strong>. En él tendrás que indicar <strong>el nombre</strong> que quieres que aparezca en el mural (con 20 € o más) y <strong>firmar el documento</strong>.</span></li>
+        <li><span>Tu aportación se ingresará en la cuenta del club y aparecerá en la lista de donaciones, igual que las de Bizum. Guarda tu copia del recibo.</span></li>
+      </ol>
+      <div class="caseta-autorizadas">
+        <p class="caseta-bizum-label">Personas autorizadas del club</p>
+        <div class="caseta-autorizadas-lista" id="autorizadasLista"></div>
+      </div>
+      <p class="caseta-efectivo-nota">Solo pueden recoger aportaciones las personas autorizadas del club. El nombre del mural sigue las mismas normas de nombres válidos. Para importes grandes, mejor por Bizum.</p>
+    </div>
   </div>
 </section>
 
@@ -1308,6 +1351,14 @@ const donacionesCaseta = [
 ];
 const RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
 const BIZUM_CODIGO = "";
+
+/* Personas autorizadas para recoger aportaciones en efectivo (equipo
+   de promoción y difusión). Basta nombre y la inicial del apellido;
+   publicar solo con su permiso. Vacío = "Próximamente...". */
+const personasAutorizadas = [
+  // "Marta G.",
+  // "Jordi P.",
+];
 
 /* Fases de la obra. "avance" es el % hecho de cada fase (0 a 100) y
    "fecha" la fecha estimada (texto libre). La barra de consecución
@@ -1510,6 +1561,20 @@ function pintarBizum(){
   });
 }
 pintarBizum();
+
+function pintarAutorizadas(){
+  const cont = document.getElementById("autorizadasLista");
+  const nombres = personasAutorizadas.filter(n => typeof n === "string" && n.trim());
+  if(!nombres.length){
+    cont.innerHTML = `<p class="caseta-autorizadas-vacio">Muy pronto publicaremos aquí sus nombres.</p>`;
+    return;
+  }
+  cont.innerHTML = nombres.map(n => {
+    const ini = n.trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+    return `<span class="caseta-autorizada"><span class="caseta-autorizada-ini">${escaparHTML(ini)}</span>${escaparHTML(n.trim())}</span>`;
+  }).join("");
+}
+pintarAutorizadas();
 
 /* ---------- botones de colaborar: abren un correo ya redactado ---------- */
 document.querySelectorAll("[data-colaborar]").forEach(btn => {
