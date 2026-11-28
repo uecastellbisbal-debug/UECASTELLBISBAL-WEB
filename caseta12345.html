@@ -907,11 +907,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-proyecto-claves{
   margin-top:32px;
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(3, 1fr);
   gap:20px 28px;
-  max-width:900px;
 }
-@media (max-width:760px){ .caseta-proyecto-claves{ grid-template-columns:1fr; } }
+@media (max-width:900px){ .caseta-proyecto-claves{ grid-template-columns:1fr; } }
 /* muro de la sede social */
 .caseta-muro-claves{
   margin-top:32px;
@@ -1079,6 +1078,16 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto-pop-nota{ margin-top:8px; font-size:12px; color:rgba(245,245,243,0.6); }
 .caseta-presupuesto-wrap.is-abierto .caseta-presupuesto-pop{ opacity:1; transform:none; pointer-events:auto; }
 @media (hover:none), (max-width:640px){ .caseta-presupuesto-pop{ display:none; } }
+/* cuentas claras */
+.caseta-cuentas{
+  margin-top:24px; display:flex; gap:14px; align-items:flex-start;
+  padding:18px 20px; border-radius:8px;
+  border:1px solid rgba(74,222,128,0.4); background:rgba(22,163,74,0.08);
+}
+.caseta-cuentas svg{ width:24px; height:24px; flex:none; color:#4ade80; margin-top:2px; }
+.caseta-cuentas-titulo{ font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80; }
+.caseta-cuentas p + p{ margin-top:6px; color:var(--white-dim); font-size:14px; line-height:1.65; }
+.caseta-cuentas strong{ color:var(--white); }
 /* contador de colaboradores y última actualización */
 .caseta-estado{ margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
 .caseta-contador{
@@ -1225,6 +1234,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <div class="caseta-compromiso">
         <h3>Objetivo</h3>
         <p>Que la UE Castellbisbal tenga, para su uso y disfrute, una sede social propia en su campo: un lugar estable, cuidado y gestionado con normas claras.</p>
+      </div>
+      <div class="caseta-compromiso">
+        <h3>Transparencia</h3>
+        <p>Al terminar el proyecto, publicaremos en esta web las facturas y justificantes de cada gasto, para que todo el mundo pueda ver en qué se ha invertido el dinero.</p>
       </div>
     </div>
   </div>
@@ -1448,6 +1461,14 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </div>
       <p class="caseta-efectivo-nota">Solo pueden recoger aportaciones las personas autorizadas del club. El nombre del mural sigue las mismas normas de nombres válidos. Para importes grandes, mejor por Bizum.</p>
     </div>
+
+    <div class="caseta-cuentas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      <div>
+        <p class="caseta-cuentas-titulo">Cuentas claras</p>
+        <p>Todo lo que se recaude se destinará al proyecto. Iremos actualizando aquí lo recaudado y, <strong>una vez finalizado el proyecto, publicaremos en esta web las facturas y justificantes</strong> de todas las inversiones, para que se pueda comprobar en qué se ha gastado cada euro.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1543,7 +1564,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <tbody id="presupuestoFilas"></tbody>
       <tfoot><tr><th scope="row">Total</th><td id="presupuestoTotal"></td></tr></tfoot>
     </table>
-    <p class="caseta-modal-intro caseta-presupuesto-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto.</p>
+    <p class="caseta-modal-intro caseta-presupuesto-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto. Al terminar, publicaremos en esta web las facturas y justificantes de cada gasto.</p>
     <div class="caseta-form-acciones">
       <a class="caseta-btn" href="#donar" data-cerrar-modal>Quiero aportar</a>
       <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cerrar</button>
@@ -2054,7 +2075,7 @@ document.addEventListener("keydown", e => {
       <p class="caseta-forma-quien">Inversión teórica estimada</p>
       <p class="caseta-presupuesto-pop-titulo">¿En qué invertiremos el dinero?</p>
       ${modal.querySelector(".caseta-presupuesto").outerHTML.replace(/ id="[^"]*"/g, "")}
-      <p class="caseta-presupuesto-pop-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto.</p>
+      <p class="caseta-presupuesto-pop-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto. Al terminar, publicaremos en esta web las facturas y justificantes de cada gasto.</p>
     </div>`;
   wrap.appendChild(pop);
   btn.setAttribute("aria-describedby", "presupuestoPop");
