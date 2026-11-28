@@ -1085,6 +1085,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto .caseta-presupuesto-subtotal th{ text-align:left; }
 .caseta-presupuesto-sobrante td:first-child strong{ display:block; color:var(--white); font-weight:700; }
 .caseta-presupuesto-sobrante td:first-child span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.6); }
+.caseta-donaciones-privacidad{ margin-top:10px; font-size:12.5px; line-height:1.55; color:rgba(245,245,243,0.62); font-style:italic; }
 /* cuentas claras */
 .caseta-cuentas{
   margin-top:24px; display:flex; gap:14px; align-items:flex-start;
@@ -1359,6 +1360,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         </div>
         <div class="caseta-barra" role="img" id="metaBarraWrap" aria-label="Recaudación"><i id="metaBarra"></i></div>
         <div class="caseta-necesidades" id="donacionesLista"></div>
+        <p class="caseta-donaciones-privacidad">Por privacidad, las donaciones se muestran numeradas. Los nombres de quienes aporten 20 € o más se darán a conocer en la inauguración, en el mural de la sede social.</p>
         <p class="caseta-meta-nota">Aportaciones económicas de empresas, entidades, personas y familias, sobre un objetivo de <span id="metaObjetivoTexto"></span>. Todo suma: desde 20 €, con tu nombre en el mural; las aportaciones menores también se aceptan, aunque no aparecen en el mural.</p>
         <button class="caseta-enlace caseta-presupuesto-enlace" type="button" id="btnPresupuesto">¿En qué invertiremos el dinero? →</button>
       </div>
@@ -1675,9 +1677,9 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
    Datos que se editan a mano a medida que avance el proyecto:
    - OBJETIVO_EUROS: objetivo de la barra de necesidades económicas.
    - donacionesCaseta: cada donación que llega, en orden. Lo recaudado
-     se calcula solo sumando la lista. Se pone { euros: 20 } y, si el
-     donante quiere salir con nombre, { euros: 20, nombre: "Familia X" };
-     sin nombre se muestra "Donación 1", "Donación 2"...
+     se calcula solo sumando la lista: { euros: 20 }. El nombre NO se
+     publica: en la web salen como "Donación 1", "Donación 2"...
+     Los nombres se guardan aparte (hoja privada) hasta la inauguración.
    - necesidadesCaseta: lista de cosas que hacen falta. Cuando alguien
      aporta una, se cambia conseguido:false por conseguido:true (y si se
      quiere, quien:"Nombre" para darle las gracias). El porcentaje de la
@@ -1813,7 +1815,7 @@ function pintarMeta(){
     ? donacionesCaseta.map((d, i) => `
       <div class="caseta-necesidad caseta-donacion">
         <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
-        <span class="caseta-necesidad-texto">${d.nombre && Number(d.euros) >= MINIMO_MURAL_EUROS ? escaparHTML(d.nombre) : `Donación ${i + 1}`}${d.ejemplo ? " (ejemplo)" : ""}</span>
+        <span class="caseta-necesidad-texto">Donación ${escaparHTML(String(d.numero || i + 1))}${d.ejemplo ? " (ejemplo)" : ""}</span>
         <span class="caseta-donacion-euros">${fmtEuros(Number(d.euros) || 0)}</span>
       </div>`).join("")
     : `<p class="caseta-donaciones-vacio">Todavía no hay donaciones. ¿Quieres ser la primera?</p>`;
@@ -2302,7 +2304,7 @@ if("IntersectionObserver" in window){
 const SHEET_CASETA = "https://docs.google.com/spreadsheets/d/e/2PACX-1vReBRASG82d__O1Pj4WbSjIuVlSk4oViN0mYSoZ-wjQmubwFjLBlqb17GyLoGyHx9NeqTNKEm6ugbyj/pub";
 const GID_CASETA = {
   config:      "",   // pestaña CASETA_CONFIG       (clave | valor)
-  donaciones:  "",   // pestaña CASETA_DONACIONES   (fecha | importe | nombre_mural | via)
+  donaciones:  "",   // pestaña CASETA_DONACIONES   (donacion | fecha | importe | via) — SIN nombres
   necesidades: "",   // pestaña CASETA_NECESIDADES  (tipo | necesidad | detalle | conseguido | quien)
   fases:       "",   // pestaña CASETA_FASES        (fase | nombre | texto | fecha | avance)
   presupuesto: "",   // pestaña CASETA_PRESUPUESTO  (concepto | importe)
@@ -2367,7 +2369,7 @@ async function cargarDatosCaseta(){
   if(d.donaciones){
     reemplazar(donacionesCaseta, d.donaciones
       .filter(f => numCaseta(f.importe) > 0)
-      .map(f => ({ euros: numCaseta(f.importe), nombre: f.nombre_mural || "" })));
+      .map((f, i) => ({ euros: numCaseta(f.importe), numero: f.donacion || String(i + 1) })));
   }
   if(d.necesidades){
     reemplazar(necesidadesCaseta, d.necesidades.filter(f => f.necesidad).map(f => ({
