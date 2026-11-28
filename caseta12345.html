@@ -1057,10 +1057,23 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-contador b{ font-family:var(--display); font-weight:400; color:var(--lilac-light); font-size:16px; }
 .caseta-actualizado{ font-size:12.5px; color:rgba(245,245,243,0.6); }
 
+/* necesidades: grupos (servicios / en especie) */
+.caseta-necesidades-grupo{
+  padding:16px 0 8px; border-top:1px solid var(--line);
+  font-size:11.5px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80;
+}
+.caseta-necesidades-grupo span{ margin-left:6px; font-weight:600; letter-spacing:0; text-transform:none; color:rgba(245,245,243,0.55); font-size:12px; }
+.caseta-necesidades-grupo + .caseta-necesidad{ border-top:0; }
+.caseta-opciones-grupo{
+  padding:10px 12px 6px; border-top:1px solid var(--line); background:rgba(74,222,128,0.06);
+  font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80;
+}
+.caseta-opciones-grupo:first-child{ border-top:0; }
+.caseta-opciones-grupo + .caseta-opcion{ border-top:1px solid var(--line); }
 /* necesidades: en el móvil se ven 5 y un botón para ver todas */
 .caseta-ver-todas{ display:none; }
 @media (max-width:640px){
-  .caseta-necesidades.is-recogida .caseta-necesidad:nth-child(n+6){ display:none; }
+  .caseta-necesidades.is-recogida .caseta-necesidad.is-extra{ display:none; }
   .caseta-ver-todas{
     display:block; width:100%; margin-top:6px; padding:10px;
     border:1px dashed rgba(74,222,128,0.45); border-radius:6px; background:transparent;
@@ -1640,18 +1653,23 @@ const EMAIL_CASETA = "sperezp@gmail.com"; // mismo correo que EMAIL_COLABORADORE
 const FORM_ENDPOINT = "";
 
 const necesidadesCaseta = [
-  { cosa: "Pintura interior y exterior",        detalle: "Blanca y lila, unos 60 litros",           conseguido: false },
-  { cosa: "Rodillos, brochas y cinta de pintor", detalle: "Para las jornadas de pintura",           conseguido: false },
-  { cosa: "Electricista",                        detalle: "Revisar y renovar la instalación",       conseguido: false },
-  { cosa: "Fontanero",                           detalle: "Agua y baño",                             conseguido: false },
-  { cosa: "Furgoneta y contenedor",              detalle: "Para vaciar y llevar escombros",          conseguido: false },
-  { cosa: "Puerta de entrada",                   detalle: "Nueva o en buen estado",                  conseguido: false },
-  { cosa: "Iluminación LED",                     detalle: "Pantallas y focos interiores",            conseguido: false },
-  { cosa: "Mesas y sillas",                      detalle: "Para unas 30 personas",                   conseguido: false },
-  { cosa: "Nevera",                              detalle: "Para el tercer tiempo",                   conseguido: false },
-  { cosa: "Televisión o pantalla",               detalle: "Para ver partidos y vídeos",              conseguido: false },
-  { cosa: "Vitrina para trofeos",                detalle: "Para la historia del club",               conseguido: false },
-  { cosa: "Material de limpieza",                detalle: "Para dejarla a punto",                     conseguido: false },
+  // tipo: "servicio" (horas de personas capacitadas) o "especie" (producto o material)
+  { tipo: "servicio", cosa: "Servicios de electricidad",         detalle: "Revisar la instalación, instalar 4 enchufes y 4 pulsadores y conectar la iluminación.", conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de fontanería",           detalle: "Alargar la toma de agua y el desagüe (unos 2 metros).",                                conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de pintura",              detalle: "Pintar la caseta por dentro y por fuera.",                                              conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de montaje de mobiliario", detalle: "Instalar y montar el mobiliario interior.",                                             conseguido: false },
+  { tipo: "especie",  cosa: "Pintura interior y exterior",       detalle: "Blanca y lila, unos 60 litros",                                                         conseguido: false },
+  { tipo: "especie",  cosa: "Rodillos, brochas y cinta de pintor", detalle: "Para las jornadas de pintura",                                                       conseguido: false },
+  { tipo: "especie",  cosa: "Fontanero",                         detalle: "Agua y baño",                                                                           conseguido: false },
+  { tipo: "especie",  cosa: "Iluminación LED",                   detalle: "Pantallas y focos interiores",                                                          conseguido: false },
+  { tipo: "especie",  cosa: "Mesas y sillas",                    detalle: "Para unas 30 personas",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Nevera",                            detalle: "Para el tercer tiempo",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Televisión o pantalla",             detalle: "Para ver partidos y vídeos",                                                            conseguido: false },
+  { tipo: "especie",  cosa: "Ordenador portátil",                detalle: "Para compartir y emitir la táctica en la pantalla",                                     conseguido: false },
+];
+const GRUPOS_NECESIDADES = [
+  { tipo: "servicio", titulo: "Servicios", ayuda: "Horas de personas capacitadas" },
+  { tipo: "especie",  titulo: "En especie o producto", ayuda: "Material o productos" },
 ];
 
 /* Fotos de "Cómo está" y "Cómo quedará": 4 por apartado, 2 exteriores
@@ -1707,14 +1725,19 @@ function pintarMeta(){
   document.getElementById("materialPct").textContent = pctMaterial + "%";
   document.getElementById("materialCuenta").innerHTML = `<strong style="color:#4ade80">${hechas}</strong> de ${total} cubiertas`;
   document.getElementById("materialBarraWrap").setAttribute("aria-label", `${hechas} de ${total} necesidades cubiertas (${pctMaterial}%)`);
-  document.getElementById("necesidadesLista").innerHTML = necesidadesCaseta.map((n, i) => `
-    <div class="caseta-necesidad${n.conseguido ? " is-conseguido" : ""}">
+  let visibles = 0;
+  document.getElementById("necesidadesLista").innerHTML = GRUPOS_NECESIDADES.map(gr => {
+    const items = necesidadesCaseta.filter(n => n.tipo === gr.tipo);
+    if(!items.length) return "";
+    return `<p class="caseta-necesidades-grupo">${gr.titulo} <span>${gr.ayuda}</span></p>` + items.map(n => `
+    <div class="caseta-necesidad${n.conseguido ? " is-conseguido" : ""}${visibles++ >= 5 ? " is-extra" : ""}">
       <span class="caseta-necesidad-check">${n.conseguido ? ICONO_CHECK : ""}</span>
       <span class="caseta-necesidad-texto">${escaparHTML(n.cosa)}${n.detalle ? `<span>${escaparHTML(n.detalle)}${n.conseguido && n.quien ? " · Gracias, " + escaparHTML(n.quien) : ""}</span>` : ""}</span>
       ${n.conseguido
         ? `<span class="caseta-necesidad-ok">Conseguido</span>`
         : `<span class="caseta-necesidad-pendiente">Pendiente</span>`}
     </div>`).join("");
+  }).join("");
 
   // las barras se rellenan con animación cuando la sección entra en pantalla
   const llenar = () => {
@@ -1993,7 +2016,10 @@ const formGracias = document.getElementById("formGracias");
 const formError = document.getElementById("formError");
 
 function abrirColabora(){
-  document.getElementById("formOpciones").innerHTML = necesidadesCaseta.map((n, i) => n.conseguido
+  document.getElementById("formOpciones").innerHTML = GRUPOS_NECESIDADES.map(gr => {
+    const items = necesidadesCaseta.map((n, i) => ({ n, i })).filter(x => x.n.tipo === gr.tipo);
+    if(!items.length) return "";
+    return `<p class="caseta-opciones-grupo">${gr.titulo}</p>` + items.map(({ n, i }) => n.conseguido
     ? `<div class="caseta-opcion is-cogida">
          <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
          <span>${escaparHTML(n.cosa)}<small>Ya lo tenemos${n.quien ? " · gracias, " + escaparHTML(n.quien) : ""}</small></span>
@@ -2004,6 +2030,7 @@ function abrirColabora(){
          <span>${escaparHTML(n.cosa)}${n.detalle ? `<small>${escaparHTML(n.detalle)}</small>` : ""}</span>
          <span></span>
        </label>`).join("");
+  }).join("");
   formError.hidden = true;
   formColabora.hidden = false;
   formGracias.hidden = true;
