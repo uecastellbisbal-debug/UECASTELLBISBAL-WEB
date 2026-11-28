@@ -219,7 +219,7 @@ ul{ list-style:none; }
    SECCIÓN — genérico
    ============================================================ */
 .section{ padding:110px 0; }
-@media (max-width:640px){ .section{ padding:80px 0; } }
+@media (max-width:640px){ .section{ padding:60px 0; } }
 
 .section-eyebrow{
   font-size:12px;
@@ -1042,6 +1042,81 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .footer-credit a{ color:var(--white-faint); text-decoration:none; font-weight:700; transition:color .2s ease; }
 .footer-credit a:hover{ color:var(--lilac-light); }
 
+
+/* ============================================================
+   MEJORAS DE LA REVISIÓN
+   ============================================================ */
+/* contador de colaboradores y última actualización */
+.caseta-estado{ margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.caseta-contador{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:7px 14px; border-radius:999px;
+  background:rgba(123,53,200,0.18); border:1px solid rgba(123,53,200,0.5);
+  font-size:14px; font-weight:700; color:var(--white);
+}
+.caseta-contador b{ font-family:var(--display); font-weight:400; color:var(--lilac-light); font-size:16px; }
+.caseta-actualizado{ font-size:12.5px; color:rgba(245,245,243,0.6); }
+
+/* necesidades: en el móvil se ven 5 y un botón para ver todas */
+.caseta-ver-todas{ display:none; }
+@media (max-width:640px){
+  .caseta-necesidades.is-recogida .caseta-necesidad:nth-child(n+6){ display:none; }
+  .caseta-ver-todas{
+    display:block; width:100%; margin-top:6px; padding:10px;
+    border:1px dashed rgba(74,222,128,0.45); border-radius:6px; background:transparent;
+    color:#4ade80; font-family:var(--body); font-size:12.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; cursor:pointer;
+  }
+}
+
+/* fases más compactas en el móvil */
+@media (max-width:640px){
+  .caseta-fases{ gap:10px; margin-top:28px; }
+  .caseta-fase{ padding:14px 16px; }
+  .caseta-fase h3{ margin-top:8px; font-size:15px; }
+  .caseta-fase p{ margin-top:3px; font-size:13px; line-height:1.5; }
+  .caseta-fase-avance{ padding-top:10px; }
+  .caseta-total{ padding:18px 18px; }
+}
+
+/* menú propio: enlace de vuelta a la web principal */
+.nav-volver{ color:var(--lilac-light) !important; }
+
+/* equipo del proyecto */
+.caseta-equipo{ margin-top:28px; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; }
+.caseta-equipo-persona{ display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); }
+.caseta-equipo-ini{ width:42px; height:42px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--lilac); color:#fff; font-weight:800; font-size:14px; }
+.caseta-equipo-persona strong{ display:block; font-size:14.5px; }
+.caseta-equipo-persona span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.65); }
+.caseta-equipo-vacio{ grid-column:1 / -1; padding:22px; border:1px dashed var(--line); border-radius:8px; color:rgba(245,245,243,0.6); font-size:14px; text-align:center; }
+
+/* botón fijo "Quiero aportar" (solo móvil) */
+.caseta-cta-fija{ display:none; }
+@media (max-width:640px){
+  .caseta-cta-fija{
+    display:flex; align-items:center; justify-content:center;
+    position:fixed; left:16px; right:68px; bottom:16px; z-index:89;
+    height:46px; border-radius:4px;
+    background:var(--lilac); color:#fff;
+    font-size:12.5px; font-weight:800; letter-spacing:0.05em; text-transform:uppercase;
+    box-shadow:0 8px 24px rgba(0,0,0,0.55);
+    opacity:0; transform:translateY(20px); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .caseta-cta-fija.is-visible{ opacity:1; transform:translateY(0); pointer-events:auto; }
+}
+
+/* legibilidad: textos pequeños grises con algo más de contraste y tamaño */
+.caseta-meta-nota, .caseta-efectivo-nota, .caseta-render figcaption, .caseta-quien-nota,
+.caseta-campo-ayuda, .caseta-necesidad-texto span, .caseta-autorizadas-vacio, .footer-disclaimer{
+  color:rgba(245,245,243,0.62);
+}
+.caseta-quien-nota{ font-size:12.5px; }
+.caseta-fase-avance-fila, .caseta-bizum-label, .caseta-necesidad-pendiente{ color:rgba(245,245,243,0.55); }
+@media (max-width:640px){
+  .caseta-meta-nota, .caseta-efectivo-nota, .caseta-render figcaption{ font-size:13px; }
+  .footer-disclaimer{ font-size:12px; }
+}
+
 </style>
 </head>
 <body>
@@ -1059,13 +1134,14 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         <span>Sigue a la UE en Instagram</span>
       </a>
-      <a href="index.html#ultimo-partido">Último partido</a>
-      <a href="index.html#radar-resumen">Radar de temporada</a>
-      <a href="index.html#calendario">Calendario y resultados</a>
-      <a href="index.html#clasificacion">Clasificación</a>
-      <a href="index.html#plantilla">Plantilla</a>
-      <a href="mvp-tercer-tiempo.html">MVP y Tercer Tiempo</a>
-      <a href="index.html#colaboradores">Colaboradores</a>
+      <a href="#el-proyecto">El proyecto</a>
+      <a href="#proyecto">Cómo está y cómo quedará</a>
+      <a href="#para-quien">Para quién</a>
+      <a href="#fases">Paso a paso</a>
+      <a href="#colaborar">Súmate</a>
+      <a href="#muro">El muro</a>
+      <a href="#donar">Cómo aportar</a>
+      <a href="index.html" class="nav-volver">← Volver a la web</a>
     </nav>
     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -1082,7 +1158,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
     <h1 class="caseta-hero-title">La caseta,<br>nuestra <em>sede social</em></h1>
     <p class="caseta-hero-lead">Vamos a rehabilitar la caseta del campo y convertirla en la sede social de la UE Castellbisbal. Lo haremos entre todos, con la ayuda de empresas, entidades, personas y familias que quieran sumarse. Y el nombre de quienes colaboren quedará en el mural de la caseta. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></p>
     <div class="caseta-acciones">
-      <a class="caseta-btn" href="#colaborar">Quiero colaborar</a>
+      <a class="caseta-btn" href="#colaborar">Quiero sumarme</a>
       <a class="caseta-btn caseta-btn-ghost" href="#proyecto">Cómo está y cómo quedará</a>
     </div>
   </div>
@@ -1104,6 +1180,27 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <h3>Objetivo</h3>
         <p>Que la UE Castellbisbal tenga, para su uso y disfrute, una sede social propia en su campo: un lugar estable, cuidado y gestionado con normas claras.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EL PROYECTO ============ -->
+<section class="section reveal" id="proyecto">
+  <div class="wrap">
+    <h2 class="section-title">¿Cómo está y cómo quedará?</h2>
+
+    <div class="caseta-dos">
+      <div class="caseta-panel caseta-panel-fotos">
+        <p class="caseta-panel-label">Hoy</p>
+        <h3>Cómo está</h3>
+        <div class="caseta-fotos" id="fotosHoy"></div>
+      </div>
+      <div class="caseta-panel caseta-panel-fotos is-destino">
+        <p class="caseta-panel-label">Mañana</p>
+        <h3>Cómo quedará</h3>
+        <div class="caseta-fotos" id="fotosManana"></div>
+      </div>
+    </div>
     </div>
   </div>
 </section>
@@ -1176,6 +1273,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
     <p class="section-eyebrow">Cómo puedes ayudar</p>
     <h2 class="section-title">Súmate al proyecto</h2>
     <p class="caseta-texto">Cada aportación cuenta: en dinero, en material, en servicios o en horas de trabajo. Buscamos colaboradores y donaciones de <strong>empresas, entidades, personas y familias</strong>.</p>
+    <div class="caseta-estado">
+      <span class="caseta-contador" id="contadorColaboradores"></span>
+      <span class="caseta-actualizado" id="ultimaActualizacion"></span>
+    </div>
 
     <div class="caseta-necesitamos" id="necesitamos">
       <div class="caseta-meta">
@@ -1207,7 +1308,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
           <span class="caseta-meta-objetivo" id="materialCuenta"></span>
         </div>
         <div class="caseta-barra is-material" role="img" id="materialBarraWrap" aria-label="Necesidades cubiertas"><i id="materialBarra"></i></div>
-        <div class="caseta-necesidades" id="necesidadesLista"></div>
+        <div class="caseta-necesidades is-recogida" id="necesidadesLista"></div>
+        <button class="caseta-ver-todas" type="button" id="btnVerNecesidades" aria-expanded="false" aria-controls="necesidadesLista"></button>
         <p class="caseta-meta-nota">¿Puedes conseguir, prestar o donar alguna de estas cosas, o echar una mano con tu oficio? Elige lo que puedes aportar y tu nombre irá en el mural de la caseta.</p>
       </div>
     </div>
@@ -1226,27 +1328,6 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
           <li>Visibilidad en la web y en redes para empresas y comercios</li>
         </ul>
       </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ EL PROYECTO ============ -->
-<section class="section reveal" id="proyecto">
-  <div class="wrap">
-    <h2 class="section-title">¿Cómo está y cómo quedará?</h2>
-
-    <div class="caseta-dos">
-      <div class="caseta-panel caseta-panel-fotos">
-        <p class="caseta-panel-label">Hoy</p>
-        <h3>Cómo está</h3>
-        <div class="caseta-fotos" id="fotosHoy"></div>
-      </div>
-      <div class="caseta-panel caseta-panel-fotos is-destino">
-        <p class="caseta-panel-label">Mañana</p>
-        <h3>Cómo quedará</h3>
-        <div class="caseta-fotos" id="fotosManana"></div>
-      </div>
-    </div>
     </div>
   </div>
 </section>
@@ -1320,6 +1401,16 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </div>
       <p class="caseta-efectivo-nota">Solo pueden recoger aportaciones las personas autorizadas del club. El nombre del mural sigue las mismas normas de nombres válidos. Para importes grandes, mejor por Bizum.</p>
     </div>
+  </div>
+</section>
+
+<!-- ============ EQUIPO DEL PROYECTO ============ -->
+<section class="section reveal" id="equipo">
+  <div class="wrap">
+    <p class="section-eyebrow">Quién está detrás</p>
+    <h2 class="section-title">El equipo del proyecto</h2>
+    <p class="caseta-texto">Detrás del proyecto hay un equipo de personas del club que coordina la obra, la difusión y las aportaciones. Si tienes cualquier duda, puedes dirigirte a ellas.</p>
+    <div class="caseta-equipo" id="equipoLista"></div>
   </div>
 </section>
 
@@ -1454,6 +1545,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 
 
 <img class="back-to-top-crest" id="backToTopCrest" src="" alt="">
+<a class="caseta-cta-fija" id="ctaFija" href="#donar">Quiero aportar</a>
 <button class="back-to-top" id="btnBackToTop" aria-label="Volver arriba">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
 </button>
@@ -1510,6 +1602,15 @@ const donacionesCaseta = [
 ];
 const RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
 const BIZUM_CODIGO = "";
+// fecha de la última vez que se actualizaron donaciones, necesidades o fases
+const ULTIMA_ACTUALIZACION = "28/11/2026";
+
+/* Equipo del proyecto ("Quién está detrás"). Nombre y rol; publicar
+   solo con su permiso. Vacío = "Muy pronto…". */
+const equipoProyecto = [
+  // { nombre: "Marta G.", rol: "Coordinación" },
+  // { nombre: "Jordi P.", rol: "Difusión y comercios" },
+];
 
 /* Personas autorizadas para recoger aportaciones en efectivo (equipo
    de promoción y difusión). Basta nombre y la inicial del apellido;
@@ -1738,6 +1839,67 @@ function pintarAutorizadas(){
   }).join("");
 }
 pintarAutorizadas();
+
+/* ---------- contador de colaboradores y última actualización ---------- */
+(function(){
+  const n = donacionesCaseta.length + necesidadesCaseta.filter(x => x.conseguido).length;
+  document.getElementById("contadorColaboradores").innerHTML = n
+    ? `Ya somos <b>${n}</b> ${n === 1 ? "colaborador" : "colaboradores"}`
+    : "¡Sé el primero en colaborar!";
+  document.getElementById("ultimaActualizacion").textContent = ULTIMA_ACTUALIZACION ? `Actualizado el ${ULTIMA_ACTUALIZACION}` : "";
+})();
+
+/* ---------- necesidades: "ver todas" en el móvil ---------- */
+(function(){
+  const lista = document.getElementById("necesidadesLista");
+  const btn = document.getElementById("btnVerNecesidades");
+  const total = necesidadesCaseta.length;
+  if(total <= 5){ btn.remove(); lista.classList.remove("is-recogida"); return; }
+  const pinta = () => {
+    const recogida = lista.classList.contains("is-recogida");
+    btn.textContent = recogida ? `Ver las ${total} necesidades` : "Ver menos";
+    btn.setAttribute("aria-expanded", recogida ? "false" : "true");
+  };
+  btn.addEventListener("click", () => { lista.classList.toggle("is-recogida"); pinta(); });
+  pinta();
+})();
+
+/* ---------- equipo del proyecto ---------- */
+(function(){
+  const cont = document.getElementById("equipoLista");
+  const gente = equipoProyecto.filter(p => p && p.nombre);
+  if(!gente.length){
+    cont.innerHTML = `<p class="caseta-equipo-vacio">Muy pronto presentaremos aquí al equipo del proyecto.</p>`;
+    return;
+  }
+  cont.innerHTML = gente.map(p => {
+    const ini = p.nombre.trim().split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+    return `<div class="caseta-equipo-persona"><span class="caseta-equipo-ini">${escaparHTML(ini)}</span><div><strong>${escaparHTML(p.nombre)}</strong>${p.rol ? `<span>${escaparHTML(p.rol)}</span>` : ""}</div></div>`;
+  }).join("");
+})();
+
+/* ---------- botón fijo "Quiero aportar" (móvil) ----------
+   Aparece al pasar la portada y se esconde cuando ya se ve el apartado
+   de cómo aportar, el cierre o el pie (no tapa lo que ya invita a aportar). */
+(function(){
+  const cta = document.getElementById("ctaFija");
+  const hero = document.querySelector(".caseta-hero");
+  const ocultan = ["#donar", "#contacto", ".site-footer"].map(s => document.querySelector(s)).filter(Boolean);
+  const visibles = new Set();
+  const actualiza = () => {
+    const pasadoHero = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+    cta.classList.toggle("is-visible", pasadoHero && visibles.size === 0);
+  };
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target));
+      actualiza();
+    });
+    ocultan.forEach(el => io.observe(el));
+  }
+  window.addEventListener("scroll", actualiza, { passive:true });
+  actualiza();
+})();
 
 /* ---------- envío de formularios ----------
    Con FORM_ENDPOINT (la URL de la aplicación web de Google Apps Script)
