@@ -1060,6 +1060,25 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto tfoot th, .caseta-presupuesto tfoot td{ border-bottom:0; border-top:2px solid var(--lilac); padding-top:14px; font-family:var(--display); font-weight:400; font-size:18px; color:var(--white); text-transform:uppercase; }
 .caseta-presupuesto tfoot td{ color:var(--lilac-light) !important; }
 .caseta-presupuesto-nota{ font-size:13px; }
+/* presupuesto flotante al pasar el ratón */
+.caseta-presupuesto-wrap{ position:relative; display:inline-block; }
+.caseta-presupuesto-pop{
+  position:absolute; left:0; top:100%; z-index:70;
+  width:min(500px, 82vw); padding-top:10px;   /* el hueco de arriba hace de puente para no perder el hover */
+  opacity:0; transform:translateY(6px); pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.caseta-presupuesto-pop-caja{
+  background:#121014; border:1px solid rgba(123,53,200,0.6); border-radius:10px;
+  padding:18px 20px 14px; box-shadow:0 24px 60px rgba(0,0,0,0.75);
+}
+.caseta-presupuesto-pop .caseta-presupuesto{ margin-top:12px; font-size:13px; }
+.caseta-presupuesto-pop .caseta-presupuesto th, .caseta-presupuesto-pop .caseta-presupuesto td{ padding:7px 0; }
+.caseta-presupuesto-pop .caseta-presupuesto tfoot th, .caseta-presupuesto-pop .caseta-presupuesto tfoot td{ font-size:16px; padding-top:10px; }
+.caseta-presupuesto-pop-titulo{ font-family:var(--display); text-transform:uppercase; font-size:16px; margin-top:4px; }
+.caseta-presupuesto-pop-nota{ margin-top:8px; font-size:12px; color:rgba(245,245,243,0.6); }
+.caseta-presupuesto-wrap.is-abierto .caseta-presupuesto-pop{ opacity:1; transform:none; pointer-events:auto; }
+@media (hover:none), (max-width:640px){ .caseta-presupuesto-pop{ display:none; } }
 /* contador de colaboradores y última actualización */
 .caseta-estado{ margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
 .caseta-contador{
@@ -2015,7 +2034,39 @@ document.addEventListener("keydown", e => {
     `<tr><td>${escaparHTML(p.concepto)}</td><td>${fmtEuros(p.euros)}</td></tr>`).join("");
   document.getElementById("presupuestoTotal").textContent =
     fmtEuros(presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0));
-  document.getElementById("btnPresupuesto").addEventListener("click", () => abrirModal(modal));
+  const btn = document.getElementById("btnPresupuesto");
+  btn.addEventListener("click", () => {
+    // con ratón ya se ve al pasar por encima; el clic abre igualmente la ventana completa
+    wrap.classList.remove("is-abierto");
+    abrirModal(modal);
+  });
+
+  // tarjeta flotante al pasar el ratón (o al enfocar con el teclado)
+  const wrap = document.createElement("span");
+  wrap.className = "caseta-presupuesto-wrap";
+  btn.parentNode.insertBefore(wrap, btn);
+  wrap.appendChild(btn);
+  const pop = document.createElement("div");
+  pop.className = "caseta-presupuesto-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.id = "presupuestoPop";
+  pop.innerHTML = `<div class="caseta-presupuesto-pop-caja">
+      <p class="caseta-forma-quien">Inversión teórica estimada</p>
+      <p class="caseta-presupuesto-pop-titulo">¿En qué invertiremos el dinero?</p>
+      ${modal.querySelector(".caseta-presupuesto").outerHTML.replace(/ id="[^"]*"/g, "")}
+      <p class="caseta-presupuesto-pop-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto.</p>
+    </div>`;
+  wrap.appendChild(pop);
+  btn.setAttribute("aria-describedby", "presupuestoPop");
+  const conRaton = window.matchMedia("(hover:hover) and (min-width:641px)");
+  let cierre = null;
+  const abrir = () => { if(!conRaton.matches) return; clearTimeout(cierre); wrap.classList.add("is-abierto"); };
+  const cerrar = () => { cierre = setTimeout(() => wrap.classList.remove("is-abierto"), 150); };
+  wrap.addEventListener("mouseenter", abrir);
+  wrap.addEventListener("mouseleave", cerrar);
+  btn.addEventListener("focus", abrir);
+  btn.addEventListener("blur", cerrar);
+  document.addEventListener("keydown", e => { if(e.key === "Escape") wrap.classList.remove("is-abierto"); });
 })();
 
 /* ---------- formulario "Escríbenos" ---------- */
