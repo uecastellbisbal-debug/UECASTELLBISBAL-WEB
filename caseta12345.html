@@ -1373,9 +1373,9 @@ const OBJETIVO_EUROS = 2000;
 const MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
 // EJEMPLO: estas tres donaciones son de prueba; borrarlas al empezar de verdad.
 const donacionesCaseta = [
-  { euros: 50 },
-  { euros: 20 },
-  { euros: 5 },
+  { euros: 50, ejemplo: true },
+  { euros: 20, ejemplo: true },
+  { euros: 5,  ejemplo: true },
 ];
 const RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
 const BIZUM_CODIGO = "";
@@ -1460,7 +1460,7 @@ function pintarMeta(){
     ? donacionesCaseta.map((d, i) => `
       <div class="caseta-necesidad caseta-donacion">
         <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
-        <span class="caseta-necesidad-texto">${d.nombre && Number(d.euros) >= MINIMO_MURAL_EUROS ? escaparHTML(d.nombre) : `Donación ${i + 1}`}</span>
+        <span class="caseta-necesidad-texto">${d.nombre && Number(d.euros) >= MINIMO_MURAL_EUROS ? escaparHTML(d.nombre) : `Donación ${i + 1}`}${d.ejemplo ? " (ejemplo)" : ""}</span>
         <span class="caseta-donacion-euros">${fmtEuros(Number(d.euros) || 0)}</span>
       </div>`).join("")
     : `<p class="caseta-donaciones-vacio">Todavía no hay donaciones. ¿Quieres ser la primera?</p>`;
