@@ -1078,6 +1078,13 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto-pop-nota{ margin-top:8px; font-size:12px; color:rgba(245,245,243,0.6); }
 .caseta-presupuesto-wrap.is-abierto .caseta-presupuesto-pop{ opacity:1; transform:none; pointer-events:auto; }
 @media (hover:none), (max-width:640px){ .caseta-presupuesto-pop{ display:none; } }
+/* presupuesto: subtotal y sobrante */
+.caseta-presupuesto .caseta-presupuesto-subtotal th, .caseta-presupuesto .caseta-presupuesto-subtotal td{
+  border-top:1px solid rgba(245,245,243,0.35); color:var(--white); font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase;
+}
+.caseta-presupuesto .caseta-presupuesto-subtotal th{ text-align:left; }
+.caseta-presupuesto-sobrante td:first-child strong{ display:block; color:var(--white); font-weight:700; }
+.caseta-presupuesto-sobrante td:first-child span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.6); }
 /* cuentas claras */
 .caseta-cuentas{
   margin-top:24px; display:flex; gap:14px; align-items:flex-start;
@@ -1466,7 +1473,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
       <div>
         <p class="caseta-cuentas-titulo">Cuentas claras</p>
-        <p>Todo lo que se recaude se destinará al proyecto. Iremos actualizando aquí lo recaudado y, <strong>una vez finalizado el proyecto, publicaremos en esta web las facturas y justificantes</strong> de todas las inversiones, para que se pueda comprobar en qué se ha gastado cada euro.</p>
+        <p>Todo lo que se recaude se destinará al proyecto; si sobra dinero, se dedicará a posibles derramas o a productos y especies no conseguidos. Iremos actualizando aquí lo recaudado y, <strong>una vez finalizado el proyecto, publicaremos en esta web las facturas y justificantes</strong> de todas las inversiones, para que se pueda comprobar en qué se ha gastado cada euro.</p>
       </div>
     </div>
   </div>
@@ -1678,7 +1685,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
    - BIZUM_CODIGO: código Bizum de donaciones del club (5 cifras, cuenta
      del club en BBVA). Vacío = se muestra "Código pendiente".
    ============================================================ */
-const OBJETIVO_EUROS = 2000;
+const OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
 /* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
    El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
 const presupuestoCaseta = [
@@ -1693,6 +1700,11 @@ const presupuestoCaseta = [
   { concepto: "Neón con el texto «UE CASTELLBISBAL»",                           euros: 160 },
   { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 280 },
 ];
+// Sobrante: margen para imprevistos. Se suma al subtotal para dar el total.
+const sobranteCaseta = {
+  euros: 500,
+  texto: "El importe sobrante se dedicará a posibles derramas o a productos y especies no conseguidos.",
+};
 const MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
 // EJEMPLO: estas tres donaciones son de prueba; borrarlas al empezar de verdad.
 const donacionesCaseta = [
@@ -2051,10 +2063,13 @@ document.addEventListener("keydown", e => {
 /* ---------- «¿En qué invertiremos el dinero?» ---------- */
 (function(){
   const modal = document.getElementById("modalPresupuesto");
+  const subtotal = presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0);
+  const sobrante = Number(sobranteCaseta.euros) || 0;
   document.getElementById("presupuestoFilas").innerHTML = presupuestoCaseta.map(p =>
-    `<tr><td>${escaparHTML(p.concepto)}</td><td>${fmtEuros(p.euros)}</td></tr>`).join("");
-  document.getElementById("presupuestoTotal").textContent =
-    fmtEuros(presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0));
+    `<tr><td>${escaparHTML(p.concepto)}</td><td>${fmtEuros(p.euros)}</td></tr>`).join("") +
+    `<tr class="caseta-presupuesto-subtotal"><th scope="row">Subtotal</th><td>${fmtEuros(subtotal)}</td></tr>` +
+    (sobrante ? `<tr class="caseta-presupuesto-sobrante"><td><strong>Sobrante</strong><span>${escaparHTML(sobranteCaseta.texto)}</span></td><td>${fmtEuros(sobrante)}</td></tr>` : "");
+  document.getElementById("presupuestoTotal").textContent = fmtEuros(subtotal + sobrante);
   const btn = document.getElementById("btnPresupuesto");
   btn.addEventListener("click", () => {
     // con ratón ya se ve al pasar por encima; el clic abre igualmente la ventana completa
