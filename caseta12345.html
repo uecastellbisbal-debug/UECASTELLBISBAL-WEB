@@ -729,6 +729,31 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-opcion.is-cogida:hover{ background:transparent; }
 .caseta-opcion.is-cogida .caseta-necesidad-check{ width:20px; height:20px; background:#16a34a; border:0; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; }
 .caseta-opcion.is-cogida .caseta-necesidad-check svg{ width:12px; height:12px; }
+.caseta-consentimiento{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:20px 1fr;
+  gap:10px;
+  align-items:start;
+  color:var(--white-dim);
+  font-size:13px;
+  line-height:1.5;
+  cursor:pointer;
+}
+.caseta-consentimiento input{ width:18px; height:18px; margin-top:1px; accent-color:var(--lilac); cursor:pointer; }
+.caseta-trampa{ position:absolute !important; left:-9999px !important; width:1px; height:1px; opacity:0; }
+.caseta-campo select{
+  width:100%;
+  padding:11px 12px;
+  border-radius:6px;
+  border:1px solid rgba(245,245,243,0.18);
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--body);
+  font-size:15px;
+}
+.caseta-campo select:focus{ outline:none; border-color:var(--lilac-light); }
+.caseta-btn:disabled{ opacity:0.6; cursor:default; transform:none; }
 .caseta-form-error{ margin-top:14px; color:#f87171; font-size:13.5px; font-weight:600; }
 .caseta-form-acciones{ margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .caseta-form-gracias{ text-align:center; padding:10px 0; }
@@ -1306,7 +1331,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <h2 class="section-title">¿Hablamos?</h2>
       <p class="caseta-texto">Cuéntanos cómo quieres ayudar y te explicamos el proyecto con detalle. Y si no puedes aportar, compártelo: también es ayudar.</p>
       <div class="caseta-acciones">
-        <button class="caseta-btn" type="button" data-colaborar="Información general">Escríbenos</button>
+        <button class="caseta-btn" type="button" id="btnAbrirContacto">Escríbenos</button>
         <button class="caseta-btn caseta-btn-ghost" type="button" id="btnCompartirCaseta">Compartir por WhatsApp</button>
       </div>
     </div>
@@ -1346,6 +1371,12 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
         <textarea id="formComentario" maxlength="600" placeholder="Si lo donas o lo prestas, cuándo podría ser…"></textarea>
       </div>
 
+      <label class="caseta-consentimiento">
+        <input type="checkbox" id="formConsiente">
+        <span>Acepto que el club use estos datos solo para contactarme sobre el proyecto de la caseta.</span>
+      </label>
+      <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+
       <p class="caseta-form-error" id="formError" hidden></p>
       <div class="caseta-form-acciones">
         <button class="caseta-btn" type="submit">Enviar</button>
@@ -1356,7 +1387,64 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
     <div class="caseta-form-gracias" id="formGracias" hidden>
       <span class="caseta-necesidad-check"></span>
       <h3 style="padding-right:0">¡Gracias!</h3>
-      <p class="caseta-modal-intro">Se ha abierto tu correo con todo rellenado: solo tienes que darle a <strong>enviar</strong>. En cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural.</p>
+      <p class="caseta-modal-intro" id="formGraciasTexto"></p>
+      <div class="caseta-form-acciones" style="justify-content:center">
+        <button class="caseta-btn" type="button" data-cerrar-modal>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="caseta-modal" id="modalContacto" hidden role="dialog" aria-modal="true" aria-labelledby="modalContactoTitulo">
+  <div class="caseta-modal-caja">
+    <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+    <form id="formContactoGen" novalidate>
+      <p class="caseta-forma-quien">Proyecto Caseta</p>
+      <h3 id="modalContactoTitulo">Escríbenos</h3>
+      <p class="caseta-modal-intro">Cuéntanos cómo quieres ayudar o qué quieres saber, y te responderemos.</p>
+
+      <div class="caseta-campo">
+        <label for="ctNombre">Tu nombre</label>
+        <input type="text" id="ctNombre" maxlength="60" autocomplete="name" placeholder="Nombre y apellido, o el de tu empresa o entidad">
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctContacto">Teléfono o email</label>
+        <input type="text" id="ctContacto" maxlength="80" autocomplete="off" placeholder="Para poder responderte">
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctTipo">Soy…</label>
+        <select id="ctTipo">
+          <option>Persona o familia</option>
+          <option>Empresa o comercio</option>
+          <option>Entidad (asociación, peña, escuela…)</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctMensaje">Mensaje</label>
+        <textarea id="ctMensaje" maxlength="1000" placeholder="Quiero colaborar con…, tengo una pregunta sobre…"></textarea>
+      </div>
+
+      <label class="caseta-consentimiento">
+        <input type="checkbox" id="ctConsiente">
+        <span>Acepto que el club use estos datos solo para contactarme sobre el proyecto de la caseta.</span>
+      </label>
+      <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="caseta-form-error" id="ctError" hidden></p>
+      <div class="caseta-form-acciones">
+        <button class="caseta-btn" type="submit">Enviar</button>
+        <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cancelar</button>
+      </div>
+    </form>
+
+    <div class="caseta-form-gracias" id="ctGracias" hidden>
+      <span class="caseta-necesidad-check"></span>
+      <h3 style="padding-right:0">¡Gracias!</h3>
+      <p class="caseta-modal-intro" id="ctGraciasTexto"></p>
       <div class="caseta-form-acciones" style="justify-content:center">
         <button class="caseta-btn" type="button" data-cerrar-modal>Cerrar</button>
       </div>
@@ -1446,6 +1534,9 @@ const fasesCaseta = [
   { nombre: "Inauguración",       texto: "Abrimos las puertas de nuestra nueva sede social. ¡Fiesta!",                 fecha: "May 2027", avance: 0 },
 ];
 const EMAIL_CASETA = "sperezp@gmail.com"; // mismo correo que EMAIL_COLABORADORES en index.html
+// URL de la aplicación web de Google Apps Script que guarda los formularios
+// en la hoja del club (termina en /exec). Vacío = los formularios abren el correo.
+const FORM_ENDPOINT = "";
 
 const necesidadesCaseta = [
   { cosa: "Pintura interior y exterior",        detalle: "Blanca y lila, unos 60 litros",           conseguido: false },
@@ -1648,29 +1739,98 @@ function pintarAutorizadas(){
 }
 pintarAutorizadas();
 
-/* ---------- botones de colaborar: abren un correo ya redactado ---------- */
-document.querySelectorAll("[data-colaborar]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const tipo = btn.dataset.colaborar;
-    const asunto = `Proyecto Caseta UEC — ${tipo}`;
-    const cuerpo = `Hola,\n\nMe gustaría colaborar con el proyecto de rehabilitación de la caseta de la UE Castellbisbal.\n\nSoy: ${tipo}\nNombre:\nTeléfono:\nCómo me gustaría ayudar:\n\nGracias.`;
-    window.location.href = `mailto:${EMAIL_CASETA}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-  });
+/* ---------- envío de formularios ----------
+   Con FORM_ENDPOINT (la URL de la aplicación web de Google Apps Script)
+   las respuestas se guardan en una hoja de Google del club: no se abre
+   ningún correo, funciona igual en cualquier móvil. Sin FORM_ENDPOINT,
+   se abre el correo ya redactado, como antes. */
+async function enviarDatos(datos, asunto, cuerpo){
+  if(datos.web) return FORM_ENDPOINT ? "hoja" : "correo";   // campo trampa relleno: un robot, no se envía
+  if(FORM_ENDPOINT){
+    await fetch(FORM_ENDPOINT, { method:"POST", mode:"no-cors", body:new URLSearchParams(datos) });
+    return "hoja";
+  }
+  window.location.href = `mailto:${EMAIL_CASETA}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  return "correo";
+}
+
+/* ---------- ventanas (modales): abrir, cerrar, Esc, clic fuera ---------- */
+let ultimoFoco = null;
+function abrirModal(modal){
+  ultimoFoco = document.activeElement;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  modal.querySelector(".caseta-modal-cerrar").focus();
+}
+function cerrarModal(modal){
+  modal.hidden = true;
+  document.body.style.overflow = "";
+  if(ultimoFoco) ultimoFoco.focus();
+}
+document.querySelectorAll(".caseta-modal").forEach(modal => {
+  modal.querySelectorAll("[data-cerrar-modal]").forEach(b => b.addEventListener("click", () => cerrarModal(modal)));
+  modal.addEventListener("click", e => { if(e.target === modal) cerrarModal(modal); });
+});
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  document.querySelectorAll(".caseta-modal:not([hidden])").forEach(cerrarModal);
+});
+
+/* ---------- formulario "Escríbenos" ---------- */
+const modalContacto = document.getElementById("modalContacto");
+const formContactoGen = document.getElementById("formContactoGen");
+const ctError = document.getElementById("ctError");
+document.getElementById("btnAbrirContacto").addEventListener("click", () => {
+  ctError.hidden = true;
+  formContactoGen.hidden = false;
+  document.getElementById("ctGracias").hidden = true;
+  abrirModal(modalContacto);
+});
+formContactoGen.addEventListener("submit", async e => {
+  e.preventDefault();
+  const nombre = document.getElementById("ctNombre").value.trim();
+  const contacto = document.getElementById("ctContacto").value.trim();
+  const tipo = document.getElementById("ctTipo").value;
+  const mensaje = document.getElementById("ctMensaje").value.trim();
+  let error = "";
+  if(!nombre) error = "Escribe tu nombre.";
+  else if(!contacto) error = "Déjanos un teléfono o email para poder responderte.";
+  else if(!mensaje) error = "Escribe tu mensaje.";
+  else if(!document.getElementById("ctConsiente").checked) error = "Marca la casilla para que podamos usar tus datos y responderte.";
+  if(error){ ctError.textContent = error; ctError.hidden = false; return; }
+
+  const boton = formContactoGen.querySelector('button[type="submit"]');
+  boton.disabled = true; boton.textContent = "Enviando…";
+  try{
+    const via = await enviarDatos(
+      { formulario:"Escríbenos", nombre, contacto, tipo, mensaje, web:formContactoGen.web.value },
+      `Proyecto Caseta UEC — ${tipo}`,
+      `Hola,\n\n${mensaje}\n\nNombre: ${nombre}\nSoy: ${tipo}\nContacto: ${contacto}\n\nGracias.`);
+    document.getElementById("ctGraciasTexto").innerHTML = via === "hoja"
+      ? "Hemos recibido tu mensaje. Te responderemos lo antes posible."
+      : "Se ha abierto tu correo con todo rellenado: solo tienes que darle a <strong>enviar</strong>.";
+    formContactoGen.reset();
+    formContactoGen.hidden = true;
+    document.querySelector("#ctGracias .caseta-necesidad-check").innerHTML = ICONO_CHECK;
+    document.getElementById("ctGracias").hidden = false;
+  }catch(err){
+    ctError.textContent = "No se ha podido enviar. Revisa tu conexión y vuelve a probar.";
+    ctError.hidden = false;
+  }
+  boton.disabled = false; boton.textContent = "Enviar";
 });
 
 /* ---------- formulario "Quiero colaborar" (servicios o especies) ----------
    Solo se pueden marcar las necesidades pendientes; las conseguidas salen
-   con check y desactivadas. Al enviar se abre el correo ya redactado
-   (la web no tiene servidor: el club recibe el correo y, cuando lo
-   confirma, cambia conseguido:true y quien:"..." en necesidadesCaseta). */
+   con check y desactivadas. Al enviar se guarda en la hoja del club
+   (o se abre el correo si no hay FORM_ENDPOINT). Cuando el club lo
+   confirma, cambia conseguido:true y quien:"..." en necesidadesCaseta. */
 const modalColabora = document.getElementById("modalColabora");
 const formColabora = document.getElementById("formColabora");
 const formGracias = document.getElementById("formGracias");
 const formError = document.getElementById("formError");
-let ultimoFoco = null;
 
 function abrirColabora(){
-  ultimoFoco = document.activeElement;
   document.getElementById("formOpciones").innerHTML = necesidadesCaseta.map((n, i) => n.conseguido
     ? `<div class="caseta-opcion is-cogida">
          <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
@@ -1685,21 +1845,11 @@ function abrirColabora(){
   formError.hidden = true;
   formColabora.hidden = false;
   formGracias.hidden = true;
-  modalColabora.hidden = false;
-  document.body.style.overflow = "hidden";
-  modalColabora.querySelector(".caseta-modal-cerrar").focus();
-}
-function cerrarColabora(){
-  modalColabora.hidden = true;
-  document.body.style.overflow = "";
-  if(ultimoFoco) ultimoFoco.focus();
+  abrirModal(modalColabora);
 }
 document.getElementById("btnAbrirColabora").addEventListener("click", abrirColabora);
-modalColabora.querySelectorAll("[data-cerrar-modal]").forEach(b => b.addEventListener("click", cerrarColabora));
-modalColabora.addEventListener("click", e => { if(e.target === modalColabora) cerrarColabora(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape" && !modalColabora.hidden) cerrarColabora(); });
 
-formColabora.addEventListener("submit", e => {
+formColabora.addEventListener("submit", async e => {
   e.preventDefault();
   const elegidas = [...formColabora.querySelectorAll('input[name="necesidad"]:checked')]
     .map(c => necesidadesCaseta[Number(c.value)].cosa);
@@ -1711,6 +1861,7 @@ formColabora.addEventListener("submit", e => {
   if(!elegidas.length) error = "Marca al menos una cosa de la lista.";
   else if(!nombre) error = "Escribe el nombre que quieres que aparezca en el mural.";
   else if(!contacto) error = "Déjanos un teléfono o email para coordinarlo.";
+  else if(!document.getElementById("formConsiente").checked) error = "Marca la casilla para que podamos usar tus datos y contactarte.";
   if(error){
     formError.textContent = error;
     formError.hidden = false;
@@ -1721,12 +1872,24 @@ formColabora.addEventListener("submit", e => {
   const cuerpo = `Hola,\n\nQuiero colaborar con la caseta aportando:\n${elegidas.map(c => "- " + c).join("\n")}\n\n` +
     `Nombre para el mural: ${nombre}\nContacto: ${contacto}\n` +
     (comentario ? `Comentarios: ${comentario}\n` : "") + `\nGracias.`;
-  window.location.href = `mailto:${EMAIL_CASETA}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-
-  formColabora.reset();
-  formColabora.hidden = true;
-  formGracias.querySelector(".caseta-necesidad-check").innerHTML = ICONO_CHECK;
-  formGracias.hidden = false;
+  const boton = formColabora.querySelector('button[type="submit"]');
+  boton.disabled = true; boton.textContent = "Enviando…";
+  try{
+    const via = await enviarDatos(
+      { formulario:"Servicios o especies", aporta:elegidas.join(", "), mural:nombre, contacto, mensaje:comentario, web:formColabora.web.value },
+      asunto, cuerpo);
+    document.getElementById("formGraciasTexto").innerHTML = via === "hoja"
+      ? "Hemos recibido tu propuesta. Nos pondremos en contacto contigo para coordinarlo y, en cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural."
+      : "Se ha abierto tu correo con todo rellenado: solo tienes que darle a <strong>enviar</strong>. En cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural.";
+    formColabora.reset();
+    formColabora.hidden = true;
+    formGracias.querySelector(".caseta-necesidad-check").innerHTML = ICONO_CHECK;
+    formGracias.hidden = false;
+  }catch(err){
+    formError.textContent = "No se ha podido enviar. Revisa tu conexión y vuelve a probar.";
+    formError.hidden = false;
+  }
+  boton.disabled = false; boton.textContent = "Enviar";
 });
 
 document.getElementById("btnCompartirCaseta").addEventListener("click", () => {
