@@ -1086,6 +1086,26 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto-sobrante td:first-child strong{ display:block; color:var(--white); font-weight:700; }
 .caseta-presupuesto-sobrante td:first-child span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.6); }
 .caseta-donaciones-privacidad{ margin-top:10px; font-size:12.5px; line-height:1.55; color:rgba(245,245,243,0.62); font-style:italic; }
+/* niveles de colaboración */
+.caseta-niveles{ margin-top:20px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); padding:26px; }
+.caseta-niveles-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+@media (max-width:860px){ .caseta-niveles-grid{ grid-template-columns:1fr; } }
+.caseta-nivel{ border:1px solid var(--line); border-radius:8px; padding:18px; background:rgba(5,5,5,0.35); }
+.caseta-nivel.is-destacado{ border-color:rgba(212,175,55,0.55); background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(5,5,5,0.35) 60%); }
+.caseta-nivel-quien{ font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--lilac-light); }
+.caseta-nivel.is-destacado .caseta-nivel-quien{ color:#f0d878; }
+.caseta-nivel-euros{ margin-top:4px; color:var(--white-dim); font-size:14px; }
+.caseta-nivel-euros b{ font-family:var(--display); font-weight:400; font-size:26px; color:var(--white); }
+.caseta-nivel .caseta-lista{ margin-top:10px; gap:6px; }
+.caseta-nivel .caseta-lista li{ font-size:13.5px; }
+/* comercios y empresas colaboradoras */
+.caseta-empresas-titulo{ margin-top:28px; font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--lilac-light); }
+.caseta-empresas-logos{ margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px; }
+.caseta-empresa-logo{ display:flex; align-items:center; justify-content:center; min-height:110px; padding:14px; border-radius:8px; border:1px solid rgba(212,175,55,0.45); background:var(--black-soft); text-align:center; font-weight:800; }
+.caseta-empresa-logo img{ max-width:100%; max-height:80px; object-fit:contain; }
+.caseta-empresas-nombres{ margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; }
+.caseta-comercio{ padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--black-soft); font-size:14px; font-weight:700; }
+.caseta-empresas-vacio{ grid-column:1 / -1; width:100%; padding:20px; border:1px dashed var(--line); border-radius:8px; color:rgba(245,245,243,0.62); font-size:14px; text-align:center; }
 /* cuentas claras */
 .caseta-cuentas{
   margin-top:24px; display:flex; gap:14px; align-items:flex-start;
@@ -1203,6 +1223,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <a href="#fases">Paso a paso</a>
       <a href="#colaborar">Súmate</a>
       <a href="#muro">El muro</a>
+      <a href="#empresas">Empresas</a>
       <a href="#donar">Cómo aportar</a>
       <a href="index.html" class="nav-volver">← Volver a la web</a>
     </nav>
@@ -1394,9 +1415,31 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
           <li>Prestar herramientas, furgoneta o almuerzo</li>
           <li>Acuerdos de colaboración y actividades conjuntas</li>
           <li>Uso compartido del espacio para entidades</li>
-          <li>Visibilidad en la web y en redes para empresas y comercios</li>
+          <li>Comercios desde 50 € y empresas desde 100 €: visibilidad en la web, en las redes y en la sede social</li>
         </ul>
       </article>
+    </div>
+
+    <div class="caseta-niveles" id="niveles">
+      <p class="caseta-forma-quien">Niveles de colaboración</p>
+      <div class="caseta-niveles-grid">
+        <div class="caseta-nivel">
+          <p class="caseta-nivel-quien">Personas y entidades</p>
+          <p class="caseta-nivel-euros">desde <b>20 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural de la sede social</li></ul>
+        </div>
+        <div class="caseta-nivel">
+          <p class="caseta-nivel-quien">Comercio colaborador</p>
+          <p class="caseta-nivel-euros">desde <b>50 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural</li><li>Nombre en la sección de comercios de la web</li><li>Mención en las redes del club</li></ul>
+        </div>
+        <div class="caseta-nivel is-destacado">
+          <p class="caseta-nivel-quien">Empresa patrocinadora</p>
+          <p class="caseta-nivel-euros">desde <b>100 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural</li><li>Logo destacado en la web</li><li>Mención en las redes del club</li><li>Espacio propio en la sede social</li></ul>
+        </div>
+      </div>
+      <p class="caseta-meta-nota">Las aportaciones menores también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural. <a class="caseta-enlace" href="#empresas">Ver comercios y empresas colaboradoras →</a></p>
     </div>
   </div>
 </section>
@@ -1421,6 +1464,19 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </button>
       <figcaption>Render de ejemplo: así podría quedar la pared principal de la sede social. Los nombres son inventados.</figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- ============ COMERCIOS Y EMPRESAS COLABORADORAS ============ -->
+<section class="section reveal" id="empresas">
+  <div class="wrap">
+    <p class="section-eyebrow">Gracias por vuestro apoyo</p>
+    <h2 class="section-title">Comercios y empresas colaboradoras</h2>
+    <p class="caseta-texto">Los comercios y empresas que hacen posible la nueva sede social. Comercios colaboradores desde 50 € y empresas patrocinadoras desde 100 €.</p>
+    <p class="caseta-empresas-titulo">Empresas patrocinadoras</p>
+    <div class="caseta-empresas-logos" id="empresasPatrocinadoras"></div>
+    <p class="caseta-empresas-titulo">Comercios colaboradores</p>
+    <div class="caseta-empresas-nombres" id="comerciosColaboradores"></div>
   </div>
 </section>
 
@@ -1732,6 +1788,14 @@ const equipoProyecto = [
 /* Personas autorizadas para recoger aportaciones en efectivo (equipo
    de promoción y difusión). Basta nombre y la inicial del apellido;
    publicar solo con su permiso. Vacío = "Próximamente...". */
+/* Comercios (desde 50 €) y empresas patrocinadoras (desde 100 €).
+   nivel: "empresa" o "comercio"; logo opcional (ruta o enlace a la imagen).
+   Publicar solo con su permiso. */
+const empresasCaseta = [
+  // { nombre: "Bar Ca l'Esteve", nivel: "comercio" },
+  // { nombre: "Empresa X", nivel: "empresa", logo: "assets/caseta/logo-empresa-x.png" },
+];
+
 const personasAutorizadas = [
   // "Marta G.",
   // "Jordi P.",
@@ -1991,6 +2055,18 @@ RENDER_CASETA.push(function(){
   };
   btn.addEventListener("click", () => { lista.classList.toggle("is-recogida"); pinta(); });
   pinta();
+});
+
+/* ---------- comercios y empresas colaboradoras ---------- */
+RENDER_CASETA.push(function(){
+  const empresas = empresasCaseta.filter(e => e && e.nombre && e.nivel === "empresa");
+  const comercios = empresasCaseta.filter(e => e && e.nombre && e.nivel !== "empresa");
+  document.getElementById("empresasPatrocinadoras").innerHTML = empresas.length
+    ? empresas.map(e => `<div class="caseta-empresa-logo">${e.logo ? `<img src="${escaparHTML(e.logo)}" alt="${escaparHTML(e.nombre)}" loading="lazy">` : escaparHTML(e.nombre)}</div>`).join("")
+    : `<p class="caseta-empresas-vacio">Este espacio espera a las primeras empresas patrocinadoras (desde 100 €). ¿Será la tuya?</p>`;
+  document.getElementById("comerciosColaboradores").innerHTML = comercios.length
+    ? comercios.map(e => `<span class="caseta-comercio">${escaparHTML(e.nombre)}</span>`).join("")
+    : `<p class="caseta-empresas-vacio">Aquí aparecerán los comercios colaboradores (desde 50 €).</p>`;
 });
 
 /* ---------- equipo del proyecto ---------- */
@@ -2313,6 +2389,7 @@ const GID_CASETA = {
   fases:       "",   // pestaña CASETA_FASES        (fase | nombre | texto | fecha | avance)
   presupuesto: "",   // pestaña CASETA_PRESUPUESTO  (concepto | importe)
   equipo:      "",   // pestaña CASETA_EQUIPO       (nombre | rol | autorizado_efectivo)
+  empresas:    "",   // pestaña CASETA_EMPRESAS     (nombre | nivel: comercio/empresa | logo)
 };
 
 function csvCaseta(texto){
@@ -2389,6 +2466,11 @@ async function cargarDatosCaseta(){
   }
   if(d.presupuesto){
     reemplazar(presupuestoCaseta, d.presupuesto.filter(f => f.concepto).map(f => ({ concepto: f.concepto, euros: numCaseta(f.importe) })));
+  }
+  if(d.empresas){
+    reemplazar(empresasCaseta, d.empresas.filter(f => f.nombre).map(f => ({
+      nombre: f.nombre, nivel: /empr|patro/i.test(f.nivel) ? "empresa" : "comercio", logo: f.logo || "",
+    })));
   }
   if(d.equipo){
     reemplazar(equipoProyecto, d.equipo.filter(f => f.nombre).map(f => ({ nombre: f.nombre, rol: f.rol || "" })));
