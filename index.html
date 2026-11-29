@@ -4350,6 +4350,10 @@ const SUSPENDIDO_FORZADO = { jornada: 11, minuto: "45'" };
 
 function aplicarSuspendidoForzado(){
   if(!SUSPENDIDO_FORZADO) return;
+  // también el que la hoja tenga "en directo", por si su jornada no
+  // coincide con la de arriba: ese pasa a ser el partido suspendido
+  const enDirecto = partidos.find(p => p.estado === "en_directo");
+  if(enDirecto) SUSPENDIDO_FORZADO.jornada = enDirecto.jornada;
   partidos.forEach(p => {
     if(p.jornada === SUSPENDIDO_FORZADO.jornada) p.estado = "suspendido";
   });
