@@ -371,18 +371,15 @@ ul{ list-style:none; }
   -webkit-mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
   mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
 }
-/* "Hoy" en blanco con letras lilas; "Mañana" con más lila, para que se note el cambio */
-#proyecto .caseta-panel{ background:#ffffff; border-color:rgba(123,53,200,0.35); box-shadow:0 10px 40px rgba(0,0,0,0.45); }
-#proyecto .caseta-panel:not(.is-destino) .caseta-panel-label{ color:var(--lilac); }
-#proyecto .caseta-panel:not(.is-destino) h3{ color:#5b2a8c; }
+/* "Hoy" en negro intenso; "Mañana" en blanco con letras lilas y brillo lila */
+#proyecto .caseta-panel{ background:#050505; border-color:rgba(245,245,243,0.14); box-shadow:0 10px 40px rgba(0,0,0,0.55); }
 #proyecto .caseta-panel.is-destino{
-  background:
-    radial-gradient(90% 70% at 85% 0%, rgba(190,130,255,0.55), transparent 60%),
-    linear-gradient(140deg, #7b35c8 0%, #4a1d85 45%, #2e1150 75%, #1a0b2e 100%);
-  border-color:rgba(200,160,255,0.75);
+  background:#ffffff;
+  border-color:rgba(168,104,232,0.8);
   box-shadow:0 0 60px rgba(123,53,200,0.55);
 }
-#proyecto .caseta-panel.is-destino .caseta-panel-label{ color:#e9dbff; }
+#proyecto .caseta-panel.is-destino .caseta-panel-label{ color:var(--lilac); }
+#proyecto .caseta-panel.is-destino h3{ color:#5b2a8c; }
 .caseta-panel-label{
   font-size:11px;
   font-weight:800;
