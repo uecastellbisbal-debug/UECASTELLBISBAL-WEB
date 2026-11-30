@@ -1052,7 +1052,11 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   .caseta-fases::-webkit-scrollbar, .caseta-cards::-webkit-scrollbar{ display:none; }
   .caseta-fases > *, .caseta-cards > *{ scroll-snap-align:start; }
   .caseta-desliza{ display:flex; align-items:center; gap:6px; margin-top:14px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--lilac-light); }
-  .caseta-desliza svg{ width:16px; height:16px; }
+  .caseta-desliza{ animation:caseta-desliza 1.6s ease-in-out infinite; }
+  .caseta-desliza svg{ width:16px; height:16px; animation:caseta-desliza-flecha 1.6s ease-in-out infinite; }
+  @keyframes caseta-desliza{ 0%, 100%{ opacity:0.45; text-shadow:none; } 50%{ opacity:1; text-shadow:0 0 10px rgba(190,130,255,0.9); } }
+  @keyframes caseta-desliza-flecha{ 0%, 100%{ transform:translateX(0); } 50%{ transform:translateX(6px); } }
+  @media (prefers-reduced-motion:reduce){ .caseta-desliza, .caseta-desliza svg{ animation:none; } }
 }
 .caseta-aviso{
   grid-column:1 / -1;
