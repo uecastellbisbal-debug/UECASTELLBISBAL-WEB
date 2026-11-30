@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- PÁGINA OCULTA (VERSIÓN SIMPLIFICADA): solo se llega con el enlace directo (uecastellbisbal.cat/caseta123456),
+     no está enlazada desde ninguna otra página. noindex = que los buscadores no la indexen.
+     Quitar esta línea el día que se quiera hacer pública. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Proyecto Caseta — UE Castellbisbal</title>
+<meta name="description" content="Rehabilitamos la caseta del campo para convertirla en la sede social de la UE Castellbisbal: un espacio para equipos, familias y aficionados. Colabora con tu empresa, entidad o familia.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Proyecto Caseta — UE Castellbisbal">
+<meta property="og:description" content="Rehabilitamos la caseta del campo para convertirla en la sede social de la UE Castellbisbal: un espacio para equipos, familias y aficionados. Colabora con tu empresa, entidad o familia.">
+<meta property="og:image" content="https://uecastellbisbal.cat/assets/logo-uecastellbisbal-compartir.png">
+
+<link rel="icon" type="image/png" id="favicon" href="">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* ============================================================
+   Esta página reutiliza las mismas variables, tipografías, cabecera
+   y pie de página que index.html, para que se vea exactamente igual
+   -- si algún día cambian los colores o el estilo de la cabecera en
+   la web principal, hay que replicar el cambio aquí también.
+   ============================================================ */
+
+:root{
+  --black:        #050505;
+  --black-soft:   #0e0e10;
+  --black-card:   #131315;
+  --line:         rgba(245,245,243,0.10);
+  --white:        #f5f5f3;
+  --white-dim:    rgba(245,245,243,0.62);
+  --white-faint:  rgba(245,245,243,0.38);
+  --lilac:        #7b35c8;
+  --lilac-light:  #a868e8;
+  --lilac-dark:   #2e1150;
+  --crest-blue:   #1e64aa;
+
+  --display: "Archivo Black", "Arial Black", sans-serif;
+  --body: "Inter", -apple-system, sans-serif;
+
+  --wrap: 1180px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; overscroll-behavior-y:none; }
+
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--body);
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+.page-body{ position:relative; background:var(--black); }
+
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+
+.wrap{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:0 32px;
+}
+@media (max-width:640px){
+  .wrap{ padding:0 22px; }
+}
+
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+.reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+/* ============================================================
+   CABECERA (idéntica a index.html, pero sin la barra lila de
+   arriba de todo, así que empieza pegada al top:0)
+   ============================================================ */
+.site-header{
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:100;
+  padding:22px 0;
+  transition:background .4s ease, padding .4s ease, border-color .4s ease;
+  border-bottom:1px solid transparent;
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+}
+.site-header.is-scrolled{
+  background:rgba(5,5,5,0.86);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.site-header .wrap{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:24px;
+  max-width:1500px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-title{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:clamp(15px, 2.4vw, 22px);
+  line-height:1;
+  letter-spacing:0.01em;
+  white-space:nowrap;
+  background:linear-gradient(180deg, #f7e9ab 0%, #d4af37 42%, #a8791f 58%, #f0d878 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+}
+@media (max-width:480px){ .brand-title{ font-size:14px; } }
+.crest{ width:52px; height:52px; object-fit:contain; flex:none; filter:drop-shadow(0 2px 8px rgba(0,0,0,0.6)); }
+.header-nav{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+  gap:9px 18px;
+  font-size:10.5px;
+  letter-spacing:0.02em;
+  text-transform:uppercase;
+  font-weight:600;
+  color:var(--white-dim);
+  white-space:nowrap;
+}
+.header-nav a{ transition:color .25s ease; }
+.header-nav a:hover{ color:var(--white); }
+.nav-activa{ color:var(--white); font-weight:800; }
+.nav-instagram{
+  display:none;
+  align-items:center;
+  gap:8px;
+  font-family:var(--display);
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:0.01em;
+  color:var(--white);
+  text-decoration:none;
+  transition:color .2s ease;
+}
+.nav-instagram:hover{ color:var(--lilac-light); }
+.nav-instagram svg{ width:20px; height:20px; flex:none; color:var(--lilac-light); }
+
+.menu-toggle{
+  display:none;
+  grid-column:3;
+  flex-direction:column;
+  gap:5px;
+  background:none;
+  border:none;
+  padding:6px;
+}
+.menu-toggle span{
+  width:22px; height:2px;
+  background:var(--white);
+  display:block;
+  transition:transform .25s ease, opacity .25s ease;
+}
+.menu-toggle.is-open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.menu-toggle.is-open span:nth-child(2){ opacity:0; }
+.menu-toggle.is-open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+@media (max-width:1320px){
+  .header-nav{
+    display:flex;
+    position:fixed;
+    top:0; right:0;
+    height:100svh;
+    width:min(78vw, 320px);
+    flex-direction:column;
+    justify-content:center;
+    gap:32px;
+    background:rgba(5,5,5,0.98);
+    border-left:1px solid var(--line);
+    padding:32px;
+    transform:translateX(100%);
+    transition:transform .35s ease;
+    font-size:15px;
+    letter-spacing:0.02em;
+    z-index:99;
+  }
+  .header-nav.is-open{ transform:translateX(0); }
+  .menu-toggle{ display:flex; z-index:101; }
+  .nav-instagram{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-left:14px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    text-transform:none;
+    letter-spacing:normal;
+    font-weight:700;
+    color:var(--lilac-light);
+  }
+  .nav-instagram svg{ width:18px; height:18px; flex:none; color:var(--lilac-light); }
+  .nav-instagram:hover{ color:var(--white); }
+}
+
+/* ============================================================
+   SECCIÓN — genérico
+   ============================================================ */
+.section{ padding:110px 0; }
+@media (max-width:640px){ .section{ padding:60px 0; } }
+
+.section-eyebrow{
+  font-size:12px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--lilac-light);
+  font-weight:700;
+}
+.section-title{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:clamp(28px, 4vw, 42px);
+  margin-top:10px;
+}
+.mvp-intro{
+  max-width:640px;
+  margin-top:16px;
+  color:var(--white-dim);
+  font-size:15px;
+  line-height:1.7;
+}
+
+/* ============================================================
+   PROYECTO CASETA — estilos propios de esta página
+   ============================================================ */
+.caseta-hero{
+  position:relative;
+  padding:170px 0 110px;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.caseta-hero::before{
+  content:"";
+  position:absolute; inset:0;
+  background:url("assets/caseta/hero-campo.jpg") center 60%/cover no-repeat;
+  opacity:0.75;
+  z-index:0;
+}
+.caseta-hero::after{
+  content:"";
+  position:absolute; inset:0;
+  /* oscurece la foto lo justo para que el texto se lea: más por la izquierda
+     (donde va el título) y fundido a negro abajo, igual que el resto de la web */
+  background:
+    linear-gradient(90deg, rgba(5,5,5,0.82) 0%, rgba(5,5,5,0.55) 45%, rgba(46,17,80,0.25) 100%),
+    linear-gradient(180deg, rgba(5,5,5,0.35) 0%, rgba(5,5,5,0) 40%, var(--black) 100%);
+  z-index:0;
+}
+.caseta-hero .wrap{ position:relative; z-index:1; }
+.caseta-hero-title{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:clamp(38px, 7vw, 76px);
+  line-height:0.98;
+  margin-top:14px;
+  max-width:820px;
+}
+.caseta-hero-lead strong{ color:var(--white); font-weight:700; }
+.caseta-texto-latido{ color:var(--lilac-light); font-weight:700; }
+@keyframes caseta-texto-latido{
+  0%, 100%{ color:var(--lilac-light); text-shadow:0 0 0 rgba(168,104,232,0); }
+  50%{ color:#e2c9ff; text-shadow:0 0 12px rgba(190,130,255,0.95), 0 0 24px rgba(123,53,200,0.7); }
+}
+@media (prefers-reduced-motion:reduce){ .caseta-texto-latido{ animation:none; } }
+.caseta-hero-title em{ font-style:normal; color:var(--lilac-light); }
+.caseta-hero-lead{
+  max-width:620px;
+  margin-top:22px;
+  font-size:17px;
+  line-height:1.65;
+  color:var(--white-dim);
+}
+.caseta-acciones{ margin-top:32px; display:flex; flex-wrap:wrap; gap:12px; }
+/* portada en el móvil más compacta: que se vean los dos botones sin bajar */
+@media (max-width:640px){
+  .caseta-hero{ padding:96px 0 64px; }
+  .caseta-hero-title{ margin-top:10px; font-size:clamp(34px, 10vw, 44px); }
+  .caseta-hero-lead{ margin-top:14px; font-size:15.5px; line-height:1.55; }
+  .caseta-hero .caseta-acciones{ margin-top:20px; gap:10px; }
+}
+.caseta-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:13px 22px;
+  border-radius:2px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  background:var(--lilac);
+  color:var(--white);
+  border:1px solid var(--lilac);
+  cursor:pointer;
+  font-family:var(--body);
+  transition:background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.caseta-btn:hover{ background:var(--lilac-light); border-color:var(--lilac-light); transform:translateY(-2px); }
+.caseta-btn-ghost{ background:transparent; border-color:rgba(245,245,243,0.28); }
+.caseta-btn-ghost:hover{ background:rgba(245,245,243,0.06); border-color:var(--white); }
+/* todos los botones con el mismo tamaño y el texto centrado;
+   en el móvil ocupan todo el ancho (uno debajo de otro) */
+.caseta-btn{
+  width:230px;
+  max-width:100%;
+  min-height:48px;
+  justify-content:center;
+  text-align:center;
+  padding:12px 18px;
+  line-height:1.25;
+}
+@media (max-width:640px){
+  .caseta-btn{ width:280px; }
+}
+
+.caseta-texto{
+  max-width:680px;
+  margin-top:18px;
+  color:var(--white-dim);
+  font-size:15.5px;
+  line-height:1.75;
+}
+.caseta-texto + .caseta-texto{ margin-top:12px; }
+.caseta-texto strong{ color:var(--white); font-weight:700; }
+
+/* antes / después */
+.caseta-dos{
+  margin-top:44px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:36px;
+}
+@media (max-width:760px){ .caseta-dos{ grid-template-columns:1fr; } }
+.caseta-panel{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--black-soft);
+  padding:28px;
+}
+.caseta-panel.is-destino{
+  background:linear-gradient(135deg, rgba(123,53,200,0.18), var(--black-soft) 60%);
+  border-color:rgba(123,53,200,0.45);
+}
+/* fondo lila con degradados en "Cómo está y cómo quedará", a juego con los renders */
+#proyecto{
+  position:relative; isolation:isolate; overflow:hidden;
+  background:
+    radial-gradient(60% 55% at 78% 45%, rgba(123,53,200,0.55), transparent 70%),
+    radial-gradient(45% 50% at 15% 70%, rgba(168,104,232,0.28), transparent 70%),
+    radial-gradient(80% 45% at 50% 85%, rgba(46,17,80,0.8), transparent 75%),
+    linear-gradient(180deg, var(--black) 0%, #1a0b2e 22%, #2a1050 55%, #170a29 82%, var(--black) 100%);
+}
+#proyecto::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 22px);
+  -webkit-mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+}
+/* los dos cuadros en negro; "Mañana" late con tres anillos a la vez,
+   con los colores del club: lila (dentro), azul eléctrico y dorado (fuera) */
+#proyecto .caseta-panel{ background:#050505; border-color:rgba(245,245,243,0.14); box-shadow:0 10px 40px rgba(0,0,0,0.55); }
+#proyecto .caseta-panel.is-destino{
+  position:relative;
+  background:#050505;
+  border:2px solid #a868e8;
+  animation:caseta-anillo-lila 2.2s ease-in-out infinite;
+}
+#proyecto .caseta-panel.is-destino .caseta-panel-label{ color:var(--lilac-light); }
+#proyecto .caseta-panel.is-destino::before,
+#proyecto .caseta-panel.is-destino::after{
+  content:""; position:absolute; pointer-events:none; border-radius:12px;
+}
+#proyecto .caseta-panel.is-destino::before{ inset:-7px;  border:2px solid #1e9bff; animation:caseta-anillo-azul 2.2s ease-in-out infinite; }
+#proyecto .caseta-panel.is-destino::after{  inset:-14px; border:2px solid #e6b93a; border-radius:16px; animation:caseta-anillo-oro 2.2s ease-in-out infinite; }
+@keyframes caseta-anillo-lila{
+  0%, 100%{ border-color:rgba(168,104,232,0.6); box-shadow:0 0 10px rgba(168,104,232,0.3), inset 0 0 0 rgba(168,104,232,0); }
+  50%{ border-color:#d6b4ff; box-shadow:0 0 26px rgba(190,130,255,0.95), inset 0 0 24px rgba(168,104,232,0.25); }
+}
+@keyframes caseta-anillo-azul{
+  0%, 100%{ opacity:0.35; box-shadow:0 0 6px rgba(30,155,255,0.3); }
+  50%{ opacity:1; box-shadow:0 0 22px rgba(30,155,255,0.95), inset 0 0 10px rgba(30,155,255,0.5); }
+}
+@keyframes caseta-anillo-oro{
+  0%, 100%{ opacity:0.3; box-shadow:0 0 6px rgba(230,185,58,0.3); }
+  50%{ opacity:1; box-shadow:0 0 28px rgba(240,200,80,0.9), inset 0 0 10px rgba(240,200,80,0.45); }
+}
+@media (max-width:760px){
+  #proyecto .caseta-panel.is-destino{ margin:14px 0 4px; }
+}
+/* escudo de la UE arriba a la derecha de "Cómo quedará", latiendo con los anillos */
+.caseta-panel-escudo{
+  position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
+  animation:caseta-escudo 2.2s ease-in-out infinite;
+}
+@keyframes caseta-escudo{
+  0%, 100%{ transform:scale(1); filter:drop-shadow(0 0 4px rgba(168,104,232,0.4)); }
+  50%{ transform:scale(1.08); filter:drop-shadow(0 0 10px rgba(214,180,255,0.95)) drop-shadow(0 0 22px rgba(30,155,255,0.6)) drop-shadow(0 0 30px rgba(240,200,80,0.55)); }
+}
+@media (max-width:640px){ .caseta-panel-escudo{ top:14px; right:16px; width:50px; height:50px; } }
+@media (prefers-reduced-motion:reduce){
+  .caseta-panel-escudo,
+  #proyecto .caseta-panel.is-destino,
+  #proyecto .caseta-panel.is-destino::before,
+  #proyecto .caseta-panel.is-destino::after{ animation:none; opacity:1; }
+}
+.caseta-panel-label{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--white-faint);
+}
+.caseta-panel.is-destino .caseta-panel-label{ color:var(--lilac-light); }
+.caseta-panel h3{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:22px;
+  margin-top:8px;
+}
+.caseta-lista{ margin-top:16px; display:grid; gap:10px; }
+/* iconos descriptivos (sustituyen al punto de la lista y acompañan a algunos títulos) */
+.caseta-lista li.con-icono{ padding-left:28px; }
+.caseta-lista li.con-icono::before{ display:none; }
+.caseta-lista li.con-icono svg{ position:absolute; left:0; top:2px; width:18px; height:18px; color:var(--lilac-light); }
+h3.con-icono{ display:flex; align-items:center; gap:9px; }
+h3.con-icono svg{ width:19px; height:19px; flex:none; color:var(--lilac-light); }
+.caseta-foto-etiqueta{ white-space:nowrap; }
+.caseta-foto-etiqueta svg{ width:13px; height:13px; flex:none; margin-right:5px; vertical-align:-2px; }
+.caseta-lista li{
+  position:relative;
+  padding-left:20px;
+  color:var(--white-dim);
+  font-size:14.5px;
+  line-height:1.55;
+}
+.caseta-lista li::before{
+  content:"";
+  position:absolute;
+  left:0; top:8px;
+  width:8px; height:8px;
+  border-radius:50%;
+  background:var(--white-faint);
+}
+.caseta-panel.is-destino .caseta-lista li::before{ background:var(--lilac-light); }
+
+/* fotos hoy / mañana: 2 exteriores + 2 interiores */
+.caseta-fotos{
+  margin-top:16px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.caseta-foto{
+  position:relative;
+  aspect-ratio:4/3;
+  border-radius:6px;
+  overflow:hidden;
+  background:#000;
+  border:0;
+  padding:0;
+  cursor:zoom-in;
+}
+.caseta-foto img{ width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
+.caseta-foto:hover img{ transform:scale(1.04); }
+.caseta-foto-etiqueta{
+  position:absolute;
+  left:8px; bottom:8px;
+  padding:3px 9px;
+  border-radius:20px;
+  background:rgba(5,5,5,0.75);
+  color:var(--white);
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  pointer-events:none;
+}
+.caseta-foto.is-vacia{
+  cursor:default;
+  background:transparent;
+  border:1px dashed var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--white-faint);
+}
+.caseta-foto.is-vacia svg{ width:28px; height:28px; opacity:0.6; }
+.caseta-foto.is-vacia .caseta-foto-etiqueta{ background:transparent; color:var(--white-faint); }
+
+/* foto ampliada */
+.caseta-visor{
+  position:fixed;
+  inset:0;
+  z-index:600;
+  background:rgba(0,0,0,0.9);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  cursor:zoom-out;
+}
+.caseta-visor[hidden]{ display:none; }
+.caseta-visor img{ max-width:92vw; max-height:88vh; border-radius:6px; box-shadow:0 24px 70px rgba(0,0,0,0.65); }
+
+/* para quién */
+.caseta-cards{
+  margin-top:40px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px;
+}
+@media (max-width:900px){ .caseta-cards{ grid-template-columns:1fr; } }
+.caseta-card{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--black-soft);
+  padding:26px;
+  transition:border-color .25s ease, transform .25s ease;
+}
+.caseta-card:hover{ border-color:rgba(123,53,200,0.55); transform:translateY(-3px); }
+.caseta-card-icono{
+  width:46px; height:46px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(123,53,200,0.2);
+  color:var(--lilac-light);
+}
+.caseta-card-icono svg{ width:22px; height:22px; }
+.caseta-card h3{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:19px;
+  margin-top:16px;
+}
+.caseta-card p{ margin-top:10px; color:var(--white-dim); font-size:14.5px; line-height:1.65; }
+.caseta-card .caseta-lista{ margin-top:14px; }
+.caseta-card .caseta-lista li{ font-size:13.5px; }
+
+/* "Para quién": imagen en segundo plano, como la portada */
+.caseta-quien-fondo{ position:relative; overflow:hidden; isolation:isolate; }
+.caseta-quien-fondo::before{
+  content:"";
+  position:absolute; inset:0;
+  background:var(--quien-foto) center 40%/cover no-repeat;
+  opacity:0.6;
+  z-index:-2;
+}
+.caseta-quien-fondo::after{
+  content:"";
+  position:absolute; inset:0;
+  /* oscurece arriba para el título y funde a negro abajo, igual que la portada */
+  background:
+    linear-gradient(180deg, var(--black) 0%, rgba(5,5,5,0.55) 22%, rgba(5,5,5,0.35) 55%, rgba(5,5,5,0.75) 85%, var(--black) 100%);
+  z-index:-1;
+}
+.caseta-quien-fondo .caseta-card{
+  background:rgba(14,14,16,0.72);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+.caseta-quien-nota{ margin-top:14px; text-align:right; color:var(--white-faint); font-size:11.5px; }
+@media (max-width:900px){
+  /* en el móvil la panorámica se vería muy ampliada: cada tarjeta lleva su escena */
+  .caseta-quien-fondo::before{ display:none; }
+  .caseta-quien-fondo::after{ display:none; }
+  .caseta-quien-fondo .caseta-card{
+    background:
+      linear-gradient(180deg, rgba(14,14,16,0.45) 0%, rgba(14,14,16,0.82) 45%, rgba(14,14,16,0.92) 100%),
+      var(--card-foto) center 30%/cover no-repeat;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .caseta-quien-fondo .caseta-card .caseta-card-icono{ margin-top:70px; }
+}
+
+/* fases */
+.caseta-fases{
+  margin-top:40px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  gap:16px;
+  counter-reset:fase;
+}
+.caseta-fase{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--black-soft);
+  padding:22px;
+}
+.caseta-fase-num{
+  font-family:var(--display);
+  font-size:13px;
+  color:var(--lilac-light);
+  background:rgba(123,53,200,0.18);
+  padding:4px 10px;
+  border-radius:4px;
+  display:inline-block;
+}
+.caseta-fase h3{ font-size:15.5px; font-weight:800; margin-top:14px; }
+.caseta-fase p{ margin-top:6px; color:var(--white-dim); font-size:13.5px; line-height:1.6; }
+.caseta-fase.is-final{
+  background:linear-gradient(135deg, rgba(212,175,55,0.16), var(--black-soft) 60%);
+  border-color:rgba(212,175,55,0.45);
+}
+.caseta-fase.is-final .caseta-fase-num{ color:#f0d878; background:rgba(212,175,55,0.18); }
+.caseta-fase{ display:flex; flex-direction:column; }
+.caseta-fase h3.caseta-fase-titulo{ display:flex; align-items:center; gap:11px; }
+.caseta-fase-ico{ width:38px; height:38px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:10px; background:linear-gradient(135deg, rgba(123,53,200,0.45), rgba(46,17,80,0.6)); border:1px solid rgba(168,104,232,0.45); color:#e9dbff; }
+.caseta-fase-ico svg{ width:20px; height:20px; }
+.caseta-fase.is-final .caseta-fase-ico{ background:linear-gradient(135deg, rgba(212,175,55,0.4), rgba(120,90,20,0.35)); border-color:rgba(240,216,120,0.55); color:#f7e9ab; }
+.caseta-fase.is-hecha .caseta-fase-ico{ background:rgba(22,163,74,0.25); border-color:rgba(74,222,128,0.55); color:#bbf7d0; }
+@media (max-width:640px){ .caseta-fase-ico{ width:32px; height:32px; border-radius:8px; } .caseta-fase-ico svg{ width:17px; height:17px; } }
+.caseta-fase-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.caseta-fase-fecha{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 9px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  color:var(--white-dim);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.caseta-fase-fecha svg{ width:12px; height:12px; flex:none; color:var(--lilac-light); }
+.caseta-fase-avance{ margin-top:auto; padding-top:16px; }
+.caseta-fase-avance-fila{ display:flex; justify-content:space-between; font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--white-faint); }
+.caseta-fase-avance-fila b{ color:var(--white); font-variant-numeric:tabular-nums; }
+.caseta-fase .caseta-barra{ height:6px; margin-top:7px; }
+.caseta-fase.is-hecha{ border-color:rgba(22,163,74,0.5); }
+.caseta-fase.is-hecha .caseta-barra i{ background:linear-gradient(90deg, #16a34a, #4ade80); }
+.caseta-fase.is-hecha .caseta-fase-avance-fila b{ color:#4ade80; }
+.caseta-total{
+  margin-top:20px;
+  border:1px solid rgba(123,53,200,0.45);
+  border-radius:8px;
+  background:linear-gradient(135deg, rgba(123,53,200,0.18), var(--black-soft) 60%);
+  padding:24px 26px;
+}
+.caseta-total .caseta-meta-cifras{ margin-top:6px; }
+
+/* financiación */
+.caseta-necesitamos{
+  margin-top:40px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  align-items:start;
+}
+@media (max-width:860px){ .caseta-necesitamos{ grid-template-columns:1fr; } }
+.caseta-meta{
+  border:1px solid rgba(123,53,200,0.45);
+  border-radius:8px;
+  background:linear-gradient(135deg, rgba(123,53,200,0.16), var(--black-soft) 60%);
+  padding:26px;
+}
+.caseta-meta h3{ font-family:var(--display); text-transform:uppercase; font-size:20px; margin-top:8px; }
+.caseta-meta-cifras{
+  margin-top:16px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px 16px;
+}
+.caseta-meta-recaudado{
+  font-family:var(--display);
+  font-size:clamp(30px, 5vw, 42px);
+  font-variant-numeric:tabular-nums;
+}
+.caseta-meta-objetivo{ color:var(--white-dim); font-size:14px; font-variant-numeric:tabular-nums; }
+.caseta-meta-objetivo strong{ color:var(--lilac-light); }
+.caseta-barra{
+  margin-top:14px;
+  height:12px;
+  border-radius:6px;
+  background:rgba(245,245,243,0.08);
+  overflow:hidden;
+}
+.caseta-barra i{
+  display:block;
+  height:100%;
+  width:0;
+  border-radius:6px;
+  background:linear-gradient(90deg, var(--lilac), var(--lilac-light));
+  transition:width 1.2s ease;
+}
+.caseta-barra.is-material i{ background:linear-gradient(90deg, #16a34a, #4ade80); }
+.caseta-meta-nota{ margin-top:12px; color:var(--white-faint); font-size:12.5px; line-height:1.6; }
+
+/* lista de necesidades */
+.caseta-necesidades{ margin-top:18px; display:grid; }
+.caseta-necesidad{
+  display:grid;
+  grid-template-columns:24px 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:10px 0;
+  border-top:1px solid var(--line);
+  font-size:14px;
+}
+.caseta-necesidad-check{
+  width:22px; height:22px;
+  border-radius:50%;
+  border:1.5px solid rgba(245,245,243,0.3);
+  display:flex; align-items:center; justify-content:center;
+}
+.caseta-necesidad-check svg{ width:13px; height:13px; }
+.caseta-necesidad.is-conseguido .caseta-necesidad-check{ background:#16a34a; border-color:#16a34a; color:#fff; }
+.caseta-necesidad.is-conseguido .caseta-necesidad-texto{ color:var(--white-faint); text-decoration:line-through; }
+.caseta-necesidad-texto{ color:var(--white); min-width:0; }
+.caseta-necesidad-texto span{ display:block; color:var(--white-faint); font-size:12px; margin-top:2px; }
+.caseta-necesidad-pendiente{ font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--white-faint); }
+.caseta-meta-cab{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px 16px;
+  flex-wrap:wrap;
+}
+.caseta-meta-cab > div{ min-width:0; flex:1 1 200px; }
+.caseta-btn-cab{ flex:none; }
+
+/* formulario de colaboración en servicios o especies */
+.caseta-modal{
+  position:fixed;
+  inset:0;
+  z-index:650;
+  background:rgba(0,0,0,0.82);
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:40px 16px;
+  overflow-y:auto;
+}
+.caseta-modal[hidden]{ display:none; }
+.caseta-modal-caja{
+  position:relative;
+  width:100%;
+  max-width:560px;
+  margin:auto 0;
+  background:var(--black-soft);
+  border:1px solid rgba(123,53,200,0.5);
+  border-radius:10px;
+  padding:30px 26px 26px;
+  box-shadow:0 24px 70px rgba(0,0,0,0.65);
+}
+.caseta-modal-cerrar{
+  position:absolute;
+  top:14px; right:14px;
+  width:34px; height:34px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--white);
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+}
+.caseta-modal-cerrar:hover{ background:var(--lilac); border-color:var(--lilac); }
+.caseta-modal h3{ font-family:var(--display); text-transform:uppercase; font-size:22px; margin-top:8px; padding-right:40px; }
+.caseta-modal-intro{ margin-top:8px; color:var(--white-dim); font-size:14px; line-height:1.6; }
+.caseta-campo{ margin-top:20px; display:grid; gap:8px; }
+.caseta-campo > label, .caseta-campo > legend{ font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--lilac-light); }
+fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
+.caseta-campo-ayuda{ color:var(--white-faint); font-size:12.5px; }
+.caseta-campo input[type=text], .caseta-campo textarea{
+  width:100%;
+  padding:11px 12px;
+  border-radius:6px;
+  border:1px solid rgba(245,245,243,0.18);
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--body);
+  font-size:15px;
+}
+.caseta-campo textarea{ min-height:76px; resize:vertical; }
+.caseta-campo input:focus, .caseta-campo textarea:focus{ outline:none; border-color:var(--lilac-light); }
+.caseta-opciones{ display:grid; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.caseta-opcion{
+  display:grid;
+  grid-template-columns:22px 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:10px 12px;
+  border-top:1px solid var(--line);
+  font-size:14px;
+  cursor:pointer;
+}
+.caseta-opcion:first-child{ border-top:0; }
+.caseta-opcion:hover{ background:rgba(123,53,200,0.1); }
+.caseta-opcion input{ width:18px; height:18px; accent-color:var(--lilac); cursor:pointer; }
+.caseta-opcion span small{ display:block; color:var(--white-faint); font-size:12px; margin-top:1px; }
+.caseta-opcion.is-cogida{ cursor:default; color:var(--white-faint); }
+.caseta-opcion.is-cogida:hover{ background:transparent; }
+.caseta-opcion.is-cogida .caseta-necesidad-check{ width:20px; height:20px; background:#16a34a; border:0; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.caseta-opcion.is-cogida .caseta-necesidad-check svg{ width:12px; height:12px; }
+.caseta-consentimiento{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:20px 1fr;
+  gap:10px;
+  align-items:start;
+  color:var(--white-dim);
+  font-size:13px;
+  line-height:1.5;
+  cursor:pointer;
+}
+.caseta-consentimiento input{ width:18px; height:18px; margin-top:1px; accent-color:var(--lilac); cursor:pointer; }
+.caseta-trampa{ position:absolute !important; left:-9999px !important; width:1px; height:1px; opacity:0; }
+.caseta-campo select{
+  width:100%;
+  padding:11px 12px;
+  border-radius:6px;
+  border:1px solid rgba(245,245,243,0.18);
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--body);
+  font-size:15px;
+}
+.caseta-campo select:focus{ outline:none; border-color:var(--lilac-light); }
+.caseta-btn:disabled{ opacity:0.6; cursor:default; transform:none; }
+.caseta-form-error{ margin-top:14px; color:#f87171; font-size:13.5px; font-weight:600; }
+.caseta-form-acciones{ margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.caseta-form-gracias{ text-align:center; padding:10px 0; }
+.caseta-form-gracias .caseta-necesidad-check{ width:56px; height:56px; margin:0 auto; background:#16a34a; border:0; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.caseta-form-gracias .caseta-necesidad-check svg{ width:28px; height:28px; }
+.caseta-donacion{ grid-template-columns:24px 1fr auto; }
+.caseta-donacion .caseta-necesidad-check{ background:rgba(123,53,200,0.25); border-color:rgba(168,104,232,0.6); color:var(--lilac-light); }
+.caseta-donacion-euros{ font-family:var(--display); font-size:15px; font-variant-numeric:tabular-nums; color:var(--white); }
+.caseta-donaciones-vacio{ padding:12px 0 2px; border-top:1px solid var(--line); color:var(--white-faint); font-size:13.5px; }
+.caseta-necesidad-ok{ font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#4ade80; }
+
+.caseta-formas-unica{ grid-template-columns:1fr !important; }
+.caseta-formas-unica .caseta-forma > p{ max-width:760px; }
+.caseta-formas-unica .caseta-lista{ grid-template-columns:1fr 1fr; column-gap:32px; }
+@media (max-width:760px){ .caseta-formas-unica .caseta-lista{ grid-template-columns:1fr; } }
+.caseta-formas{
+  margin-top:24px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px;
+}
+@media (max-width:900px){ .caseta-formas{ grid-template-columns:1fr; } }
+.caseta-forma{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--black-soft);
+  padding:26px;
+  display:flex;
+  flex-direction:column;
+}
+.caseta-forma-quien{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--lilac-light);
+}
+.caseta-forma h3{ font-family:var(--display); text-transform:uppercase; font-size:20px; margin-top:8px; }
+.caseta-forma p{ margin-top:10px; color:var(--white-dim); font-size:14.5px; line-height:1.65; }
+.caseta-forma .caseta-lista{ margin-bottom:0; }
+.caseta-forma .caseta-lista li::before{ background:var(--lilac-light); }
+.caseta-forma .caseta-btn{ margin-top:auto; align-self:flex-start; }
+
+/* bizum */
+.caseta-bizum{
+  margin-top:24px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  gap:28px;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--black-soft);
+  padding:28px;
+}
+@media (max-width:820px){ .caseta-bizum{ grid-template-columns:1fr; } }
+.caseta-bizum h3{ font-family:var(--display); text-transform:uppercase; font-size:24px; margin-top:8px; }
+.caseta-bizum-num{
+  margin-top:18px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+}
+.caseta-bizum-num strong{
+  font-family:var(--display);
+  font-size:clamp(24px, 4vw, 32px);
+  letter-spacing:0.04em;
+  font-variant-numeric:tabular-nums;
+}
+.caseta-bizum-num strong.is-pendiente{ font-family:var(--body); font-size:15px; font-weight:700; color:var(--white-faint); letter-spacing:0; }
+.caseta-autorizadas{ grid-column:1 / -1; }
+.caseta-autorizadas .caseta-bizum-label{ margin-top:0; }
+.caseta-autorizadas-lista{ margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; }
+.caseta-autorizada{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 14px 7px 8px;
+  border-radius:999px;
+  border:1px solid rgba(123,53,200,0.45);
+  background:rgba(123,53,200,0.12);
+  font-size:13.5px;
+  font-weight:700;
+}
+.caseta-autorizada-ini{
+  width:26px; height:26px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--lilac);
+  color:#fff;
+  font-size:11.5px;
+  font-weight:800;
+}
+.caseta-autorizadas-vacio{ color:var(--white-faint); font-size:13.5px; }
+.caseta-efectivo-nota{ grid-column:1 / -1; margin-top:4px; padding-top:14px; border-top:1px solid var(--line); color:var(--white-faint); font-size:13px; line-height:1.6; }
+.caseta-bizum-label{ margin-top:18px; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--white-faint); }
+.caseta-bizum-label + .caseta-bizum-num{ margin-top:6px; }
+.caseta-enlace{ color:var(--lilac-light); font-weight:700; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; transition:color .2s ease; }
+.caseta-enlace:hover{ color:var(--white); }
+.caseta-pasos{ display:grid; gap:14px; counter-reset:paso; }
+.caseta-pasos li{
+  counter-increment:paso;
+  display:grid;
+  grid-template-columns:34px 1fr;
+  gap:14px;
+  align-items:start;
+  color:var(--white-dim);
+  font-size:14.5px;
+  line-height:1.6;
+}
+.caseta-pasos li::before{
+  content:counter(paso);
+  width:34px; height:34px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--display);
+  font-size:14px;
+  color:var(--white);
+  background:var(--lilac);
+}
+.caseta-pasos strong{ color:var(--white); }
+.caseta-ejemplos{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
+.caseta-ejemplos-tit{ width:100%; font-size:12px; font-weight:700; letter-spacing:0.04em; color:var(--white-dim); }
+.caseta-ejemplos .caseta-concepto{ margin-top:0; }
+.caseta-compromiso .caseta-ejemplos{ margin-top:12px; }
+.caseta-campo-ej{ color:var(--lilac-light) !important; font-weight:600; }
+.caseta-concepto small{ margin-right:6px; font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(245,245,243,0.6); }
+.caseta-concepto{
+  display:inline-block;
+  margin-top:4px;
+  padding:2px 8px;
+  border-radius:4px;
+  background:rgba(123,53,200,0.22);
+  color:var(--lilac-light);
+  font-weight:700;
+  font-size:13.5px;
+}
+
+/* aviso de nombres válidos */
+.caseta-muro-normas{ margin-top:22px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:760px){ .caseta-muro-normas{ grid-template-columns:1fr; } }
+.caseta-muro-norma{ display:flex; gap:14px; padding:18px 20px; border:1px solid rgba(168,104,232,0.35); border-radius:8px; background:rgba(123,53,200,0.10); }
+.caseta-muro-norma svg{ width:22px; height:22px; flex:none; color:var(--lilac-light); margin-top:2px; }
+.caseta-muro-norma h3{ font-size:15px; font-weight:800; }
+.caseta-muro-norma p{ margin-top:6px; color:var(--white-dim); font-size:13.5px; line-height:1.6; }
+.caseta-muro-norma strong{ color:var(--white); }
+/* sorteo de la paletilla: dorado, latiendo */
+.caseta-sorteo{
+  margin-top:26px; display:flex; align-items:center; gap:18px; padding:20px 24px;
+  border:2px solid #e6b93a; border-radius:12px;
+  background:linear-gradient(135deg, rgba(230,185,58,0.18), rgba(46,17,80,0.55) 60%, rgba(5,5,5,0.9));
+  animation:caseta-sorteo 2.2s ease-in-out infinite;
+}
+.caseta-sorteo-ico{ width:58px; height:58px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(230,185,58,0.2); color:#f7e9ab; }
+.caseta-sorteo-ico svg{ width:30px; height:30px; }
+.caseta-sorteo-tag{ font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#f0d878; }
+.caseta-sorteo h3{ margin-top:4px; font-family:var(--display); text-transform:uppercase; font-weight:400; font-size:clamp(18px, 2.6vw, 24px); color:var(--white); }
+.caseta-sorteo p:last-child{ margin-top:6px; color:var(--white-dim); font-size:14.5px; line-height:1.6; }
+.caseta-sorteo strong{ color:var(--white); }
+@keyframes caseta-sorteo{
+  0%, 100%{ box-shadow:0 0 10px rgba(230,185,58,0.25); border-color:rgba(230,185,58,0.6); }
+  50%{ box-shadow:0 0 34px rgba(240,200,80,0.8), 0 0 0 4px rgba(240,200,80,0.18); border-color:#f7e9ab; }
+}
+@media (max-width:640px){ .caseta-sorteo{ align-items:flex-start; padding:16px 18px; gap:14px; } .caseta-sorteo-ico{ width:44px; height:44px; } .caseta-sorteo-ico svg{ width:24px; height:24px; } }
+.caseta-sorteo-mini{
+  display:flex; width:fit-content; max-width:100%; align-items:center; gap:10px; margin-top:10px; padding:9px 14px;
+  border:1.5px solid #e6b93a; border-radius:999px; background:rgba(230,185,58,0.12);
+  color:var(--white-dim); font-size:13.5px; line-height:1.4; text-decoration:none;
+}
+.caseta-sorteo-mini svg{ width:18px; height:18px; flex:none; color:#f0d878; }
+.caseta-sorteo-mini strong{ color:#f7e9ab; }
+@media (max-width:640px){ .caseta-sorteo-mini{ border-radius:12px; align-items:flex-start; font-size:13px; } }
+@media (prefers-reduced-motion:reduce){ .caseta-sorteo, .caseta-sorteo-mini{ animation:none; } }
+/* ---- versión simplificada: resumen y letra pequeña ---- */
+.caseta-resumen{ padding-top:10px; padding-bottom:10px; }
+.caseta-resumen-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+@media (max-width:900px){ .caseta-resumen-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.caseta-resumen-item{ padding:16px 16px 14px; border:1px solid rgba(168,104,232,0.35); border-radius:10px; background:rgba(123,53,200,0.10); }
+.caseta-resumen-item svg{ width:22px; height:22px; color:var(--lilac-light); }
+.caseta-resumen-tit{ margin-top:8px; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--lilac-light); }
+.caseta-resumen-item p:last-child{ margin-top:4px; font-size:14px; line-height:1.5; color:var(--white-dim); }
+.caseta-resumen-item strong{ color:var(--white); }
+@media (max-width:480px){ .caseta-resumen-item{ padding:12px; } .caseta-resumen-item p:last-child{ font-size:13px; } }
+.caseta-muro-normas-enlace{ margin-top:16px; font-size:14px; }
+.caseta-letra{ margin-top:16px; border:1px solid var(--line); border-radius:10px; background:var(--black-soft); }
+.caseta-letra summary{ display:flex; align-items:center; gap:12px; padding:16px 20px; cursor:pointer; font-weight:800; font-size:14.5px; list-style:none; }
+.caseta-letra summary::-webkit-details-marker{ display:none; }
+.caseta-letra summary svg{ width:20px; height:20px; flex:none; color:#4ade80; }
+.caseta-letra summary::after{ content:"+"; margin-left:auto; font-size:20px; color:var(--lilac-light); }
+.caseta-letra[open] summary::after{ content:"–"; }
+.caseta-letra-cuerpo{ padding:0 20px 18px 52px; }
+.caseta-letra h4{ margin-top:14px; font-size:13.5px; font-weight:800; color:var(--white); }
+.caseta-letra p{ margin-top:4px; color:var(--white-dim); font-size:13.5px; line-height:1.6; }
+.caseta-letra strong{ color:var(--white); }
+@media (max-width:640px){ .caseta-letra-cuerpo{ padding:0 16px 16px; } }
+#resumen .caseta-sorteo-mini{ margin-top:14px; }
+/* ---- móvil: fases y "para quién" en carrusel horizontal ---- */
+.caseta-desliza{ display:none; }
+@media (max-width:640px){
+  .caseta-fases, .caseta-cards{
+    display:grid; grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:84%;
+    gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
+    margin-left:-22px; margin-right:-22px; padding:4px 22px 14px; scroll-padding:0 22px;
+    scrollbar-width:none;
+  }
+  .caseta-fases::-webkit-scrollbar, .caseta-cards::-webkit-scrollbar{ display:none; }
+  .caseta-fases > *, .caseta-cards > *{ scroll-snap-align:start; }
+  .caseta-desliza{ display:flex; align-items:center; gap:6px; margin-top:14px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--lilac-light); }
+  .caseta-desliza svg{ width:16px; height:16px; }
+}
+.caseta-aviso{
+  grid-column:1 / -1;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  margin-top:4px;
+  padding:14px 16px;
+  border-radius:6px;
+  border:1px solid rgba(234,179,8,0.35);
+  background:rgba(234,179,8,0.07);
+}
+.caseta-aviso svg{ width:20px; height:20px; flex:none; color:#eab308; margin-top:1px; }
+.caseta-aviso p{ color:var(--white-dim); font-size:13.5px; line-height:1.6; }
+.caseta-aviso strong{ color:var(--white); }
+
+.caseta-lila{ color:var(--lilac-light); }
+.caseta-proyecto-claves{
+  margin-top:32px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px 28px;
+}
+@media (max-width:900px){ .caseta-proyecto-claves{ grid-template-columns:1fr; } }
+/* muro de la sede social */
+.caseta-muro-claves{
+  margin-top:32px;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px;
+}
+@media (max-width:900px){ .caseta-muro-claves{ grid-template-columns:1fr; } }
+.caseta-compromiso{ border-top:2px solid var(--lilac); padding-top:16px; }
+.caseta-compromiso h3{ font-size:15.5px; font-weight:800; }
+.caseta-compromiso p{ margin-top:6px; color:var(--white-dim); font-size:14px; line-height:1.65; }
+.caseta-render{ margin-top:36px; }
+.caseta-render-foto{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  border:1px solid rgba(123,53,200,0.5);
+  box-shadow:0 0 60px rgba(123,53,200,0.25);
+}
+.caseta-render-foto img{ object-fit:cover; }
+.caseta-render figcaption{ margin-top:12px; color:var(--white-faint); font-size:12.5px; text-align:center; }
+
+/* CTA final */
+.caseta-cta{
+  text-align:center;
+  border:1px solid rgba(123,53,200,0.45);
+  border-radius:8px;
+  padding:56px 28px;
+  background:radial-gradient(ellipse at top, rgba(123,53,200,0.28), var(--black-soft) 70%);
+}
+.caseta-cta .section-title{ margin-top:10px; }
+.caseta-cta .caseta-texto{ margin-left:auto; margin-right:auto; }
+.caseta-cta .caseta-acciones{ justify-content:center; }
+.caseta-cta-escudo{ width:72px; height:72px; object-fit:contain; margin:0 auto 18px; filter:drop-shadow(0 4px 14px rgba(0,0,0,0.6)); }
+
+
+/* ============================================================
+   VOLVER ARRIBA
+   ============================================================ */
+.back-to-top{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:90;
+  width:44px; height:44px;
+  border-radius:50%;
+  background:rgba(5,5,5,0.75);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(123,53,200,0.5);
+  color:var(--white);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease, background .25s ease, border-color .25s ease;
+}
+.back-to-top.is-visible{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.back-to-top:hover{ background:var(--lilac); border-color:var(--lilac-light); }
+@media (max-width:640px){ .back-to-top{ right:16px; bottom:16px; width:40px; height:40px; } }
+.back-to-top-crest{
+  position:fixed;
+  right:26px;
+  bottom:76px;
+  z-index:90;
+  width:34px;
+  height:auto;
+  filter:grayscale(1) contrast(0.95);
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.back-to-top-crest.is-visible{ opacity:0.85; transform:translateY(0); }
+@media (max-width:640px){ .back-to-top-crest{ right:18px; bottom:64px; width:28px; } }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-footer{ padding:56px 0 40px; border-top:1px solid var(--line); }
+.sitemap-footer{
+  max-width:640px;
+  margin:0 auto 28px;
+  padding-bottom:28px;
+  border-bottom:1px solid var(--line);
+  text-align:center;
+}
+.sitemap-title{
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--lilac-light);
+  font-weight:700;
+  margin-bottom:14px;
+}
+.sitemap-links{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px 24px;
+  font-size:12.5px;
+  color:var(--white-dim);
+}
+.sitemap-links a{ transition:color .2s ease; }
+.sitemap-links a:hover{ color:var(--white); }
+.footer-disclaimer{
+  max-width:560px;
+  margin:0 auto 24px;
+  text-align:center;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--white-faint);
+}
+.footer-bottom{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  font-size:12px;
+  color:var(--white-faint);
+}
+.footer-bottom a:hover{ color:var(--white); }
+.footer-credit{ margin-top:16px; text-align:center; font-size:11px; color:var(--white-faint); }
+.footer-credit a{ color:var(--white-faint); text-decoration:none; font-weight:700; transition:color .2s ease; }
+.footer-credit a:hover{ color:var(--lilac-light); }
+
+
+/* ============================================================
+   MEJORAS DE LA REVISIÓN
+   ============================================================ */
+/* presupuesto */
+.caseta-presupuesto-enlace{
+  margin-top:12px; padding:0; border:0; background:none; cursor:pointer;
+  font-family:var(--body); font-size:13.5px; text-align:left;
+}
+.caseta-presupuesto{ width:100%; margin-top:18px; border-collapse:collapse; font-size:14px; }
+.caseta-presupuesto th, .caseta-presupuesto td{ padding:10px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.caseta-presupuesto thead th{ font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:rgba(245,245,243,0.55); padding-top:0; }
+.caseta-presupuesto td{ color:var(--white-dim); line-height:1.5; }
+.caseta-presupuesto td:last-child, .caseta-presupuesto th:last-child{ text-align:right; white-space:nowrap; padding-left:16px; font-variant-numeric:tabular-nums; }
+.caseta-presupuesto td:last-child{ color:var(--white); font-weight:700; }
+.caseta-presupuesto tfoot th, .caseta-presupuesto tfoot td{ border-bottom:0; border-top:2px solid var(--lilac); padding-top:14px; font-family:var(--display); font-weight:400; font-size:18px; color:var(--white); text-transform:uppercase; }
+.caseta-presupuesto tfoot td{ color:var(--lilac-light) !important; }
+.caseta-presupuesto-nota{ font-size:13px; }
+/* presupuesto flotante al pasar el ratón */
+.caseta-presupuesto-wrap{ position:relative; display:inline-block; }
+.caseta-presupuesto-pop{
+  position:absolute; left:0; top:100%; z-index:70;
+  width:min(500px, 82vw); padding-top:10px;   /* el hueco de arriba hace de puente para no perder el hover */
+  opacity:0; transform:translateY(6px); pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.caseta-presupuesto-pop-caja{
+  background:#121014; border:1px solid rgba(123,53,200,0.6); border-radius:10px;
+  padding:18px 20px 14px; box-shadow:0 24px 60px rgba(0,0,0,0.75);
+}
+.caseta-presupuesto-pop .caseta-presupuesto{ margin-top:12px; font-size:13px; }
+.caseta-presupuesto-pop .caseta-presupuesto th, .caseta-presupuesto-pop .caseta-presupuesto td{ padding:7px 0; }
+.caseta-presupuesto-pop .caseta-presupuesto tfoot th, .caseta-presupuesto-pop .caseta-presupuesto tfoot td{ font-size:16px; padding-top:10px; }
+.caseta-presupuesto-pop-titulo{ font-family:var(--display); text-transform:uppercase; font-size:16px; margin-top:4px; }
+.caseta-presupuesto-pop-nota{ margin-top:8px; font-size:12px; color:rgba(245,245,243,0.6); }
+.caseta-presupuesto-wrap.is-abierto .caseta-presupuesto-pop{ opacity:1; transform:none; pointer-events:auto; }
+@media (hover:none), (max-width:640px){ .caseta-presupuesto-pop{ display:none; } }
+/* presupuesto: subtotal y sobrante */
+.caseta-presupuesto .caseta-presupuesto-subtotal th, .caseta-presupuesto .caseta-presupuesto-subtotal td{
+  border-top:1px solid rgba(245,245,243,0.35); color:var(--white); font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase;
+}
+.caseta-presupuesto .caseta-presupuesto-subtotal th{ text-align:left; }
+.caseta-presupuesto-sobrante td:first-child strong{ display:block; color:var(--white); font-weight:700; }
+.caseta-presupuesto-sobrante td:first-child span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.6); }
+.caseta-concepto-nota{ display:block; margin-top:6px; font-size:13px; color:rgba(245,245,243,0.7); }
+.caseta-datos{ margin-top:16px; }
+.caseta-datos p + p{ margin-top:8px; }
+.caseta-donaciones-privacidad{ margin-top:10px; font-size:12.5px; line-height:1.55; color:rgba(245,245,243,0.62); font-style:italic; }
+/* niveles de colaboración */
+.caseta-niveles{ margin-top:20px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); padding:26px; }
+.caseta-niveles-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+@media (max-width:860px){ .caseta-niveles-grid{ grid-template-columns:1fr; } }
+.caseta-nivel{ border:1px solid var(--line); border-radius:8px; padding:18px; background:rgba(5,5,5,0.35); }
+.caseta-nivel.is-destacado{ border-color:rgba(212,175,55,0.55); background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(5,5,5,0.35) 60%); }
+.caseta-nivel-quien{ font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--lilac-light); }
+.caseta-nivel.is-destacado .caseta-nivel-quien{ color:#f0d878; }
+.caseta-nivel-euros{ margin-top:4px; color:var(--white-dim); font-size:14px; }
+.caseta-nivel-euros b{ font-family:var(--display); font-weight:400; font-size:26px; color:var(--white); }
+.caseta-nivel .caseta-lista{ margin-top:10px; gap:6px; }
+.caseta-nivel .caseta-lista li{ font-size:13.5px; }
+/* comercios y empresas colaboradoras */
+.caseta-empresas-titulo{ margin-top:28px; font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--lilac-light); }
+.caseta-empresas-logos{ margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px; }
+.caseta-empresa-logo{ display:flex; align-items:center; justify-content:center; min-height:110px; padding:14px; border-radius:8px; border:1px solid rgba(212,175,55,0.45); background:var(--black-soft); text-align:center; font-weight:800; }
+.caseta-empresa-logo img{ max-width:100%; max-height:80px; object-fit:contain; }
+.caseta-empresas-nombres{ margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; }
+.caseta-comercio{ padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--black-soft); font-size:14px; font-weight:700; }
+.caseta-empresas-vacio{ grid-column:1 / -1; width:100%; padding:20px; border:1px dashed var(--line); border-radius:8px; color:rgba(245,245,243,0.62); font-size:14px; text-align:center; }
+/* cuentas claras */
+.caseta-cuentas{
+  margin-top:24px; display:flex; gap:14px; align-items:flex-start;
+  padding:18px 20px; border-radius:8px;
+  border:1px solid rgba(74,222,128,0.4); background:rgba(22,163,74,0.08);
+}
+.caseta-cuentas svg{ width:24px; height:24px; flex:none; color:#4ade80; margin-top:2px; }
+.caseta-cuentas-titulo{ font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80; }
+.caseta-cuentas p + p{ margin-top:6px; color:var(--white-dim); font-size:14px; line-height:1.65; }
+.caseta-cuentas strong{ color:var(--white); }
+/* contador de colaboradores y última actualización */
+.caseta-plazo{ display:inline-flex; align-items:center; gap:10px; margin-top:18px; padding:9px 14px; border:1px solid rgba(168,104,232,0.45); border-radius:999px; background:rgba(123,53,200,0.14); font-size:13.5px; line-height:1.4; color:var(--white-dim); }
+.caseta-plazo svg{ width:18px; height:18px; flex:none; color:var(--lilac-light); }
+.caseta-plazo strong{ color:var(--white); }
+@media (max-width:640px){ .caseta-plazo{ border-radius:12px; align-items:flex-start; font-size:13px; } }
+#donar .caseta-plazo{ margin:18px 0 4px; }
+.caseta-estado{ margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.caseta-contador{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:7px 14px; border-radius:999px;
+  background:rgba(123,53,200,0.18); border:1px solid rgba(123,53,200,0.5);
+  font-size:14px; font-weight:700; color:var(--white);
+}
+.caseta-contador b{ font-family:var(--display); font-weight:400; color:var(--lilac-light); font-size:16px; }
+.caseta-actualizado{ font-size:12.5px; color:rgba(245,245,243,0.6); }
+
+/* necesidades: grupos (servicios / en especie) */
+.caseta-necesidades-grupo{
+  padding:16px 0 8px; border-top:1px solid var(--line);
+  font-size:11.5px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80;
+}
+.caseta-necesidades-grupo span{ margin-left:6px; font-weight:600; letter-spacing:0; text-transform:none; color:rgba(245,245,243,0.55); font-size:12px; }
+.caseta-necesidades-grupo + .caseta-necesidad{ border-top:0; }
+.caseta-opciones-grupo{
+  padding:10px 12px 6px; border-top:1px solid var(--line); background:rgba(74,222,128,0.06);
+  font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#4ade80;
+}
+.caseta-opciones-grupo:first-child{ border-top:0; }
+.caseta-opciones-grupo + .caseta-opcion{ border-top:1px solid var(--line); }
+/* necesidades: en el móvil se ven 5 y un botón para ver todas */
+.caseta-ver-todas{ display:none; }
+@media (max-width:640px){
+  .caseta-necesidades.is-recogida .caseta-necesidad.is-extra{ display:none; }
+  .caseta-ver-todas{
+    display:block; width:100%; margin-top:6px; padding:10px;
+    border:1px dashed rgba(74,222,128,0.45); border-radius:6px; background:transparent;
+    color:#4ade80; font-family:var(--body); font-size:12.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; cursor:pointer;
+  }
+}
+
+/* fases más compactas en el móvil */
+@media (max-width:640px){
+  .caseta-fases{ gap:10px; margin-top:28px; }
+  .caseta-fase{ padding:14px 16px; }
+  .caseta-fase h3{ margin-top:8px; font-size:15px; }
+  .caseta-fase p{ margin-top:3px; font-size:13px; line-height:1.5; }
+  .caseta-fase-avance{ padding-top:10px; }
+  .caseta-total{ padding:18px 18px; }
+}
+
+/* menú propio: enlace de vuelta a la web principal */
+.nav-volver{ color:var(--lilac-light) !important; }
+
+/* equipo del proyecto */
+.caseta-equipo{ margin-top:28px; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; }
+.caseta-equipo-persona{ display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); }
+.caseta-equipo-ini{ width:42px; height:42px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--lilac); color:#fff; font-weight:800; font-size:14px; }
+.caseta-equipo-persona strong{ display:block; font-size:14.5px; }
+.caseta-equipo-persona span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.65); }
+.caseta-equipo-vacio{ grid-column:1 / -1; padding:22px; border:1px dashed var(--line); border-radius:8px; color:rgba(245,245,243,0.6); font-size:14px; text-align:center; }
+
+/* botón fijo "Quiero aportar" (solo móvil) */
+/* ============================================================
+   SUBMENÚ DE LA CASETA: apartado actual + índice desplegable.
+   Fija bajo la cabecera desde que pasas la portada.
+   ============================================================ */
+.caseta-subnav{
+  position:fixed; left:0; right:0; top:var(--alto-cabecera, 62px);
+  z-index:98;
+  background:rgba(10,10,12,0.94);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  transform:translateY(calc(-100% - var(--alto-cabecera, 62px)));
+  transition:transform .35s ease;
+}
+.caseta-subnav.is-visible{ transform:translateY(0); }
+.caseta-subnav .wrap{ max-width:1500px; }
+.caseta-subnav-btn{
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:8px 0; background:none; border:0; color:var(--white);
+  font:inherit; text-align:left; cursor:pointer;
+}
+.caseta-subnav-ico{ display:flex; flex-direction:column; gap:4px; flex:none; }
+.caseta-subnav-ico i{ display:block; width:18px; height:2px; background:var(--lilac-light); transition:transform .25s ease, opacity .25s ease; }
+.caseta-subnav.is-abierto .caseta-subnav-ico i:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+.caseta-subnav.is-abierto .caseta-subnav-ico i:nth-child(2){ opacity:0; }
+.caseta-subnav.is-abierto .caseta-subnav-ico i:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+.caseta-subnav-tag{ display:flex; flex-direction:column; align-items:center; gap:5px; flex:none; padding-right:12px; border-right:1px solid var(--line); }
+.caseta-subnav-tag small{ font-size:8.5px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--lilac-light); line-height:1; white-space:nowrap; }
+.caseta-subnav-label{ font-size:10.5px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--lilac-light); white-space:nowrap; }
+.caseta-subnav-actual{ flex:1; min-width:0; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.caseta-subnav-num{ color:var(--white-faint); font-weight:600; margin-right:6px; }
+.caseta-subnav-flecha{ width:18px; height:18px; flex:none; color:var(--white-dim); transition:transform .25s ease; }
+.caseta-subnav.is-abierto .caseta-subnav-flecha{ transform:rotate(180deg); }
+.caseta-subnav-progreso{ position:absolute; left:0; bottom:-1px; height:2px; width:100%; background:transparent; }
+.caseta-subnav-progreso i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--lilac), var(--lilac-light)); }
+.caseta-subnav-lista{
+  list-style:none; margin:0; padding:6px 0 16px;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:2px 24px;
+  max-height:calc(100svh - var(--alto-cabecera, 62px) - 60px); overflow:auto;
+  counter-reset:subnav;
+}
+.caseta-subnav-lista[hidden]{ display:none; }
+.caseta-subnav-lista a{
+  display:flex; align-items:baseline; gap:10px;
+  padding:10px 12px; border-radius:6px; border-left:2px solid transparent;
+  color:var(--white-dim); font-size:14.5px; font-weight:600; text-decoration:none;
+  transition:background .2s ease, color .2s ease;
+}
+.caseta-subnav-lista a::before{ counter-increment:subnav; content:counter(subnav, decimal-leading-zero); font-size:11px; color:var(--white-faint); font-weight:700; }
+.caseta-subnav-lista a:hover{ background:rgba(168,104,232,0.10); color:var(--white); }
+.caseta-subnav-lista a.is-activo{ color:var(--white); border-left-color:var(--lilac-light); background:rgba(168,104,232,0.12); }
+.caseta-subnav-lista a.is-activo::before{ color:var(--lilac-light); }
+@media (max-width:640px){
+  .caseta-subnav-lista{ grid-template-columns:1fr; }
+  .caseta-subnav-label{ display:none; }
+}
+/* que los apartados no queden tapados por la cabecera y el submenú al saltar */
+section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
+.caseta-cta-fija{ display:none; }
+@media (max-width:640px){
+  .caseta-cta-fija{
+    display:flex; align-items:center; justify-content:center;
+    position:fixed; left:16px; right:68px; bottom:16px; z-index:89;
+    height:46px; border-radius:4px;
+    background:var(--lilac); color:#fff;
+    font-size:12.5px; font-weight:800; letter-spacing:0.05em; text-transform:uppercase;
+    box-shadow:0 8px 24px rgba(0,0,0,0.55);
+    opacity:0; transform:translateY(20px); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .caseta-cta-fija.is-visible{ opacity:1; transform:translateY(0); pointer-events:auto; }
+}
+
+/* legibilidad: textos pequeños grises con algo más de contraste y tamaño */
+.caseta-meta-nota, .caseta-efectivo-nota, .caseta-render figcaption, .caseta-quien-nota,
+.caseta-campo-ayuda, .caseta-necesidad-texto span, .caseta-autorizadas-vacio, .footer-disclaimer{
+  color:rgba(245,245,243,0.62);
+}
+.caseta-quien-nota{ font-size:12.5px; }
+.caseta-fase-avance-fila, .caseta-bizum-label, .caseta-necesidad-pendiente{ color:rgba(245,245,243,0.55); }
+@media (max-width:640px){
+  .caseta-meta-nota, .caseta-efectivo-nota, .caseta-render figcaption{ font-size:13px; }
+  .footer-disclaimer{ font-size:12px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="page-body">
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap">
+    <div class="brand">
+      <img class="crest" style="display:none" src="assets/escudo-castellbisbal.png" alt="" aria-hidden="true">
+      <a href="index.html"><p class="brand-title">Uecastellbisbal.cat</p></a>
+    </div>
+    <nav class="header-nav" id="headerNav">
+      <a class="nav-instagram" href="https://www.instagram.com/uecastellbisbal?igsh=MTdzeDJhbTNnbmprcg==" target="_blank" rel="noopener" aria-label="Sigue a la UE Castellbisbal en Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        <span>Sigue a la UE en Instagram</span>
+      </a>
+      <a href="#el-proyecto">El proyecto</a>
+      <a href="#proyecto">Cómo está y cómo quedará</a>
+      <a href="#para-quien">Para quién</a>
+      <a href="#fases">Paso a paso</a>
+      <a href="#colaborar">Súmate</a>
+      <a href="#muro">El muro</a>
+      <a href="#empresas">Empresas</a>
+      <a href="#donar">Cómo aportar</a>
+      <a href="index.html" class="nav-volver">← Volver a la web</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ SUBMENÚ DE LA CASETA (se rellena desde el script) ============ -->
+<div class="caseta-subnav" id="subnav">
+  <div class="wrap">
+    <button class="caseta-subnav-btn" id="subnavBtn" type="button" aria-expanded="false" aria-controls="subnavLista">
+      <span class="caseta-subnav-tag"><small>Submenú caseta</small><span class="caseta-subnav-ico" aria-hidden="true"><i></i><i></i><i></i></span></span>
+      <span class="caseta-subnav-actual" id="subnavActual"></span>
+      <svg class="caseta-subnav-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <ol class="caseta-subnav-lista" id="subnavLista" hidden></ol>
+  </div>
+  <span class="caseta-subnav-progreso" aria-hidden="true"><i id="subnavBarra"></i></span>
+</div>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="caseta-hero">
+  <div class="wrap reveal">
+    <p class="section-eyebrow">Proyecto Caseta UE CASTELLBISBAL</p>
+    <h1 class="caseta-hero-title">La caseta,<br>nuestra nueva <em>sede social</em></h1>
+    <p class="caseta-hero-lead">Vamos a rehabilitar la caseta del campo y convertirla en la <span class="caseta-texto-latido">sede social de la UE Castellbisbal</span>. Lo haremos entre todos, con la ayuda de empresas, entidades, personas y familias que quieran sumarse. <strong>Y el nombre de quienes colaboren quedará en el mural de la sede social</strong>: personas, comercios y entidades, y empresas. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></p>
+    <div class="caseta-acciones">
+      <a class="caseta-btn" href="#colaborar">Quiero sumarme</a>
+      <a class="caseta-btn caseta-btn-ghost" href="#proyecto">Cómo está y cómo quedará</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EN 30 SEGUNDOS ============ -->
+<section class="section caseta-resumen" id="resumen">
+  <div class="wrap">
+    <p class="section-eyebrow">En 30 segundos</p>
+    <div class="caseta-resumen-grid">
+      <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><p class="caseta-resumen-tit">Qué</p><p>Convertir la caseta del campo en la <strong>sede social de la UE</strong>.</p></div>
+      <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5"/><line x1="7.5" y1="11" x2="13" y2="11"/><line x1="7.5" y1="13.5" x2="13" y2="13.5"/></svg><p class="caseta-resumen-tit">Cuánto</p><p><strong class="js-objetivo">2.500 €</strong>, más material y manos voluntarias.</p></div>
+      <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p class="caseta-resumen-tit">Hasta cuándo</p><p><strong>De enero a marzo de 2027</strong>, o hasta llegar al objetivo. Inauguración en mayo.</p></div>
+      <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg><p class="caseta-resumen-tit">Cómo</p><p>Bizum, en mano o con material. <strong>Desde 20 €, tu nombre en el mural</strong>.</p></div>
+    </div>
+    <a class="caseta-sorteo-mini" href="#sorteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Entre todas las colaboraciones que hayan decidido salir en el mural, <strong>sorteo de una paletilla ibérica</strong> el día de la inauguración</span></a>
+  </div>
+</section>
+
+<!-- ============ EL PROYECTO (alcance y objetivo) ============ -->
+<section class="section reveal" id="el-proyecto">
+  <div class="wrap">
+    <p class="section-eyebrow">El proyecto</p>
+    <h2 class="section-title">La histórica caseta del club, <span class="caseta-lila">como sede social</span></h2>
+    <p class="caseta-texto">La caseta del campo lleva décadas formando parte de la vida de la UE y, actualmente, se usa como almacén. Este proyecto quiere darle una segunda vida, sin construir nada nuevo: aprovechando el espacio actual que ya forma parte del campo.</p>
+
+    <div class="caseta-proyecto-claves">
+      <div class="caseta-compromiso">
+        <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>Alcance</h3>
+        <p>Rehabilitar la caseta existente por dentro y por fuera, poner al día lo imprescindible y equiparla para que se pueda usar durante toda la temporada.</p>
+      </div>
+      <div class="caseta-compromiso">
+        <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objetivo</h3>
+        <p>Que la UE Castellbisbal tenga, para su uso y disfrute, una sede social propia en su campo: un lugar estable, cuidado y gestionado con normas claras.</p>
+      </div>
+      <div class="caseta-compromiso">
+        <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Transparencia</h3>
+        <p>Al terminar el proyecto, publicaremos en esta web las facturas y justificantes de cada gasto, para que todo el mundo pueda ver en qué se ha invertido el dinero.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EL PROYECTO ============ -->
+<section class="section reveal" id="proyecto">
+  <div class="wrap">
+    <h2 class="section-title">¿Cómo está y cómo quedará?</h2>
+
+    <div class="caseta-dos">
+      <div class="caseta-panel caseta-panel-fotos">
+        <p class="caseta-panel-label">Hoy</p>
+        <h3>Cómo está</h3>
+        <div class="caseta-fotos" id="fotosHoy"></div>
+      </div>
+      <div class="caseta-panel caseta-panel-fotos is-destino">
+        <img class="caseta-panel-escudo" src="assets/escudo-castellbisbal.png" alt="Escudo de la UE Castellbisbal" width="64" height="64">
+        <p class="caseta-panel-label">Mañana</p>
+        <h3>Cómo quedará</h3>
+        <div class="caseta-fotos" id="fotosManana"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARA QUIÉN ============ -->
+<section class="section reveal caseta-quien-fondo" id="para-quien" style="--quien-foto:url('assets/caseta/para-quien.jpg')">
+  <div class="wrap">
+    <p class="section-eyebrow">Para quién</p>
+    <h2 class="section-title">Un espacio para todo el club</h2>
+
+    <p class="caseta-desliza" aria-hidden="true">Desliza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></p>
+    <div class="caseta-cards">
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-equipos.jpg')">
+        <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>
+        <h3>Equipos</h3>
+        <p>Un lugar propio para preparar los partidos y hacer piña.</p>
+        <ul class="caseta-lista">
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="12" rx="1"/><path d="M7 21l5-6 5 6"/><path d="M7 8l3 3 4-4"/></svg>Charlas técnicas y vídeo de partidos</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 20a4 4 0 0 1 6-3.5"/></svg>Reuniones de cuerpo técnico y jugadores</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v8a2 2 0 0 0 4 0V2"/><path d="M9 10v12"/><path d="M17 2c-2 0-3 2-3 5v5h3v10"/></svg>Comidas y celebraciones de equipo</li>
+        </ul>
+      </article>
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-familias.jpg')">
+        <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M14 20c0-2.6 1.4-4.5 3.5-4.5S22 17.4 22 20"/></svg></div>
+        <h3>Familias</h3>
+        <p>Un sitio donde esperar, conocerse y sentirse parte del club.</p>
+        <ul class="caseta-lista">
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Punto de encuentro durante entrenos y partidos</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16v-8H4z"/><path d="M4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0"/><path d="M12 13V9"/><path d="M12 6.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/></svg>Celebraciones y actividades</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Información del club en un mismo lugar</li>
+        </ul>
+      </article>
+      <article class="caseta-card" style="--card-foto:url('assets/caseta/para-quien-aficionados.jpg')">
+        <div class="caseta-card-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M4 11h16"/><path d="M9 7h6"/><path d="M10 16h4"/></svg></div>
+        <h3>Aficionados</h3>
+        <p>La sede social de la grada, antes y después de cada partido.</p>
+        <ul class="caseta-lista">
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4"/><path d="M7 5H4a3 3 0 0 0 3 4"/></svg>Tercer tiempo y entrega del MVP</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>Ver partidos juntos</li>
+          <li class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3"/><path d="M5 4h12l-2 4 2 4H5"/></svg>Sede social para los aficionados y simpatizantes</li>
+        </ul>
+      </article>
+    </div>
+    <p class="caseta-quien-nota">Imágenes ilustrativas</p>
+  </div>
+</section>
+
+<!-- ============ FASES ============ -->
+<section class="section reveal" id="fases">
+  <div class="wrap">
+    <p class="section-eyebrow">Hoja de ruta</p>
+    <h2 class="section-title">Paso a paso</h2>
+    <p class="caseta-texto">La obra se hará por fases, combinando jornadas de voluntariado con trabajos profesionales donde haga falta.</p>
+
+    <p class="caseta-desliza" aria-hidden="true">Desliza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></p>
+    <div class="caseta-fases" id="fasesLista"></div>
+
+    <div class="caseta-total">
+      <p class="caseta-forma-quien">Consecución total del proyecto</p>
+      <div class="caseta-meta-cifras">
+        <span class="caseta-meta-recaudado" id="totalPct">0%</span>
+        <span class="caseta-meta-objetivo" id="totalTexto"></span>
+      </div>
+      <div class="caseta-barra" role="img" id="totalBarraWrap" aria-label="Avance total del proyecto"><i id="totalBarra"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLABORAR ============ -->
+<section class="section reveal" id="colaborar">
+  <div class="wrap">
+    <p class="section-eyebrow">Cómo puedes ayudar</p>
+    <h2 class="section-title">Súmate al proyecto</h2>
+    <p class="caseta-texto">Cada aportación cuenta: en dinero, en material, en servicios o en horas de trabajo. Buscamos colaboradores y donaciones de <strong>empresas, entidades, personas y familias</strong>.</p>
+    <div class="caseta-estado">
+      <span class="caseta-contador" id="contadorColaboradores"></span>
+      <span class="caseta-actualizado" id="ultimaActualizacion"></span>
+    </div>
+
+    <div class="caseta-necesitamos" id="necesitamos">
+      <div class="caseta-meta">
+        <div class="caseta-meta-cab">
+          <div>
+            <p class="caseta-forma-quien">Necesidades económicas</p>
+            <h3>Lo que llevamos</h3>
+          </div>
+          <a class="caseta-btn caseta-btn-cab" href="#donar">Quiero aportar</a>
+        </div>
+        <div class="caseta-meta-cifras">
+          <span class="caseta-meta-recaudado" id="metaRecaudado">0 €</span>
+          <span class="caseta-meta-objetivo" id="metaObjetivo"></span>
+        </div>
+        <div class="caseta-barra" role="img" id="metaBarraWrap" aria-label="Recaudación"><i id="metaBarra"></i></div>
+        <div class="caseta-necesidades" id="donacionesLista"></div>
+        <p class="caseta-donaciones-privacidad">Por privacidad, las donaciones se muestran numeradas. Los nombres del mural se darán a conocer en la inauguración, en la sede social.</p>
+        <p class="caseta-meta-nota">Objetivo: <span id="metaObjetivoTexto"></span>. Todo suma: desde 20 € tu nombre irá al mural (<a class="caseta-enlace" href="#niveles">ver niveles</a>).</p>
+        <button class="caseta-enlace caseta-presupuesto-enlace" type="button" id="btnPresupuesto">¿En qué invertiremos el dinero? →</button>
+      </div>
+      <div class="caseta-meta">
+        <div class="caseta-meta-cab">
+          <div>
+            <p class="caseta-forma-quien" style="color:#4ade80">Colaboraciones en servicios o especies</p>
+            <h3>Lo que necesitamos</h3>
+          </div>
+          <button class="caseta-btn caseta-btn-cab" type="button" id="btnAbrirColabora">Quiero colaborar</button>
+        </div>
+        <div class="caseta-meta-cifras">
+          <span class="caseta-meta-recaudado" id="materialPct">0%</span>
+          <span class="caseta-meta-objetivo" id="materialCuenta"></span>
+        </div>
+        <div class="caseta-barra is-material" role="img" id="materialBarraWrap" aria-label="Necesidades cubiertas"><i id="materialBarra"></i></div>
+        <div class="caseta-necesidades is-recogida" id="necesidadesLista"></div>
+        <button class="caseta-ver-todas" type="button" id="btnVerNecesidades" aria-expanded="false" aria-controls="necesidadesLista"></button>
+        <p class="caseta-meta-nota">¿Puedes conseguir, prestar o donar algo de la lista, o echar una mano con tu oficio? Tu nombre irá al mural. <strong>Nos sirve material usado</strong>, en buen estado.</p>
+      </div>
+    </div>
+
+    <div class="caseta-niveles" id="niveles">
+      <p class="caseta-forma-quien">Niveles de colaboración</p>
+      <div class="caseta-niveles-grid">
+        <div class="caseta-nivel">
+          <p class="caseta-nivel-quien">Personas y entidades</p>
+          <p class="caseta-nivel-euros">desde <b>20 €</b></p>
+          <ul class="caseta-lista"><li>Personas y familias: nombre en el mural, en «Personas»</li><li>Entidades (asociaciones, peñas, escuelas…): nombre en el mural, en «Comercios y entidades»</li></ul>
+        </div>
+        <div class="caseta-nivel">
+          <p class="caseta-nivel-quien">Comercio colaborador</p>
+          <p class="caseta-nivel-euros">desde <b>50 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural, en «Comercios y entidades»</li><li>Nombre en la sección de agradecimientos de la web</li></ul>
+        </div>
+        <div class="caseta-nivel is-destacado">
+          <p class="caseta-nivel-quien">Empresa colaboradora</p>
+          <p class="caseta-nivel-euros">desde <b>100 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural, en «Empresas», con letras más grandes</li><li>Nombre destacado en la sección de agradecimientos de la web</li></ul>
+        </div>
+      </div>
+      <p class="caseta-meta-nota">Las aportaciones menores también suman, aunque no salen en el mural. Al terminar, daremos las gracias a todos en las redes del club. <a class="caseta-enlace" href="#empresas">Ver comercios y empresas colaboradoras →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EL MURO DE LA SEDE SOCIAL ============ -->
+<section class="section reveal" id="muro">
+  <div class="wrap">
+    <p class="section-eyebrow">El muro de la sede social</p>
+    <h2 class="section-title">Tu nombre en nuestra sede social</h2>
+    <p class="caseta-texto">En la pared principal de la sede social haremos un gran mural con el nombre de todos los que hagan posible la caseta: con una aportación económica (<a class="caseta-enlace" href="#niveles">ver niveles</a>) o colaborando con servicios o material. Cada uno, en su parte: personas, comercios y entidades, o empresas.</p>
+    
+
+    <div class="caseta-sorteo" id="sorteo">
+      <div class="caseta-sorteo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div>
+      <div>
+        <p class="caseta-sorteo-tag">Sorteo el día de la inauguración</p>
+        <h3>¡Una paletilla de jamón ibérico!</h3>
+        <p>El día de la inauguración, <strong>entre todas las colaboraciones que hayan decidido salir en el mural</strong>, sortearemos una paletilla ibérica. Cada nombre del mural es una participación: si aportas con varios nombres, tienes más opciones.</p>
+      </div>
+    </div>
+
+    <div class="caseta-muro-claves">
+      <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>Todos iguales</h3><p>El mural tendrá tres partes: personas, comercios y entidades, y empresas, estas con letras más grandes. Dentro de cada una, todos los nombres con el mismo tamaño, aporte lo que aporte cada uno. Sin logos ni publicidad: es nuestro agradecimiento.</p></div>
+      <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L8 20H4v-4z"/></svg>Tú eliges el nombre</h3><p>El tuyo, el de tu familia, tu comercio, tu entidad… o anónimo, si lo prefieres. Siempre un nombre real y respetuoso: el club los revisa todos.</p><span class="caseta-ejemplos"><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></div>
+      <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>El corazón de la sede social</h3><p>Con una pantalla en el centro para ver los partidos y luces LED lilas, el color del club.</p></div>
+    </div>
+
+    <p class="caseta-muro-normas-enlace"><a class="caseta-enlace" href="#normas" data-abre-normas>Normas del mural: menores, varios nombres y nombres válidos →</a></p>
+
+    <figure class="caseta-render">
+      <button class="caseta-foto caseta-render-foto" type="button" data-src="assets/caseta/ejemplo-mural.svg" aria-label="Ampliar el render del mural">
+        <img src="assets/caseta/ejemplo-mural.svg" alt="Render de ejemplo: pared principal de la sede social con un mural lila lleno de nombres de colaboradores, una pantalla en el centro y luces LED lilas alrededor" loading="lazy">
+      </button>
+      <figcaption>Render de ejemplo: así podría quedar la pared principal de la sede social, con sus tres partes. Los nombres y las empresas son inventados.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ COMERCIOS Y EMPRESAS COLABORADORAS ============ -->
+<section class="section reveal" id="empresas">
+  <div class="wrap">
+    <p class="section-eyebrow">Gracias por vuestro apoyo</p>
+    <h2 class="section-title">Comercios y empresas colaboradoras</h2>
+    <p class="caseta-texto">Los comercios y empresas que hacen posible la nueva sede social. Comercios colaboradores desde 50 € y empresas colaboradoras desde 100 €.</p>
+    <p class="caseta-empresas-titulo">Empresas colaboradoras</p>
+    <div class="caseta-empresas-logos" id="empresasPatrocinadoras"></div>
+    <p class="caseta-empresas-titulo">Comercios colaboradores</p>
+    <div class="caseta-empresas-nombres" id="comerciosColaboradores"></div>
+  </div>
+</section>
+
+<!-- ============ BIZUM ============ -->
+<section class="section reveal" id="donar">
+  <div class="wrap">
+    <p class="section-eyebrow">Aportaciones económicas</p>
+    <h2 class="section-title">¿Cómo aportar?</h2>
+    <p class="caseta-plazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Recogemos colaboraciones <strong>de enero a marzo de 2027</strong>, o hasta completar el objetivo.</span></p>
+    <p class="caseta-texto">Por Bizum o en mano. <strong>Cualquier cantidad suma</strong>, y desde 20 € tu nombre irá al mural (<a class="caseta-enlace" href="#niveles">ver niveles</a>).</p>
+
+    <div class="caseta-bizum" id="bizum">
+      <div>
+        <p class="caseta-forma-quien">Donaciones</p>
+        <h3>Colabora por Bizum</h3>
+        <p class="caseta-texto" style="margin-top:10px">Rápido y desde el móvil.</p>
+        <p class="caseta-bizum-label">Código Bizum del club</p>
+        <div class="caseta-bizum-num">
+          <strong id="bizumNumero" class="is-pendiente">Código pendiente</strong>
+          <button class="caseta-btn caseta-btn-ghost" type="button" id="btnCopiarBizum" style="display:none">Copiar</button>
+        </div>
+      </div>
+      <ol class="caseta-pasos">
+        <li><span>Abre Bizum, entra en <strong>«Donar»</strong> e introduce el <strong>código del club</strong> y la cantidad.</span></li>
+        <li><span>En el <strong>concepto</strong>, escribe el nombre para el mural. Al hacerlo, aceptas que salga en el mural y en la web; si prefieres no salir, escribe «Anónimo». <strong>Un Bizum por cada nombre.</strong><br><span class="caseta-ejemplos"><span class="caseta-ejemplos-tit">Ejemplos de concepto:</span><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></span></li>
+        <li><span>El día de la inauguración, tu nombre estará en el <strong>mural de la sede social</strong>. <a class="caseta-enlace" href="#muro">Ver el muro →</a></span></li>
+      </ol>
+    </div>
+
+    <div class="caseta-bizum caseta-efectivo" id="efectivo">
+      <div>
+        <p class="caseta-forma-quien">En efectivo</p>
+        <h3>Colabora en mano</h3>
+        <p class="caseta-texto" style="margin-top:10px">A través de las <strong>personas autorizadas del club</strong>, en los partidos y actos de la UE.</p>
+      </div>
+      <ol class="caseta-pasos">
+        <li><span>Busca a una <strong>persona autorizada</strong> (irá identificada) y entrégale tu aportación.</span></li>
+        <li><span>Te dará un <strong>recibo</strong>: escribe el nombre para el mural, marca si autorizas que se publique y <strong>fírmalo</strong>. Un recibo por cada nombre.</span></li>
+        <li><span>Se ingresa en la cuenta del club y aparece en la lista de donaciones. Guarda tu copia.</span></li>
+      </ol>
+      <div class="caseta-autorizadas">
+        <p class="caseta-bizum-label">Personas autorizadas del club</p>
+        <div class="caseta-autorizadas-lista" id="autorizadasLista"></div>
+      </div>
+      <p class="caseta-efectivo-nota">Solo pueden recoger aportaciones las personas autorizadas del club. Para importes grandes, mejor por Bizum.</p>
+    </div>
+
+    <div class="caseta-cuentas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      <div>
+        <p class="caseta-cuentas-titulo">Cuentas claras</p>
+        <p>Todo lo recaudado va al proyecto; si sobra, se dedicará a imprevistos o a lo que no se haya conseguido. Al terminar, <strong>publicaremos aquí las facturas y justificantes</strong> de cada gasto.</p>
+      </div>
+    </div>
+
+    <details class="caseta-letra" id="normas">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Normas del mural y protección de datos</span></summary>
+      <div class="caseta-letra-cuerpo">
+        <h4>Nombres válidos</h4>
+        <p>Reales y respetuosos: una persona, una familia, una entidad, un comercio o una empresa (o «Anónimo»). Nada de insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. No pongas el nombre de otra persona sin su permiso. El club revisa todos los nombres y, si alguno no encaja, devuelve el Bizum.</p>
+        <h4>Nombres de menores</h4>
+        <p>Si en el nombre aparece un <strong>menor de 14 años</strong>, la aportación la tiene que hacer y autorizar su <strong>padre, madre o tutor</strong>: con un Bizum desde su móvil o firmando el recibo en mano.</p>
+        <h4>Varios nombres, varias aportaciones</h4>
+        <p>Puedes hacer tantas aportaciones como quieras desde el mismo Bizum o en mano, cada una con un nombre distinto. Cada aportación que llegue al mínimo es un nombre en el mural (y una participación en el sorteo).</p>
+        <h4>Recibo para comercios y empresas</h4>
+        <p>Si necesitas un recibo de donación de un Bizum o una transferencia, pídenoslo desde <a class="caseta-enlace" href="#contacto">«¿Hablamos?»</a>.</p>
+        <h4 id="privacidad">Tus datos</h4>
+        <p>El responsable es la <strong>UE Castellbisbal</strong>. Usamos tus datos solo para gestionar tu aportación y, si nos das un nombre y lo autorizas, para publicarlo en el mural y en la web del club a partir de la inauguración. Los teléfonos y correos no se publican nunca, no se ceden a nadie y se borran al terminar el proyecto.</p>
+        <p>Puedes pedir cambiar o retirar tu nombre de la web, o ejercer tus derechos de acceso, rectificación y supresión, escribiéndonos desde <a class="caseta-enlace" href="#contacto">«¿Hablamos?»</a>; si no estás conforme, puedes reclamar ante la AEPD (aepd.es). El mural es permanente: una vez hecho, quizá no se pueda modificar.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ EQUIPO DEL PROYECTO ============ -->
+<section class="section reveal" id="equipo">
+  <div class="wrap">
+    <p class="section-eyebrow">Quién está detrás</p>
+    <h2 class="section-title">El equipo del proyecto</h2>
+    <p class="caseta-texto">Detrás del proyecto hay un equipo de personas del club que coordina la obra, la difusión y las aportaciones. Si tienes cualquier duda, puedes dirigirte a ellas.</p>
+    <div class="caseta-equipo" id="equipoLista"></div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="section reveal" id="contacto">
+  <div class="wrap">
+    <div class="caseta-cta">
+      <img class="caseta-cta-escudo" src="assets/escudo-castellbisbal.png" alt="Escudo de la UE Castellbisbal">
+      <h2 class="section-title">¿Hablamos?</h2>
+      <p class="caseta-texto">Cuéntanos cómo quieres ayudar y te explicamos el proyecto con detalle. Y si no puedes aportar, compártelo: también es ayudar.</p>
+      <div class="caseta-acciones">
+        <button class="caseta-btn" type="button" id="btnAbrirContacto">Escríbenos</button>
+        <button class="caseta-btn caseta-btn-ghost" type="button" id="btnCompartirCaseta">Compartir por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="caseta-visor" id="casetaVisor" hidden><img src="" alt=""></div>
+
+<div class="caseta-modal" id="modalColabora" hidden role="dialog" aria-modal="true" aria-labelledby="modalColaboraTitulo">
+  <div class="caseta-modal-caja">
+    <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+    <form id="formColabora" novalidate>
+      <p class="caseta-forma-quien" style="color:#4ade80">Servicios o especies</p>
+      <h3 id="modalColaboraTitulo">Quiero colaborar</h3>
+      <p class="caseta-modal-intro">Marca lo que puedes aportar. Lo que ya tiene a alguien que se encarga aparece con un check. Los productos no tienen por qué ser nuevos: también nos sirven usados o retirados, en buen estado.</p>
+
+      <fieldset class="caseta-campo">
+        <legend>¿Qué puedes aportar?</legend>
+        <div class="caseta-opciones" id="formOpciones"></div>
+      </fieldset>
+
+      <div class="caseta-campo">
+        <label for="formNombre">Nombre para el mural</label>
+        <input type="text" id="formNombre" maxlength="60" autocomplete="off" placeholder="Tu nombre, tu familia, tu entidad, tu comercio o tu empresa">
+        <span class="caseta-campo-ayuda caseta-campo-ej">Ej.: Marta López · Familia Garcia Puig · Club de Petanca · Forn de pa Montse · Electricitat Pons</span>
+        <span class="caseta-campo-ayuda">Así aparecerá en el mural de la sede social, en su parte (personas, comercios y entidades, o empresas), igual que todos los demás. Debe ser un nombre real y respetuoso (persona, familia, empresa o entidad); si no encaja, te pediremos cambiarlo.</span>
+      </div>
+
+      <div class="caseta-campo">
+        <label for="formContacto">Teléfono o email</label>
+        <input type="text" id="formContacto" maxlength="80" autocomplete="off" placeholder="Para poder coordinarlo contigo">
+      </div>
+
+      <div class="caseta-campo">
+        <label for="formComentario">Comentarios (opcional)</label>
+        <textarea id="formComentario" maxlength="600" placeholder="Si lo donas o lo prestas, cuándo podría ser…"></textarea>
+      </div>
+
+      <label class="caseta-consentimiento">
+        <input type="checkbox" id="formConsiente">
+        <span>Acepto que el club use estos datos para coordinar mi colaboración y que el nombre indicado aparezca en el mural de la sede social y en la web del club a partir de la inauguración. <a class="caseta-enlace" href="#privacidad" data-cerrar-modal>Tus datos</a></span>
+      </label>
+      <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="caseta-form-error" id="formError" hidden></p>
+      <div class="caseta-form-acciones">
+        <button class="caseta-btn" type="submit">Enviar</button>
+        <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cancelar</button>
+      </div>
+    </form>
+
+    <div class="caseta-form-gracias" id="formGracias" hidden>
+      <span class="caseta-necesidad-check"></span>
+      <h3 style="padding-right:0">¡Gracias!</h3>
+      <p class="caseta-modal-intro" id="formGraciasTexto"></p>
+      <div class="caseta-form-acciones" style="justify-content:center">
+        <button class="caseta-btn" type="button" data-cerrar-modal>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="caseta-modal" id="modalPresupuesto" hidden role="dialog" aria-modal="true" aria-labelledby="modalPresupuestoTitulo">
+  <div class="caseta-modal-caja">
+    <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+    <p class="caseta-forma-quien">Inversión teórica estimada</p>
+    <h3 id="modalPresupuestoTitulo">¿En qué invertiremos el dinero?</h3>
+    <table class="caseta-presupuesto">
+      <thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead>
+      <tbody id="presupuestoFilas"></tbody>
+      <tfoot><tr><th scope="row">Total</th><td id="presupuestoTotal"></td></tr></tfoot>
+    </table>
+    <p class="caseta-modal-intro caseta-presupuesto-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto. Al terminar, publicaremos en esta web las facturas y justificantes de cada gasto.</p>
+    <div class="caseta-form-acciones">
+      <a class="caseta-btn" href="#donar" data-cerrar-modal>Quiero aportar</a>
+      <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="caseta-modal" id="modalContacto" hidden role="dialog" aria-modal="true" aria-labelledby="modalContactoTitulo">
+  <div class="caseta-modal-caja">
+    <button class="caseta-modal-cerrar" type="button" data-cerrar-modal aria-label="Cerrar">×</button>
+    <form id="formContactoGen" novalidate>
+      <p class="caseta-forma-quien">Proyecto Caseta</p>
+      <h3 id="modalContactoTitulo">Escríbenos</h3>
+      <p class="caseta-modal-intro">Cuéntanos cómo quieres ayudar o qué quieres saber, y te responderemos.</p>
+
+      <div class="caseta-campo">
+        <label for="ctNombre">Tu nombre</label>
+        <input type="text" id="ctNombre" maxlength="60" autocomplete="name" placeholder="Nombre y apellido, o el de tu empresa o entidad">
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctContacto">Teléfono o email</label>
+        <input type="text" id="ctContacto" maxlength="80" autocomplete="off" placeholder="Para poder responderte">
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctTipo">Soy…</label>
+        <select id="ctTipo">
+          <option>Persona o familia</option>
+          <option>Empresa o comercio</option>
+          <option>Entidad (asociación, peña, escuela…)</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="caseta-campo">
+        <label for="ctMensaje">Mensaje</label>
+        <textarea id="ctMensaje" maxlength="1000" placeholder="Quiero colaborar con…, tengo una pregunta sobre…"></textarea>
+      </div>
+
+      <label class="caseta-consentimiento">
+        <input type="checkbox" id="ctConsiente">
+        <span>Acepto que el club use estos datos solo para responderme sobre el proyecto de la caseta. <a class="caseta-enlace" href="#privacidad" data-cerrar-modal>Tus datos</a></span>
+      </label>
+      <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="caseta-form-error" id="ctError" hidden></p>
+      <div class="caseta-form-acciones">
+        <button class="caseta-btn" type="submit">Enviar</button>
+        <button class="caseta-btn caseta-btn-ghost" type="button" data-cerrar-modal>Cancelar</button>
+      </div>
+    </form>
+
+    <div class="caseta-form-gracias" id="ctGracias" hidden>
+      <span class="caseta-necesidad-check"></span>
+      <h3 style="padding-right:0">¡Gracias!</h3>
+      <p class="caseta-modal-intro" id="ctGraciasTexto"></p>
+      <div class="caseta-form-acciones" style="justify-content:center">
+        <button class="caseta-btn" type="button" data-cerrar-modal>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<img class="back-to-top-crest" id="backToTopCrest" src="" alt="">
+<a class="caseta-cta-fija" id="ctaFija" href="#donar">Quiero aportar</a>
+<button class="back-to-top" id="btnBackToTop" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="sitemap-footer">
+      <p class="sitemap-title">Mapa web</p>
+      <nav class="sitemap-links">
+        <a href="index.html#ultimo-partido">Último partido</a>
+        <a href="index.html#radar-resumen">Radar de temporada</a>
+        <a href="index.html#calendario">Calendario y resultados</a>
+        <a href="index.html#clasificacion">Clasificación</a>
+        <a href="index.html#plantilla">Plantilla</a>
+        <a href="mvp-tercer-tiempo.html">MVP y Tercer Tiempo</a>
+        <a href="index.html#colaboradores">Colaboradores</a>
+      </nav>
+    </div>
+    <p class="footer-disclaimer">Página web comunitaria no oficial — Sin afiliación con UE Castellbisbal. Creada por aficionados para los aficionados. Todos los derechos de marca y contenido pertenecen a sus respectivos propietarios.</p>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> UE Castellbisbal</span>
+    </div>
+    <p class="footer-credit">Página hecha íntegramente con IA — <a href="https://claude.com" target="_blank" rel="noopener">Claude</a>, de Anthropic</p>
+  </div>
+</footer>
+
+</div><!-- /.page-body -->
+
+<script>
+
+/* ============================================================
+   PROYECTO CASETA
+   ------------------------------------------------------------
+   Datos que se editan a mano a medida que avance el proyecto:
+   - OBJETIVO_EUROS: objetivo de la barra de necesidades económicas.
+   - donacionesCaseta: cada donación que llega, en orden. Lo recaudado
+     se calcula solo sumando la lista: { euros: 20 }. El nombre NO se
+     publica: en la web salen como "Donación 1", "Donación 2"...
+     Los nombres se guardan aparte (hoja privada) hasta la inauguración.
+   - necesidadesCaseta: lista de cosas que hacen falta. Cuando alguien
+     aporta una, se cambia conseguido:false por conseguido:true (y si se
+     quiere, quien:"Nombre" para darle las gracias). El porcentaje de la
+     barra de colaboraciones se calcula solo.
+   - BIZUM_CODIGO: código Bizum de donaciones del club (5 cifras, cuenta
+     del club en BBVA). Vacío = se muestra "Código pendiente".
+   ============================================================ */
+const RENDER_CASETA = [];   // funciones que pintan datos; se ejecutan cuando llegan los datos de la hoja
+let OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
+/* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
+   El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
+const presupuestoCaseta = [
+  { concepto: "Mueble tipo cocina para el espacio de lavadora y fregadero",     euros: 260 },
+  { concepto: "Doble vitrina para trofeos y material de la historia del club", euros: 250 },
+  { concepto: "Dos mesas altas con 8 taburetes para la zona de charla y ocio", euros: 300 },
+  { concepto: "Material eléctrico (cableado, enchufes, pulsadores, etc.)",      euros: 100 },
+  { concepto: "Material de fontanería (tubo, codos y materiales necesarios)",   euros: 50 },
+  { concepto: "Climatización (frío y calor)",                                   euros: 150 },
+  { concepto: "Armario con cierre de seguridad para guardar ropa y material",   euros: 300 },
+  { concepto: "Mural para los nombres de los colaboradores",                    euros: 150 },
+  { concepto: "Neón con el texto «UE CASTELLBISBAL»",                           euros: 160 },
+  { concepto: "Avituallamiento de las jornadas de trabajo voluntario (almuerzos y agua), repartido entre las jornadas del plan", euros: 200 },
+  { concepto: "Jamón para la fiesta de inauguración",                          euros: 120 },
+  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 160 },
+];
+// Sobrante: margen para imprevistos. Se suma al subtotal para dar el total.
+const sobranteCaseta = {
+  euros: 300,
+  texto: "El importe sobrante se dedicará a posibles derramas o a productos y especies no conseguidos.",
+};
+let MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
+// EJEMPLO: estas tres donaciones son de prueba; borrarlas al empezar de verdad.
+const donacionesCaseta = [
+  { euros: 50, ejemplo: true },
+  { euros: 20, ejemplo: true },
+  { euros: 5,  ejemplo: true },
+];
+let RECAUDADO_EUROS = donacionesCaseta.reduce((s, d) => s + (Number(d.euros) || 0), 0);
+let BIZUM_CODIGO = "";
+// fecha de la última vez que se actualizaron donaciones, necesidades o fases
+let ULTIMA_ACTUALIZACION = "28/11/2026";
+
+/* Equipo del proyecto ("Quién está detrás"). Nombre y rol; publicar
+   solo con su permiso. Vacío = "Muy pronto…". */
+const equipoProyecto = [
+  // { nombre: "Marta G.", rol: "Coordinación" },
+  // { nombre: "Jordi P.", rol: "Difusión y comercios" },
+];
+
+/* Personas autorizadas para recoger aportaciones en efectivo (equipo
+   de promoción y difusión). Basta nombre y la inicial del apellido;
+   publicar solo con su permiso. Vacío = "Próximamente...". */
+/* Comercios (desde 50 €) y empresas colaboradoras (desde 100 €). Solo nombres, sin logos (donación, no publicidad).
+   nivel: "empresa" o "comercio".
+   Publicar solo con su permiso. */
+const empresasCaseta = [
+  // { nombre: "Bar Ca l'Esteve", nivel: "comercio" },
+  // { nombre: "Empresa X", nivel: "empresa" },
+];
+
+const personasAutorizadas = [
+  // "Marta G.",
+  // "Jordi P.",
+];
+
+/* Fases de la obra. "avance" es el % hecho de cada fase (0 a 100) y
+   "fecha" la fecha estimada (texto libre). La barra de consecución
+   total es la media de todas las fases. Fechas y avances: ESTIMADOS,
+   de momento orientativos. */
+const fasesCaseta = [
+  { nombre: "Organizar proyecto", texto: "Crear y organizar el proyecto para facilitar las fases posteriores.",       fecha: "Dic 2026", avance: 30 },
+  { nombre: "Arranque",           texto: "Equipo de trabajo, permisos y presupuesto. Recogida de colaboraciones de enero a marzo.", fecha: "Ene – Feb 2027", avance: 0 },
+  { nombre: "Vaciado y limpieza", texto: "Sacar lo que no sirve, limpiar a fondo y ver el estado real.",               fecha: "Feb 2027", avance: 0 },
+  { nombre: "Reparaciones",       texto: "Cubierta, humedades, electricidad, fontanería y lo que haga falta.",          fecha: "Mar 2027", avance: 0 },
+  { nombre: "Pintura",            texto: "Dentro y fuera, con los colores del club.",                                  fecha: "Mar 2027", avance: 0 },
+  { nombre: "Equipamiento",       texto: "Mobiliario, pantalla, iluminación y la decoración con la historia de la UE.", fecha: "Abr 2027", avance: 0 },
+  { nombre: "Normas de uso",      texto: "Cómo se reserva, quién la abre y cómo la cuidamos entre todos.",              fecha: "Abr 2027", avance: 0 },
+  { nombre: "Inauguración",       texto: "Abrimos las puertas de nuestra nueva sede social. ¡Fiesta!",                 fecha: "May 2027", avance: 0 },
+];
+const EMAIL_CASETA = "sperezp@gmail.com"; // mismo correo que EMAIL_COLABORADORES en index.html
+// URL de la aplicación web de Google Apps Script que guarda los formularios
+// en la hoja del club (termina en /exec). Vacío = los formularios abren el correo.
+const FORM_ENDPOINT = "";
+
+const necesidadesCaseta = [
+  // tipo: "servicio" (horas de personas capacitadas) o "especie" (producto o material)
+  { tipo: "servicio", cosa: "Servicios de electricidad",         detalle: "Revisar la instalación, instalar 4 enchufes y 4 pulsadores y conectar la iluminación.", conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de fontanería",           detalle: "Alargar la toma de agua y el desagüe (unos 2 metros).",                                conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de pintura",              detalle: "Pintar la caseta por dentro y por fuera.",                                              conseguido: false },
+  { tipo: "servicio", cosa: "Servicios de montaje de mobiliario", detalle: "Instalar y montar el mobiliario interior.",                                             conseguido: false },
+  { tipo: "especie",  cosa: "Pintura interior y exterior",       detalle: "Blanca y lila, unos 60 litros",                                                         conseguido: false },
+  { tipo: "especie",  cosa: "Rodillos, brochas y cinta de pintor", detalle: "Para las jornadas de pintura",                                                       conseguido: false },
+  { tipo: "especie",  cosa: "Iluminación LED",                   detalle: "Tiras LED (preferiblemente de varios colores) y focos de techo",                                                          conseguido: false },
+  { tipo: "especie",  cosa: "Sillas plegables",            detalle: "Para 25 personas",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Nevera",                            detalle: "Para el tercer tiempo",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Microondas",                        detalle: "Para comidas y celebraciones",                                                          conseguido: false },
+  { tipo: "especie",  cosa: "Almuerzos para las jornadas de trabajo", detalle: "Para los voluntarios: bocadillos, agua…",                                       conseguido: false },
+  { tipo: "especie",  cosa: "Jamón",                             detalle: "Uno bueno, para la fiesta de inauguración",                                             conseguido: false },
+  { tipo: "especie",  cosa: "Televisión o pantalla",             detalle: "Para ver partidos y vídeos",                                                            conseguido: false },
+  { tipo: "especie",  cosa: "Ordenador portátil",                detalle: "Para compartir y emitir la táctica en la pantalla",                                     conseguido: false },
+];
+const GRUPOS_NECESIDADES = [
+  { tipo: "servicio", titulo: "Servicios", ayuda: "Horas de personas capacitadas" },
+  { tipo: "especie",  titulo: "En especie o producto", ayuda: "Nuevo o usado, en buen estado" },
+];
+
+/* Fotos de "Cómo está" y "Cómo quedará": 4 por apartado, 2 exteriores
+   y 2 interiores. Se guardan en assets/caseta/ con estos nombres y se
+   cambia "" por la ruta cuando la foto esté subida. Mientras un hueco
+   esté vacío, se ve un recuadro con la cámara. */
+const fotosCaseta = {
+  // De momento son ILUSTRACIONES DE EJEMPLO (assets/caseta/ejemplo-*.svg).
+  // Cuando estén las fotos reales, se cambia cada ruta por la de la foto.
+  hoy: {
+    exterior: ["assets/caseta/ejemplo-hoy-exterior-1.svg", "assets/caseta/ejemplo-hoy-exterior-2.svg"],
+    interior: ["assets/caseta/ejemplo-hoy-interior-1.svg", "assets/caseta/ejemplo-hoy-interior-2.svg"],
+  },
+  manana: {
+    exterior: ["assets/caseta/ejemplo-manana-exterior-1.svg", "assets/caseta/ejemplo-manana-exterior-2.svg"],
+    interior: ["assets/caseta/ejemplo-manana-interior-1.svg", "assets/caseta/ejemplo-manana-interior-2.svg"],
+  },
+};
+/* Qué espacio enseña cada foto (mismo orden: 2 exteriores y 2 interiores).
+   Si cambian las fotos, cambiar aquí el texto y el icono. */
+const espaciosFotos = {
+  hoy:    [["casa", "Fachada"], ["lateral", "Lateral"], ["caja", "Almacén"], ["estante", "Trastero"]],
+  manana: [["casa", "Fachada"], ["sombrilla", "Terraza"], ["tele", "Pantalla"], ["muro", "Mural"]],
+};
+const ICONOS_ESPACIO = {
+  casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
+  lateral: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20"/><path d="M4 21V9l8-5 8 5v12"/><rect x="8" y="12" width="8" height="5"/></svg>`,
+  caja: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>`,
+  estante: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>`,
+  sombrilla: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 0 4 0"/></svg>`,
+  tele: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>`,
+  muro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v5M15 9v5M9 14v6"/></svg>`
+};
+
+function escaparHTML(texto){
+  const div = document.createElement("div");
+  div.textContent = texto ?? "";
+  return div.innerHTML;
+}
+
+// punto de miles siempre ("2.000 €"; toLocaleString en español no lo pone con 4 cifras)
+const fmtEuros = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €";
+
+const ICONO_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+function pintarMeta(){
+  // barra económica: lo recaudado sobre el objetivo
+  const pctEuros = Math.min(100, Math.round(RECAUDADO_EUROS / OBJETIVO_EUROS * 100));
+  document.getElementById("metaRecaudado").textContent = fmtEuros(RECAUDADO_EUROS);
+  document.getElementById("metaObjetivo").innerHTML = `de ${fmtEuros(OBJETIVO_EUROS)} · <strong>${pctEuros}%</strong>`;
+  document.getElementById("metaObjetivoTexto").textContent = fmtEuros(OBJETIVO_EUROS);
+  document.getElementById("metaBarraWrap").setAttribute("aria-label", `Recaudado ${fmtEuros(RECAUDADO_EUROS)} de ${fmtEuros(OBJETIVO_EUROS)} (${pctEuros}%)`);
+  // lista de donaciones, en el orden en que han llegado
+  const listaDon = document.getElementById("donacionesLista");
+  listaDon.innerHTML = donacionesCaseta.length
+    ? donacionesCaseta.map((d, i) => `
+      <div class="caseta-necesidad caseta-donacion">
+        <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
+        <span class="caseta-necesidad-texto">Donación ${escaparHTML(String(d.numero || i + 1))}${d.ejemplo ? " (ejemplo)" : ""}</span>
+        <span class="caseta-donacion-euros">${fmtEuros(Number(d.euros) || 0)}</span>
+      </div>`).join("")
+    : `<p class="caseta-donaciones-vacio">Todavía no hay donaciones. ¿Quieres ser la primera?</p>`;
+
+  // barra de colaboraciones: % de la lista de necesidades ya cubierta
+  const total = necesidadesCaseta.length;
+  const hechas = necesidadesCaseta.filter(n => n.conseguido).length;
+  const pctMaterial = total ? Math.round(hechas / total * 100) : 0;
+  document.getElementById("materialPct").textContent = pctMaterial + "%";
+  document.getElementById("materialCuenta").innerHTML = `<strong style="color:#4ade80">${hechas}</strong> de ${total} cubiertas`;
+  document.getElementById("materialBarraWrap").setAttribute("aria-label", `${hechas} de ${total} necesidades cubiertas (${pctMaterial}%)`);
+  let visibles = 0;
+  document.getElementById("necesidadesLista").innerHTML = GRUPOS_NECESIDADES.map(gr => {
+    const items = necesidadesCaseta.filter(n => n.tipo === gr.tipo);
+    if(!items.length) return "";
+    return `<p class="caseta-necesidades-grupo">${gr.titulo} <span>${gr.ayuda}</span></p>` + items.map(n => `
+    <div class="caseta-necesidad${n.conseguido ? " is-conseguido" : ""}${visibles++ >= 5 ? " is-extra" : ""}">
+      <span class="caseta-necesidad-check">${n.conseguido ? ICONO_CHECK : ""}</span>
+      <span class="caseta-necesidad-texto">${escaparHTML(n.cosa)}${n.detalle ? `<span>${escaparHTML(n.detalle)}${n.conseguido && n.quien ? " · Gracias, " + escaparHTML(n.quien) : ""}</span>` : ""}</span>
+      ${n.conseguido
+        ? `<span class="caseta-necesidad-ok">Conseguido</span>`
+        : `<span class="caseta-necesidad-pendiente">Pendiente</span>`}
+    </div>`).join("");
+  }).join("");
+
+  // las barras se rellenan con animación cuando la sección entra en pantalla
+  const llenar = () => {
+    document.getElementById("metaBarra").style.width = pctEuros + "%";
+    document.getElementById("materialBarra").style.width = pctMaterial + "%";
+  };
+  const zona = document.getElementById("necesitamos");
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => {
+      if(es.some(e => e.isIntersecting)){ llenar(); io.disconnect(); }
+    }, { threshold:0.3 });
+    io.observe(zona);
+  }else{
+    llenar();
+  }
+}
+RENDER_CASETA.push(pintarMeta);
+
+const ICONO_CALENDARIO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+
+function pintarFases(){
+  const pct = n => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+  const ultima = fasesCaseta.length - 1;
+/* icono de cada fase: se elige por el nombre (también si viene de la hoja de Google) */
+const ICONOS_FASE = (() => {
+  const s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return [
+    [/organi|plan|proyecto/i, s('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12l2 2 4-4"/><line x1="9" y1="17" x2="15" y2="17"/>')],
+    [/arranq|inicio|empez/i, s('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>')],
+    [/vaci|limpi/i, s('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>')],
+    [/repar|obra|arregl/i, s('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>')],
+    [/pint/i, s('<rect x="2" y="3" width="16" height="6" rx="2"/><path d="M18 6h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-8v3"/><rect x="10" y="14" width="4" height="8" rx="1"/>')],
+    [/equip|mobil|muebl/i, s('<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>')],
+    [/norma|uso|regla/i, s('<circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/>')],
+    [/inaugu|fiesta|abr/i, s('<path d="M5.8 11.3L2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="M22 13l-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/><path d="M11 2l.33.82c.34.86-.2 1.82-1.11 1.98c-.7.1-1.22.72-1.22 1.43V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2z"/>')],
+  ];
+})();
+const iconoFase = nombre => (ICONOS_FASE.find(([re]) => re.test(nombre || "")) || ICONOS_FASE[0])[1];
+
+  document.getElementById("fasesLista").innerHTML = fasesCaseta.map((fz, i) => {
+    const p = pct(fz.avance);
+    return `
+    <div class="caseta-fase${i === ultima ? " is-final" : ""}${p === 100 ? " is-hecha" : ""}">
+      <div class="caseta-fase-top">
+        <span class="caseta-fase-num">Fase ${i}</span>
+        ${fz.fecha ? `<span class="caseta-fase-fecha" title="Fecha estimada">${ICONO_CALENDARIO}${escaparHTML(fz.fecha)}</span>` : ""}
+      </div>
+      <h3 class="caseta-fase-titulo"><span class="caseta-fase-ico">${iconoFase(fz.nombre)}</span>${escaparHTML(fz.nombre)}</h3>
+      <p>${escaparHTML(fz.texto)}</p>
+      <div class="caseta-fase-avance">
+        <div class="caseta-fase-avance-fila"><span>${p === 100 ? "Completada" : "Avance"}</span><b>${p}%</b></div>
+        <div class="caseta-barra" role="img" aria-label="Avance de la fase ${i}: ${p}%"><i data-ancho="${p}"></i></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  // consecución total = media de las fases
+  const total = fasesCaseta.length ? Math.round(fasesCaseta.reduce((s, fz) => s + pct(fz.avance), 0) / fasesCaseta.length) : 0;
+  const hechas = fasesCaseta.filter(fz => pct(fz.avance) === 100).length;
+  document.getElementById("totalPct").textContent = total + "%";
+  document.getElementById("totalTexto").innerHTML = `<strong>${hechas}</strong> de ${fasesCaseta.length} fases completadas`;
+  document.getElementById("totalBarraWrap").setAttribute("aria-label", `Consecución total del proyecto: ${total}%`);
+  document.getElementById("totalBarra").dataset.ancho = total;
+
+  // las barras se rellenan con animación al entrar en pantalla
+  const barras = document.querySelectorAll("#fases [data-ancho]");
+  const llenar = () => barras.forEach(b => { b.style.width = b.dataset.ancho + "%"; });
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => {
+      if(es.some(e => e.isIntersecting)){ llenar(); io.disconnect(); }
+    }, { threshold:0.15 });
+    io.observe(document.getElementById("fases"));
+  }else{
+    llenar();
+  }
+}
+RENDER_CASETA.push(pintarFases);
+
+const ICONO_CAMARA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+
+function pintarFotos(idCont, fotos, momento, espacios){
+  const huecos = [
+    ...fotos.exterior.slice(0, 2).map(src => ({ src, tipo:"Exterior" })),
+    ...fotos.interior.slice(0, 2).map(src => ({ src, tipo:"Interior" })),
+  ];
+  document.getElementById(idCont).innerHTML = huecos.map(({ src, tipo }, k) => {
+    const [ico, nombre] = (espacios && espacios[k]) || [null, tipo];
+    const etiqueta = `<span class="caseta-foto-etiqueta">${ico && ICONOS_ESPACIO[ico] ? ICONOS_ESPACIO[ico] : ""}${escaparHTML(nombre)}</span>`;
+    return src
+      ? `<button class="caseta-foto" type="button" data-src="${src}" aria-label="Ampliar foto: ${tipo.toLowerCase()}, ${escaparHTML(nombre).toLowerCase()}, ${momento}">
+           <img src="${src}" alt="${tipo} de la caseta (${escaparHTML(nombre).toLowerCase()}), ${momento}" loading="lazy">
+           ${etiqueta}
+         </button>`
+      : `<div class="caseta-foto is-vacia">${ICONO_CAMARA}${etiqueta}</div>`;
+  }).join("");
+}
+pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy);
+pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará", espaciosFotos.manana);
+
+/* ---------- visor: tocar una foto la amplía, tocar fuera o Esc la cierra ---------- */
+const visor = document.getElementById("casetaVisor");
+const visorImg = visor.querySelector("img");
+document.querySelectorAll(".caseta-foto[data-src]").forEach(b => {
+  b.addEventListener("click", () => {
+    visorImg.src = b.dataset.src;
+    visorImg.alt = b.querySelector("img").alt;
+    visor.hidden = false;
+  });
+});
+visor.addEventListener("click", () => { visor.hidden = true; });
+document.addEventListener("keydown", e => { if(e.key === "Escape") visor.hidden = true; });
+
+
+function pintarBizum(){
+  if(!BIZUM_CODIGO) return;
+  const num = document.getElementById("bizumNumero");
+  const btn = document.getElementById("btnCopiarBizum");
+  num.textContent = BIZUM_CODIGO;
+  num.classList.remove("is-pendiente");
+  btn.style.display = "";
+  btn.addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText(BIZUM_CODIGO.replace(/\s/g, ""));
+      btn.textContent = "¡Copiado!";
+      setTimeout(() => { btn.textContent = "Copiar"; }, 2000);
+    }catch(e){ /* sin portapapeles: el código ya se ve en pantalla */ }
+  });
+}
+RENDER_CASETA.push(pintarBizum);
+
+function pintarAutorizadas(){
+  const cont = document.getElementById("autorizadasLista");
+  const nombres = personasAutorizadas.filter(n => typeof n === "string" && n.trim());
+  if(!nombres.length){
+    cont.innerHTML = `<p class="caseta-autorizadas-vacio">Muy pronto publicaremos aquí sus nombres.</p>`;
+    return;
+  }
+  cont.innerHTML = nombres.map(n => {
+    const ini = n.trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+    return `<span class="caseta-autorizada"><span class="caseta-autorizada-ini">${escaparHTML(ini)}</span>${escaparHTML(n.trim())}</span>`;
+  }).join("");
+}
+RENDER_CASETA.push(pintarAutorizadas);
+
+/* ---------- contador de colaboradores y última actualización ---------- */
+RENDER_CASETA.push(function(){
+  const n = donacionesCaseta.length + necesidadesCaseta.filter(x => x.conseguido).length;
+  document.getElementById("contadorColaboradores").innerHTML = n
+    ? `Ya somos <b>${n}</b> ${n === 1 ? "colaborador" : "colaboradores"}`
+    : "¡Sé el primero en colaborar!";
+  document.getElementById("ultimaActualizacion").textContent = ULTIMA_ACTUALIZACION ? `Actualizado el ${ULTIMA_ACTUALIZACION}` : "";
+});
+
+/* ---------- necesidades: "ver todas" en el móvil ---------- */
+RENDER_CASETA.push(function(){
+  const lista = document.getElementById("necesidadesLista");
+  const btn = document.getElementById("btnVerNecesidades");
+  const total = necesidadesCaseta.length;
+  if(total <= 5){ btn.remove(); lista.classList.remove("is-recogida"); return; }
+  const pinta = () => {
+    const recogida = lista.classList.contains("is-recogida");
+    btn.textContent = recogida ? `Ver las ${total} necesidades` : "Ver menos";
+    btn.setAttribute("aria-expanded", recogida ? "false" : "true");
+  };
+  btn.addEventListener("click", () => { lista.classList.toggle("is-recogida"); pinta(); });
+  pinta();
+});
+
+/* ---------- comercios y empresas colaboradoras ---------- */
+RENDER_CASETA.push(function(){
+  const empresas = empresasCaseta.filter(e => e && e.nombre && e.nivel === "empresa");
+  const comercios = empresasCaseta.filter(e => e && e.nombre && e.nivel !== "empresa");
+  document.getElementById("empresasPatrocinadoras").innerHTML = empresas.length
+    ? empresas.map(e => `<div class="caseta-empresa-logo">${escaparHTML(e.nombre)}</div>`).join("")
+    : `<p class="caseta-empresas-vacio">Este espacio espera a las primeras empresas colaboradoras (desde 100 €). ¿Será la tuya?</p>`;
+  document.getElementById("comerciosColaboradores").innerHTML = comercios.length
+    ? comercios.map(e => `<span class="caseta-comercio">${escaparHTML(e.nombre)}</span>`).join("")
+    : `<p class="caseta-empresas-vacio">Aquí aparecerán los comercios colaboradores (desde 50 €).</p>`;
+});
+
+/* ---------- equipo del proyecto ---------- */
+RENDER_CASETA.push(function(){
+  const cont = document.getElementById("equipoLista");
+  const gente = equipoProyecto.filter(p => p && p.nombre);
+  if(!gente.length){
+    cont.innerHTML = `<p class="caseta-equipo-vacio">Muy pronto presentaremos aquí al equipo del proyecto.</p>`;
+    return;
+  }
+  cont.innerHTML = gente.map(p => {
+    const ini = p.nombre.trim().split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+    return `<div class="caseta-equipo-persona"><span class="caseta-equipo-ini">${escaparHTML(ini)}</span><div><strong>${escaparHTML(p.nombre)}</strong>${p.rol ? `<span>${escaparHTML(p.rol)}</span>` : ""}</div></div>`;
+  }).join("");
+});
+
+/* ---------- submenú de la caseta ----------
+   Barra fija bajo la cabecera con el apartado en el que estás y, al tocarla,
+   el índice de toda la página. Aparece al pasar la portada y se queda fija
+   (al bajar y al subir). */
+(function(){
+  const APARTADOS = [
+    ["el-proyecto", "El proyecto"],
+    ["proyecto",    "Cómo está y cómo quedará"],
+    ["para-quien",  "Para quién"],
+    ["fases",       "Paso a paso"],
+    ["colaborar",   "Súmate"],
+    ["muro",        "El muro de la sede social"],
+    ["empresas",    "Comercios y empresas"],
+    ["donar",       "Cómo aportar"],
+    ["equipo",      "El equipo"],
+    ["contacto",    "¿Hablamos?"],
+  ].filter(([id]) => document.getElementById(id));
+  const nav = document.getElementById("subnav");
+  const btn = document.getElementById("subnavBtn");
+  const lista = document.getElementById("subnavLista");
+  const actual = document.getElementById("subnavActual");
+  const barra = document.getElementById("subnavBarra");
+  const cabecera = document.getElementById("siteHeader");
+  const hero = document.querySelector(".caseta-hero");
+  if(!nav || !APARTADOS.length) return;
+
+  lista.innerHTML = APARTADOS.map(([id, t]) => `<li><a href="#${id}" data-id="${id}">${t}</a></li>`).join("");
+  const enlaces = [...lista.querySelectorAll("a")];
+
+  const altoCabecera = () => document.documentElement.style.setProperty("--alto-cabecera", cabecera.offsetHeight + "px");
+  altoCabecera();
+  if("ResizeObserver" in window) new ResizeObserver(altoCabecera).observe(cabecera, { box:"border-box" });
+
+  const abrir = si => {
+    nav.classList.toggle("is-abierto", si);
+    lista.hidden = !si;
+    btn.setAttribute("aria-expanded", si ? "true" : "false");
+  };
+  btn.addEventListener("click", () => abrir(lista.hidden));
+  enlaces.forEach(a => a.addEventListener("click", () => { abrir(false); bloqueo = Date.now(); }));
+  document.addEventListener("click", e => { if(!nav.contains(e.target)) abrir(false); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") abrir(false); });
+
+  let ultimoY = window.scrollY, bloqueo = 0, activo = "";
+  const actualiza = () => {
+    const y = window.scrollY;
+    const pasadoHero = hero ? hero.getBoundingClientRect().bottom < 80 : y > 500;
+    const bajando = y > ultimoY + 4, subiendo = y < ultimoY - 4;
+    nav.classList.toggle("is-visible", pasadoHero);
+    if(!pasadoHero) abrir(false);
+    if(bajando || subiendo) ultimoY = y;
+
+    // apartado actual: el último cuya parte de arriba ya ha pasado el 35 % de la pantalla
+    let id = APARTADOS[0][0];
+    for(const [i] of APARTADOS){
+      if(document.getElementById(i).getBoundingClientRect().top < window.innerHeight * 0.35) id = i;
+    }
+    if(window.innerHeight + y >= document.documentElement.scrollHeight - 4) id = APARTADOS[APARTADOS.length - 1][0];
+    if(id !== activo){
+      activo = id;
+      const n = APARTADOS.findIndex(([i]) => i === id);
+      actual.innerHTML = `<span class="caseta-subnav-num">${String(n + 1).padStart(2, "0")}</span>${APARTADOS[n][1]}`;
+      enlaces.forEach(a => a.classList.toggle("is-activo", a.dataset.id === id));
+    }
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    barra.style.width = (total > 0 ? Math.min(100, y / total * 100) : 0) + "%";
+  };
+  window.addEventListener("scroll", actualiza, { passive:true });
+  window.addEventListener("resize", actualiza);
+  actualiza();
+})();
+
+/* ---------- versión simplificada: objetivo en el resumen y "letra pequeña" ---------- */
+RENDER_CASETA.push(function(){
+  document.querySelectorAll(".js-objetivo").forEach(e => e.textContent = fmtEuros(OBJETIVO_EUROS));
+});
+(function(){
+  const normas = document.getElementById("normas");
+  if(!normas) return;
+  const abrirSiToca = () => { if(["#normas", "#privacidad"].includes(location.hash)) normas.open = true; };
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href="#normas"], a[href="#privacidad"]');
+    if(a) normas.open = true;
+  });
+  window.addEventListener("hashchange", abrirSiToca);
+  abrirSiToca();
+})();
+
+/* ---------- botón fijo "Quiero aportar" (móvil) ----------
+   Aparece al pasar la portada y se esconde cuando ya se ve el apartado
+   de cómo aportar, el cierre o el pie (no tapa lo que ya invita a aportar). */
+(function(){
+  const cta = document.getElementById("ctaFija");
+  const hero = document.querySelector(".caseta-hero");
+  const ocultan = ["#donar", "#contacto", ".site-footer"].map(s => document.querySelector(s)).filter(Boolean);
+  const visibles = new Set();
+  const actualiza = () => {
+    const pasadoHero = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+    cta.classList.toggle("is-visible", pasadoHero && visibles.size === 0);
+  };
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target));
+      actualiza();
+    });
+    ocultan.forEach(el => io.observe(el));
+  }
+  window.addEventListener("scroll", actualiza, { passive:true });
+  actualiza();
+})();
+
+/* ---------- envío de formularios ----------
+   Con FORM_ENDPOINT (la URL de la aplicación web de Google Apps Script)
+   las respuestas se guardan en una hoja de Google del club: no se abre
+   ningún correo, funciona igual en cualquier móvil. Sin FORM_ENDPOINT,
+   se abre el correo ya redactado, como antes. */
+async function enviarDatos(datos, asunto, cuerpo){
+  if(datos.web) return FORM_ENDPOINT ? "hoja" : "correo";   // campo trampa relleno: un robot, no se envía
+  if(FORM_ENDPOINT){
+    await fetch(FORM_ENDPOINT, { method:"POST", mode:"no-cors", body:new URLSearchParams(datos) });
+    return "hoja";
+  }
+  window.location.href = `mailto:${EMAIL_CASETA}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  return "correo";
+}
+
+/* ---------- ventanas (modales): abrir, cerrar, Esc, clic fuera ---------- */
+let ultimoFoco = null;
+function abrirModal(modal){
+  ultimoFoco = document.activeElement;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  modal.querySelector(".caseta-modal-cerrar").focus();
+}
+function cerrarModal(modal){
+  modal.hidden = true;
+  document.body.style.overflow = "";
+  if(ultimoFoco) ultimoFoco.focus();
+}
+document.querySelectorAll(".caseta-modal").forEach(modal => {
+  modal.querySelectorAll("[data-cerrar-modal]").forEach(b => b.addEventListener("click", () => cerrarModal(modal)));
+  modal.addEventListener("click", e => { if(e.target === modal) cerrarModal(modal); });
+});
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  document.querySelectorAll(".caseta-modal:not([hidden])").forEach(cerrarModal);
+});
+
+/* ---------- «¿En qué invertiremos el dinero?» ---------- */
+RENDER_CASETA.push(function(){
+  const modal = document.getElementById("modalPresupuesto");
+  const subtotal = presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0);
+  const sobrante = Number(sobranteCaseta.euros) || 0;
+  document.getElementById("presupuestoFilas").innerHTML = presupuestoCaseta.map(p =>
+    `<tr><td>${escaparHTML(p.concepto)}</td><td>${fmtEuros(p.euros)}</td></tr>`).join("") +
+    `<tr class="caseta-presupuesto-subtotal"><th scope="row">Subtotal</th><td>${fmtEuros(subtotal)}</td></tr>` +
+    (sobrante ? `<tr class="caseta-presupuesto-sobrante"><td><strong>Sobrante</strong><span>${escaparHTML(sobranteCaseta.texto)}</span></td><td>${fmtEuros(sobrante)}</td></tr>` : "");
+  document.getElementById("presupuestoTotal").textContent = fmtEuros(subtotal + sobrante);
+  const btn = document.getElementById("btnPresupuesto");
+  btn.addEventListener("click", () => {
+    // con ratón ya se ve al pasar por encima; el clic abre igualmente la ventana completa
+    wrap.classList.remove("is-abierto");
+    abrirModal(modal);
+  });
+
+  // tarjeta flotante al pasar el ratón (o al enfocar con el teclado)
+  const wrap = document.createElement("span");
+  wrap.className = "caseta-presupuesto-wrap";
+  btn.parentNode.insertBefore(wrap, btn);
+  wrap.appendChild(btn);
+  const pop = document.createElement("div");
+  pop.className = "caseta-presupuesto-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.id = "presupuestoPop";
+  pop.innerHTML = `<div class="caseta-presupuesto-pop-caja">
+      <p class="caseta-forma-quien">Inversión teórica estimada</p>
+      <p class="caseta-presupuesto-pop-titulo">¿En qué invertiremos el dinero?</p>
+      ${modal.querySelector(".caseta-presupuesto").outerHTML.replace(/ id="[^"]*"/g, "")}
+      <p class="caseta-presupuesto-pop-nota">Importes orientativos: el presupuesto puede ajustarse a medida que avance el proyecto. Al terminar, publicaremos en esta web las facturas y justificantes de cada gasto.</p>
+    </div>`;
+  wrap.appendChild(pop);
+  btn.setAttribute("aria-describedby", "presupuestoPop");
+  const conRaton = window.matchMedia("(hover:hover) and (min-width:641px)");
+  let cierre = null;
+  const abrir = () => { if(!conRaton.matches) return; clearTimeout(cierre); wrap.classList.add("is-abierto"); };
+  const cerrar = () => { cierre = setTimeout(() => wrap.classList.remove("is-abierto"), 150); };
+  wrap.addEventListener("mouseenter", abrir);
+  wrap.addEventListener("mouseleave", cerrar);
+  btn.addEventListener("focus", abrir);
+  btn.addEventListener("blur", cerrar);
+  document.addEventListener("keydown", e => { if(e.key === "Escape") wrap.classList.remove("is-abierto"); });
+});
+
+/* ---------- formulario "Escríbenos" ---------- */
+const modalContacto = document.getElementById("modalContacto");
+const formContactoGen = document.getElementById("formContactoGen");
+const ctError = document.getElementById("ctError");
+document.getElementById("btnAbrirContacto").addEventListener("click", () => {
+  ctError.hidden = true;
+  formContactoGen.hidden = false;
+  document.getElementById("ctGracias").hidden = true;
+  abrirModal(modalContacto);
+});
+formContactoGen.addEventListener("submit", async e => {
+  e.preventDefault();
+  const nombre = document.getElementById("ctNombre").value.trim();
+  const contacto = document.getElementById("ctContacto").value.trim();
+  const tipo = document.getElementById("ctTipo").value;
+  const mensaje = document.getElementById("ctMensaje").value.trim();
+  let error = "";
+  if(!nombre) error = "Escribe tu nombre.";
+  else if(!contacto) error = "Déjanos un teléfono o email para poder responderte.";
+  else if(!mensaje) error = "Escribe tu mensaje.";
+  else if(!document.getElementById("ctConsiente").checked) error = "Marca la casilla para que podamos usar tus datos y responderte.";
+  if(error){ ctError.textContent = error; ctError.hidden = false; return; }
+
+  const boton = formContactoGen.querySelector('button[type="submit"]');
+  boton.disabled = true; boton.textContent = "Enviando…";
+  try{
+    const via = await enviarDatos(
+      { formulario:"Escríbenos", nombre, contacto, tipo, mensaje, web:formContactoGen.web.value },
+      `Proyecto Caseta UEC — ${tipo}`,
+      `Hola,\n\n${mensaje}\n\nNombre: ${nombre}\nSoy: ${tipo}\nContacto: ${contacto}\n\nGracias.`);
+    document.getElementById("ctGraciasTexto").innerHTML = via === "hoja"
+      ? "Hemos recibido tu mensaje. Te responderemos lo antes posible."
+      : "Se ha abierto tu correo con todo rellenado: solo tienes que darle a <strong>enviar</strong>.";
+    formContactoGen.reset();
+    formContactoGen.hidden = true;
+    document.querySelector("#ctGracias .caseta-necesidad-check").innerHTML = ICONO_CHECK;
+    document.getElementById("ctGracias").hidden = false;
+  }catch(err){
+    ctError.textContent = "No se ha podido enviar. Revisa tu conexión y vuelve a probar.";
+    ctError.hidden = false;
+  }
+  boton.disabled = false; boton.textContent = "Enviar";
+});
+
+/* ---------- formulario "Quiero colaborar" (servicios o especies) ----------
+   Solo se pueden marcar las necesidades pendientes; las conseguidas salen
+   con check y desactivadas. Al enviar se guarda en la hoja del club
+   (o se abre el correo si no hay FORM_ENDPOINT). Cuando el club lo
+   confirma, cambia conseguido:true y quien:"..." en necesidadesCaseta. */
+const modalColabora = document.getElementById("modalColabora");
+const formColabora = document.getElementById("formColabora");
+const formGracias = document.getElementById("formGracias");
+const formError = document.getElementById("formError");
+
+function abrirColabora(){
+  document.getElementById("formOpciones").innerHTML = GRUPOS_NECESIDADES.map(gr => {
+    const items = necesidadesCaseta.map((n, i) => ({ n, i })).filter(x => x.n.tipo === gr.tipo);
+    if(!items.length) return "";
+    return `<p class="caseta-opciones-grupo">${gr.titulo}</p>` + items.map(({ n, i }) => n.conseguido
+    ? `<div class="caseta-opcion is-cogida">
+         <span class="caseta-necesidad-check">${ICONO_CHECK}</span>
+         <span>${escaparHTML(n.cosa)}<small>Ya lo tenemos${n.quien ? " · gracias, " + escaparHTML(n.quien) : ""}</small></span>
+         <span class="caseta-necesidad-ok">OK</span>
+       </div>`
+    : `<label class="caseta-opcion">
+         <input type="checkbox" name="necesidad" value="${i}">
+         <span>${escaparHTML(n.cosa)}${n.detalle ? `<small>${escaparHTML(n.detalle)}</small>` : ""}</span>
+         <span></span>
+       </label>`).join("");
+  }).join("");
+  formError.hidden = true;
+  formColabora.hidden = false;
+  formGracias.hidden = true;
+  abrirModal(modalColabora);
+}
+document.getElementById("btnAbrirColabora").addEventListener("click", abrirColabora);
+
+formColabora.addEventListener("submit", async e => {
+  e.preventDefault();
+  const elegidas = [...formColabora.querySelectorAll('input[name="necesidad"]:checked')]
+    .map(c => necesidadesCaseta[Number(c.value)].cosa);
+  const nombre = document.getElementById("formNombre").value.trim();
+  const contacto = document.getElementById("formContacto").value.trim();
+  const comentario = document.getElementById("formComentario").value.trim();
+
+  let error = "";
+  if(!elegidas.length) error = "Marca al menos una cosa de la lista.";
+  else if(!nombre) error = "Escribe el nombre que quieres que aparezca en el mural.";
+  else if(!contacto) error = "Déjanos un teléfono o email para coordinarlo.";
+  else if(!document.getElementById("formConsiente").checked) error = "Marca la casilla para que podamos usar tus datos, contactarte y poner tu nombre en el mural.";
+  if(error){
+    formError.textContent = error;
+    formError.hidden = false;
+    return;
+  }
+
+  const asunto = `Proyecto Caseta UEC — Colaboración: ${elegidas.join(", ")}`;
+  const cuerpo = `Hola,\n\nQuiero colaborar con la caseta aportando:\n${elegidas.map(c => "- " + c).join("\n")}\n\n` +
+    `Nombre para el mural: ${nombre}\nAutorizo que este nombre aparezca en el mural y en la web: Sí\nContacto: ${contacto}\n` +
+    (comentario ? `Comentarios: ${comentario}\n` : "") + `\nGracias.`;
+  const boton = formColabora.querySelector('button[type="submit"]');
+  boton.disabled = true; boton.textContent = "Enviando…";
+  try{
+    const via = await enviarDatos(
+      { formulario:"Servicios o especies", aporta:elegidas.join(", "), mural:nombre, autoriza:"Sí", contacto, mensaje:comentario, web:formColabora.web.value },
+      asunto, cuerpo);
+    document.getElementById("formGraciasTexto").innerHTML = via === "hoja"
+      ? "Hemos recibido tu propuesta. Nos pondremos en contacto contigo para coordinarlo y, en cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural."
+      : "Se ha abierto tu correo con todo rellenado: solo tienes que darle a <strong>enviar</strong>. En cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural.";
+    formColabora.reset();
+    formColabora.hidden = true;
+    formGracias.querySelector(".caseta-necesidad-check").innerHTML = ICONO_CHECK;
+    formGracias.hidden = false;
+  }catch(err){
+    formError.textContent = "No se ha podido enviar. Revisa tu conexión y vuelve a probar.";
+    formError.hidden = false;
+  }
+  boton.disabled = false; boton.textContent = "Enviar";
+});
+
+document.getElementById("btnCompartirCaseta").addEventListener("click", () => {
+  const texto = "Ayudemos a rehabilitar la caseta de la UE Castellbisbal y convertirla en la sede social del club 💜 " + location.href;
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+});
+
+
+/* ---------- favicon dinámico (usa el mismo escudo ya incrustado) ---------- */
+document.getElementById("favicon").href = document.querySelector(".crest").src;
+
+/* ---------- año automático en el footer ---------- */
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------- menú móvil ---------- */
+const menuToggle = document.getElementById("menuToggle");
+const headerNav = document.getElementById("headerNav");
+menuToggle.addEventListener("click", () => {
+  const abierto = headerNav.classList.toggle("is-open");
+  menuToggle.classList.toggle("is-open", abierto);
+  menuToggle.setAttribute("aria-expanded", abierto ? "true" : "false");
+});
+headerNav.querySelectorAll("a").forEach(a => {
+  a.addEventListener("click", () => {
+    headerNav.classList.remove("is-open");
+    menuToggle.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+  });
+});
+
+/* ---------- cabecera: fondo sólido al hacer scroll ---------- */
+const header = document.getElementById("siteHeader");
+window.addEventListener("scroll", () => {
+  header.classList.toggle("is-scrolled", window.scrollY > 40);
+});
+
+/* ---------- botón "volver arriba", con el escudo encima ---------- */
+const btnBackToTop = document.getElementById("btnBackToTop");
+const backToTopCrest = document.getElementById("backToTopCrest");
+backToTopCrest.src = document.querySelector(".crest").src;
+window.addEventListener("scroll", () => {
+  const visible = window.scrollY > 700;
+  btnBackToTop.classList.toggle("is-visible", visible);
+  backToTopCrest.classList.toggle("is-visible", visible);
+});
+btnBackToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ---------- animación de aparición al hacer scroll ---------- */
+const revealEls = document.querySelectorAll(".reveal");
+if("IntersectionObserver" in window){
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold:0.1 });
+  revealEls.forEach(el => io.observe(el));
+}else{
+  revealEls.forEach(el => el.classList.add("is-visible"));
+}
+
+
+/* ============================================================
+   DATOS DESDE GOOGLE SHEETS
+   ------------------------------------------------------------
+   Mismo Google Sheet que el resto de la web. Cada pestaña de la
+   caseta se lee como CSV publicado; solo hay que poner su gid
+   (el número que sale en la dirección al abrir la pestaña:
+   ...#gid=123456789). Pestaña sin gid = se usan los datos de
+   ejemplo escritos arriba en esta página.
+   ============================================================ */
+const SHEET_CASETA = "https://docs.google.com/spreadsheets/d/e/2PACX-1vReBRASG82d__O1Pj4WbSjIuVlSk4oViN0mYSoZ-wjQmubwFjLBlqb17GyLoGyHx9NeqTNKEm6ugbyj/pub";
+const GID_CASETA = {
+  config:      "",   // pestaña CASETA_CONFIG       (clave | valor)
+  donaciones:  "",   // pestaña CASETA_DONACIONES   (donacion | fecha | importe | via) — SIN nombres
+  necesidades: "",   // pestaña CASETA_NECESIDADES  (tipo | necesidad | detalle | conseguido | quien)
+  fases:       "",   // pestaña CASETA_FASES        (fase | nombre | texto | fecha | avance)
+  presupuesto: "",   // pestaña CASETA_PRESUPUESTO  (concepto | importe)
+  equipo:      "",   // pestaña CASETA_EQUIPO       (nombre | rol | autorizado_efectivo)
+  empresas:    "",   // pestaña CASETA_EMPRESAS     (nombre | nivel: comercio/empresa)
+};
+
+function csvCaseta(texto){
+  const filas = [];
+  let fila = [], campo = "", comillas = false;
+  const t = texto.replace(/^﻿/, "").replace(/\r\n/g, "\n");
+  for(let i = 0; i < t.length; i++){
+    const c = t[i];
+    if(comillas){
+      if(c === '"'){ if(t[i + 1] === '"'){ campo += '"'; i++; } else comillas = false; }
+      else campo += c;
+    }else if(c === '"') comillas = true;
+    else if(c === ","){ fila.push(campo); campo = ""; }
+    else if(c === "\n"){ fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+    else campo += c;
+  }
+  if(campo !== "" || fila.length){ fila.push(campo); filas.push(fila); }
+  const cab = (filas.shift() || []).map(h => h.trim().toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "_"));
+  return filas.filter(f => f.some(v => v.trim() !== ""))
+              .map(f => Object.fromEntries(cab.map((h, i) => [h, (f[i] || "").trim()])));
+}
+// "1.234,50 €", "50", "50€", "30 %" -> número
+function numCaseta(v){
+  const s = String(v || "").replace(/[€%\s]/g, "");
+  if(!s) return 0;
+  const n = s.includes(",") ? Number(s.replace(/\./g, "").replace(",", ".")) : Number(s.replace(/\.(?=\d{3}(\D|$))/g, ""));
+  return isFinite(n) ? n : 0;
+}
+// sí / si / x / true / 1 / conseguido / ok -> true
+function siCaseta(v){
+  return /^(si|sí|s|x|true|1|ok|conseguido|hecho|yes)$/i.test(String(v || "").trim());
+}
+function reemplazar(arr, nuevos){ arr.splice(0, arr.length, ...nuevos); }
+
+async function cargarDatosCaseta(){
+  const pedir = async gid => {
+    if(!gid) return null;
+    const url = `${SHEET_CASETA}?gid=${gid}&single=true&output=csv&cb=${Date.now()}`;
+    const r = await fetch(url, { cache:"no-store" });
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return csvCaseta(await r.text());
+  };
+  const claves = Object.keys(GID_CASETA);
+  const resultados = await Promise.allSettled(claves.map(k => pedir(GID_CASETA[k])));
+  const d = {};
+  claves.forEach((k, i) => { if(resultados[i].status === "fulfilled") d[k] = resultados[i].value; });
+
+  if(d.config){
+    const c = Object.fromEntries(d.config.map(f => [String(f.clave || "").toLowerCase(), f.valor]));
+    if(c.objetivo_euros) OBJETIVO_EUROS = numCaseta(c.objetivo_euros);
+    if(c.minimo_mural) MINIMO_MURAL_EUROS = numCaseta(c.minimo_mural);
+    if(c.bizum_codigo !== undefined) BIZUM_CODIGO = c.bizum_codigo;
+    if(c.ultima_actualizacion) ULTIMA_ACTUALIZACION = c.ultima_actualizacion;
+    if(c.sobrante_euros) sobranteCaseta.euros = numCaseta(c.sobrante_euros);
+    if(c.sobrante_texto) sobranteCaseta.texto = c.sobrante_texto;
+  }
+  if(d.donaciones){
+    reemplazar(donacionesCaseta, d.donaciones
+      .filter(f => numCaseta(f.importe) > 0)
+      .map((f, i) => ({ euros: numCaseta(f.importe), numero: f.donacion || String(i + 1) })));
+  }
+  if(d.necesidades){
+    reemplazar(necesidadesCaseta, d.necesidades.filter(f => f.necesidad).map(f => ({
+      tipo: /serv/i.test(f.tipo) ? "servicio" : "especie",
+      cosa: f.necesidad, detalle: f.detalle || "",
+      conseguido: siCaseta(f.conseguido), quien: f.quien || "",
+    })));
+  }
+  if(d.fases){
+    reemplazar(fasesCaseta, d.fases.filter(f => f.nombre).map(f => ({
+      nombre: f.nombre, texto: f.texto || "", fecha: f.fecha || "", avance: numCaseta(f.avance),
+    })));
+  }
+  if(d.presupuesto){
+    reemplazar(presupuestoCaseta, d.presupuesto.filter(f => f.concepto).map(f => ({ concepto: f.concepto, euros: numCaseta(f.importe) })));
+  }
+  if(d.empresas){
+    reemplazar(empresasCaseta, d.empresas.filter(f => f.nombre).map(f => ({
+      nombre: f.nombre, nivel: /empr|patro/i.test(f.nivel) ? "empresa" : "comercio", logo: f.logo || "",
+    })));
+  }
+  if(d.equipo){
+    reemplazar(equipoProyecto, d.equipo.filter(f => f.nombre).map(f => ({ nombre: f.nombre, rol: f.rol || "" })));
+    reemplazar(personasAutorizadas, d.equipo.filter(f => f.nombre && siCaseta(f.autorizado_efectivo)).map(f => f.nombre));
+  }
+  RECAUDADO_EUROS = donacionesCaseta.reduce((s, x) => s + (Number(x.euros) || 0), 0);
+}
+
+// se pinta todo cuando llegan los datos (o, como mucho, a los 5 s con los de ejemplo)
+Promise.race([
+  cargarDatosCaseta().catch(e => console.warn("Caseta: no se pudieron leer los datos de la hoja", e)),
+  new Promise(r => setTimeout(r, 5000)),
+]).finally(() => RENDER_CASETA.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }));
+</script>
+</body>
+</html>
