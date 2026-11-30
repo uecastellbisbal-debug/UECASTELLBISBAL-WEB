@@ -942,6 +942,8 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-ejemplos{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
 .caseta-ejemplos-tit{ width:100%; font-size:12px; font-weight:700; letter-spacing:0.04em; color:var(--white-dim); }
 .caseta-ejemplos .caseta-concepto{ margin-top:0; }
+.caseta-compromiso .caseta-ejemplos{ margin-top:12px; }
+.caseta-campo-ej{ color:var(--lilac-light) !important; font-weight:600; }
 .caseta-concepto small{ margin-right:6px; font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(245,245,243,0.6); }
 .caseta-concepto{
   display:inline-block;
@@ -1600,7 +1602,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 
     <div class="caseta-muro-claves">
       <div class="caseta-compromiso"><h3>Todos iguales</h3><p>El mural tendrá tres partes: personas, comercios y entidades, y empresas, estas con letras más grandes. Dentro de cada una, todos los nombres con el mismo tamaño, aporte lo que aporte cada uno. Sin logos ni publicidad: es nuestro agradecimiento.</p></div>
-      <div class="caseta-compromiso"><h3>Tú eliges el nombre</h3><p>El tuyo, el de tu familia, tu comercio, tu entidad… o anónimo, si lo prefieres. Siempre un nombre real y respetuoso: el club los revisa todos.</p></div>
+      <div class="caseta-compromiso"><h3>Tú eliges el nombre</h3><p>El tuyo, el de tu familia, tu comercio, tu entidad… o anónimo, si lo prefieres. Siempre un nombre real y respetuoso: el club los revisa todos.</p><span class="caseta-ejemplos"><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></div>
       <div class="caseta-compromiso"><h3>El corazón de la sede social</h3><p>Con una pantalla en el centro para ver los partidos y luces LED lilas, el color del club.</p></div>
     </div>
 
@@ -1738,6 +1740,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       <div class="caseta-campo">
         <label for="formNombre">Nombre para el mural</label>
         <input type="text" id="formNombre" maxlength="60" autocomplete="off" placeholder="Tu nombre, tu familia, tu entidad, tu comercio o tu empresa">
+        <span class="caseta-campo-ayuda caseta-campo-ej">Ej.: Marta López · Familia Garcia Puig · Club de Petanca · Forn de pa Montse · Electricitat Pons</span>
         <span class="caseta-campo-ayuda">Así aparecerá en el mural de la sede social, en su parte (personas, comercios y entidades, o empresas), igual que todos los demás. Debe ser un nombre real y respetuoso (persona, familia, empresa o entidad); si no encaja, te pediremos cambiarlo.</span>
       </div>
 
