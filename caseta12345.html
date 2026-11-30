@@ -957,6 +957,13 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 }
 
 /* aviso de nombres válidos */
+.caseta-muro-normas{ margin-top:22px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:760px){ .caseta-muro-normas{ grid-template-columns:1fr; } }
+.caseta-muro-norma{ display:flex; gap:14px; padding:18px 20px; border:1px solid rgba(168,104,232,0.35); border-radius:8px; background:rgba(123,53,200,0.10); }
+.caseta-muro-norma svg{ width:22px; height:22px; flex:none; color:var(--lilac-light); margin-top:2px; }
+.caseta-muro-norma h3{ font-size:15px; font-weight:800; }
+.caseta-muro-norma p{ margin-top:6px; color:var(--white-dim); font-size:13.5px; line-height:1.6; }
+.caseta-muro-norma strong{ color:var(--white); }
 .caseta-aviso{
   grid-column:1 / -1;
   display:flex;
@@ -1606,6 +1613,11 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       <div class="caseta-compromiso"><h3>El corazón de la sede social</h3><p>Con una pantalla en el centro para ver los partidos y luces LED lilas, el color del club.</p></div>
     </div>
 
+    <div class="caseta-muro-normas">
+      <div class="caseta-muro-norma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><div><h3>Nombres de menores</h3><p>Si en el nombre aparece un <strong>menor de 14 años</strong> (por ejemplo, «Hugo Pérez» o «Els avis de l'Hugo»), la aportación la tiene que hacer y autorizar su <strong>padre, madre o tutor</strong>: con un Bizum desde su móvil o firmando el recibo en mano.</p></div></div>
+      <div class="caseta-muro-norma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><div><h3>Varios nombres, varias aportaciones</h3><p>Desde el mismo Bizum o en mano puedes hacer tantas aportaciones como quieras, <strong>cada una con un nombre distinto</strong>: una para cada hijo, otra para los abuelos… Cada aportación que llegue al mínimo es un nombre en el mural, así que haz <strong>un Bizum (o un recibo) por cada nombre</strong>.</p></div></div>
+    </div>
+
     <figure class="caseta-render">
       <button class="caseta-foto caseta-render-foto" type="button" data-src="assets/caseta/ejemplo-mural.svg" aria-label="Ampliar el render del mural">
         <img src="assets/caseta/ejemplo-mural.svg" alt="Render de ejemplo: pared principal de la sede social con un mural lila lleno de nombres de colaboradores, una pantalla en el centro y luces LED lilas alrededor" loading="lazy">
@@ -1654,7 +1666,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       </ol>
       <div class="caseta-aviso">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p><strong>Nombres válidos.</strong> El nombre del mural debe ser real y respetuoso: el de una persona, una familia, una empresa o una entidad (o «Anónimo»). No se aceptan insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. No pongas el nombre de otra persona sin su permiso; si el nombre incluye a un menor de 14 años, solo puede indicarlo su padre, madre o tutor. El club revisará cada nombre y, <strong>si alguno no encaja, se devolverá el Bizum</strong>.</p>
+        <p><strong>Nombres válidos.</strong> El nombre del mural debe ser real y respetuoso: el de una persona, una familia, una empresa o una entidad (o «Anónimo»). No se aceptan insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. No pongas el nombre de otra persona sin su permiso; si el nombre incluye a un menor de 14 años, solo puede indicarlo su padre, madre o tutor. El club revisará cada nombre y, <strong>si alguno no encaja, se devolverá el Bizum</strong>. ¿Quieres poner varios nombres? Haz <strong>un Bizum por cada nombre</strong>.</p>
       </div>
     </div>
 
@@ -1666,7 +1678,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       </div>
       <ol class="caseta-pasos">
         <li><span>Busca a una <strong>persona autorizada</strong> del equipo del proyecto (irá identificada) y entrégale tu aportación.</span></li>
-        <li><span>Te entregará un <strong>recibo</strong>. En él tendrás que indicar <strong>el nombre</strong> que quieres que aparezca en el mural (desde 20 €; comercios, desde 50 €, y empresas, desde 100 €; las aportaciones menores también se aceptan, aunque no aparecen en el mural) y <strong>firmar el documento</strong>. En el recibo marcarás también si autorizas que ese nombre aparezca en el mural y en la web.</span></li>
+        <li><span>Te entregará un <strong>recibo</strong>. En él tendrás que indicar <strong>el nombre</strong> que quieres que aparezca en el mural (desde 20 €; comercios, desde 50 €, y empresas, desde 100 €; las aportaciones menores también se aceptan, aunque no aparecen en el mural) y <strong>firmar el documento</strong>. En el recibo marcarás también si autorizas que ese nombre aparezca en el mural y en la web. Si quieres varios nombres, <strong>un recibo por cada uno</strong>.</span></li>
         <li><span>Tu aportación se ingresará en la cuenta del club y aparecerá en la lista de donaciones, igual que las de Bizum. Guarda tu copia del recibo.</span></li>
       </ol>
       <div class="caseta-autorizadas">
