@@ -277,6 +277,13 @@ ul{ list-style:none; }
   margin-top:14px;
   max-width:820px;
 }
+.caseta-hero-lead strong{ color:var(--white); font-weight:700; }
+.caseta-texto-latido{ color:var(--lilac-light); font-weight:700; animation:caseta-texto-latido 2.2s ease-in-out infinite; }
+@keyframes caseta-texto-latido{
+  0%, 100%{ color:var(--lilac-light); text-shadow:0 0 0 rgba(168,104,232,0); }
+  50%{ color:#e2c9ff; text-shadow:0 0 12px rgba(190,130,255,0.95), 0 0 24px rgba(123,53,200,0.7); }
+}
+@media (prefers-reduced-motion:reduce){ .caseta-texto-latido{ animation:none; } }
 .caseta-hero-title em{ font-style:normal; color:var(--lilac-light); }
 .caseta-hero-lead{
   max-width:620px;
@@ -1413,7 +1420,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
   <div class="wrap reveal">
     <p class="section-eyebrow">Proyecto Caseta UE CASTELLBISBAL</p>
     <h1 class="caseta-hero-title">La caseta,<br>nuestra nueva <em>sede social</em></h1>
-    <p class="caseta-hero-lead">Vamos a rehabilitar la caseta del campo y convertirla en la sede social de la UE Castellbisbal. Lo haremos entre todos, con la ayuda de empresas, entidades, personas y familias que quieran sumarse. Y el nombre de quienes colaboren quedará en el mural de la sede social: personas, comercios y entidades, y empresas. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></p>
+    <p class="caseta-hero-lead">Vamos a rehabilitar la caseta del campo y convertirla en la <span class="caseta-texto-latido">sede social de la UE Castellbisbal</span>. Lo haremos entre todos, con la ayuda de empresas, entidades, personas y familias que quieran sumarse. <strong>Y el nombre de quienes colaboren quedará en el mural de la sede social</strong>: personas, comercios y entidades, y empresas. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></p>
     <div class="caseta-acciones">
       <a class="caseta-btn" href="#colaborar">Quiero sumarme</a>
       <a class="caseta-btn caseta-btn-ghost" href="#proyecto">Cómo está y cómo quedará</a>
