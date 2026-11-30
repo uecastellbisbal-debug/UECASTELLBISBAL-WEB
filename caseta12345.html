@@ -343,7 +343,7 @@ ul{ list-style:none; }
   margin-top:44px;
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:20px;
+  gap:36px;
 }
 @media (max-width:760px){ .caseta-dos{ grid-template-columns:1fr; } }
 .caseta-panel{
@@ -371,20 +371,41 @@ ul{ list-style:none; }
   -webkit-mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
   mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
 }
-/* los dos cuadros en negro; "Mañana" late con un brillo lila para llamar la atención */
+/* los dos cuadros en negro; "Mañana" late con tres anillos a la vez,
+   con los colores del club: lila (dentro), azul eléctrico y dorado (fuera) */
 #proyecto .caseta-panel{ background:#050505; border-color:rgba(245,245,243,0.14); box-shadow:0 10px 40px rgba(0,0,0,0.55); }
 #proyecto .caseta-panel.is-destino{
+  position:relative;
   background:#050505;
-  border:1.5px solid var(--lilac-light);
-  animation:caseta-latido 2.2s ease-in-out infinite;
+  border:2px solid #a868e8;
+  animation:caseta-anillo-lila 2.2s ease-in-out infinite;
 }
 #proyecto .caseta-panel.is-destino .caseta-panel-label{ color:var(--lilac-light); }
-@keyframes caseta-latido{
-  0%, 100%{ box-shadow:0 0 0 0 rgba(168,104,232,0.0), 0 0 18px rgba(123,53,200,0.35); border-color:rgba(168,104,232,0.55); }
-  50%{ box-shadow:0 0 0 6px rgba(200,150,255,0.35), 0 0 90px rgba(190,130,255,0.95), 0 0 30px rgba(214,180,255,0.8); border-color:#ead9ff; }
+#proyecto .caseta-panel.is-destino::before,
+#proyecto .caseta-panel.is-destino::after{
+  content:""; position:absolute; pointer-events:none; border-radius:12px;
+}
+#proyecto .caseta-panel.is-destino::before{ inset:-7px;  border:2px solid #1e9bff; animation:caseta-anillo-azul 2.2s ease-in-out infinite; }
+#proyecto .caseta-panel.is-destino::after{  inset:-14px; border:2px solid #e6b93a; border-radius:16px; animation:caseta-anillo-oro 2.2s ease-in-out infinite; }
+@keyframes caseta-anillo-lila{
+  0%, 100%{ border-color:rgba(168,104,232,0.6); box-shadow:0 0 10px rgba(168,104,232,0.3), inset 0 0 0 rgba(168,104,232,0); }
+  50%{ border-color:#d6b4ff; box-shadow:0 0 26px rgba(190,130,255,0.95), inset 0 0 24px rgba(168,104,232,0.25); }
+}
+@keyframes caseta-anillo-azul{
+  0%, 100%{ opacity:0.35; box-shadow:0 0 6px rgba(30,155,255,0.3); }
+  50%{ opacity:1; box-shadow:0 0 22px rgba(30,155,255,0.95), inset 0 0 10px rgba(30,155,255,0.5); }
+}
+@keyframes caseta-anillo-oro{
+  0%, 100%{ opacity:0.3; box-shadow:0 0 6px rgba(230,185,58,0.3); }
+  50%{ opacity:1; box-shadow:0 0 28px rgba(240,200,80,0.9), inset 0 0 10px rgba(240,200,80,0.45); }
+}
+@media (max-width:760px){
+  #proyecto .caseta-panel.is-destino{ margin:14px 0 4px; }
 }
 @media (prefers-reduced-motion:reduce){
-  #proyecto .caseta-panel.is-destino{ animation:none; box-shadow:0 0 40px rgba(168,104,232,0.6); }
+  #proyecto .caseta-panel.is-destino,
+  #proyecto .caseta-panel.is-destino::before,
+  #proyecto .caseta-panel.is-destino::after{ animation:none; opacity:1; }
 }
 .caseta-panel-label{
   font-size:11px;
