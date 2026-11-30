@@ -1019,6 +1019,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 @media (prefers-reduced-motion:reduce){ .caseta-sorteo, .caseta-sorteo-mini{ animation:none; } }
 /* ---- versión simplificada: resumen y letra pequeña ---- */
 .caseta-resumen{ padding-top:10px; padding-bottom:10px; }
+.caseta-eyebrow-reloj{ display:flex; align-items:center; gap:10px; }
+.caseta-reloj{ width:24px; height:24px; flex:none; color:var(--lilac-light); }
+.caseta-reloj-aguja{ transform-origin:12px 12px; transform-box:view-box; animation:caseta-reloj 4s steps(60) infinite; }
+@keyframes caseta-reloj{ to{ transform:rotate(360deg); } }
 .caseta-resumen-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
 @media (max-width:900px){ .caseta-resumen-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 .caseta-resumen-item{ padding:16px 16px 14px; border:1px solid rgba(168,104,232,0.35); border-radius:10px; background:rgba(123,53,200,0.10); }
@@ -1516,7 +1520,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 <!-- ============ EN 30 SEGUNDOS ============ -->
 <section class="section caseta-resumen" id="resumen">
   <div class="wrap">
-    <p class="section-eyebrow">En 30 segundos</p>
+    <p class="section-eyebrow caseta-eyebrow-reloj"><svg class="caseta-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2.5" x2="12" y2="4"/><line x1="21.5" y1="12" x2="20" y2="12"/><line x1="12" y1="21.5" x2="12" y2="20"/><line x1="2.5" y1="12" x2="4" y2="12"/><line class="caseta-reloj-aguja" x1="12" y1="12" x2="12" y2="6"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>En 30 segundos</p>
     <div class="caseta-resumen-grid">
       <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><p class="caseta-resumen-tit">Qué</p><p>Convertir la caseta del campo en la <strong>sede social de la UE</strong>.</p></div>
       <div class="caseta-resumen-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5"/><line x1="7.5" y1="11" x2="13" y2="11"/><line x1="7.5" y1="13.5" x2="13" y2="13.5"/></svg><p class="caseta-resumen-tit">Cuánto</p><p><strong class="js-objetivo">2.500 €</strong>, más material y manos voluntarias.</p></div>
