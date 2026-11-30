@@ -1172,6 +1172,14 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
    FOOTER
    ============================================================ */
 .site-footer{ padding:56px 0 40px; border-top:1px solid var(--line); }
+/* sello de proyecto aprobado (arriba y en el pie) */
+.caseta-sello{ display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid rgba(240,216,120,0.55); border-radius:999px; background:rgba(212,175,55,0.10); font-size:12px; font-weight:600; letter-spacing:0.02em; color:#f3e3a3; }
+.caseta-sello svg{ width:16px; height:16px; flex:none; color:#f0d878; }
+.caseta-sello strong{ color:#f7e9ab; font-weight:800; }
+.caseta-hero .caseta-sello{ margin-bottom:16px; }
+.caseta-pie{ display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:0 46px 40px; }
+.caseta-pie img{ width:56px; height:56px; object-fit:contain; }
+@media (max-width:640px){ .caseta-sello{ font-size:11px; padding:5px 10px; border-radius:12px; } .caseta-hero .caseta-sello{ margin-bottom:12px; } }
 .sitemap-footer{
   max-width:640px;
   margin:0 auto 28px;
@@ -1494,6 +1502,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 <!-- ============ HERO ============ -->
 <section class="caseta-hero">
   <div class="wrap reveal">
+    <p class="caseta-sello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Proyecto y espacio aprobados y autorizados por la <strong>UE Castellbisbal</strong></span></p>
     <p class="section-eyebrow">Proyecto Caseta UE CASTELLBISBAL</p>
     <h1 class="caseta-hero-title">La caseta,<br>nuestra nueva <em>sede social</em></h1>
     <p class="caseta-hero-lead">Vamos a rehabilitar la caseta del campo y convertirla en la <span class="caseta-texto-latido">sede social de la UE Castellbisbal</span>. Lo haremos entre todos, con la ayuda de empresas, entidades, personas y familias que quieran sumarse. <strong>Y el nombre de quienes colaboren quedará en el mural de la sede social</strong>: personas, comercios y entidades, y empresas. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></p>
@@ -1986,23 +1995,10 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="sitemap-footer">
-      <p class="sitemap-title">Mapa web</p>
-      <nav class="sitemap-links">
-        <a href="index.html#ultimo-partido">Último partido</a>
-        <a href="index.html#radar-resumen">Radar de temporada</a>
-        <a href="index.html#calendario">Calendario y resultados</a>
-        <a href="index.html#clasificacion">Clasificación</a>
-        <a href="index.html#plantilla">Plantilla</a>
-        <a href="mvp-tercer-tiempo.html">MVP y Tercer Tiempo</a>
-        <a href="index.html#colaboradores">Colaboradores</a>
-      </nav>
+    <div class="caseta-pie">
+      <img src="assets/escudo-castellbisbal.png" alt="Escudo de la UE Castellbisbal" width="56" height="56">
+      <p class="caseta-sello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Proyecto y espacio aprobados y autorizados por la <strong>UE Castellbisbal</strong></span></p>
     </div>
-    <p class="footer-disclaimer">Página web comunitaria no oficial — Sin afiliación con UE Castellbisbal. Creada por aficionados para los aficionados. Todos los derechos de marca y contenido pertenecen a sus respectivos propietarios.</p>
-    <div class="footer-bottom">
-      <span>© <span id="year"></span> UE Castellbisbal</span>
-    </div>
-    <p class="footer-credit">Página hecha íntegramente con IA — <a href="https://claude.com" target="_blank" rel="noopener">Claude</a>, de Anthropic</p>
   </div>
 </footer>
 
@@ -2723,7 +2719,8 @@ document.getElementById("btnCompartirCaseta").addEventListener("click", () => {
 document.getElementById("favicon").href = document.querySelector(".crest").src;
 
 /* ---------- año automático en el footer ---------- */
-document.getElementById("year").textContent = new Date().getFullYear();
+const anioPie = document.getElementById("year");
+if(anioPie) anioPie.textContent = new Date().getFullYear();
 
 /* ---------- menú móvil ---------- */
 const menuToggle = document.getElementById("menuToggle");
