@@ -918,6 +918,10 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
   background:var(--lilac);
 }
 .caseta-pasos strong{ color:var(--white); }
+.caseta-ejemplos{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
+.caseta-ejemplos-tit{ width:100%; font-size:12px; font-weight:700; letter-spacing:0.04em; color:var(--white-dim); }
+.caseta-ejemplos .caseta-concepto{ margin-top:0; }
+.caseta-concepto small{ margin-right:6px; font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(245,245,243,0.6); }
 .caseta-concepto{
   display:inline-block;
   margin-top:4px;
@@ -1622,7 +1626,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       </div>
       <ol class="caseta-pasos">
         <li><span>Abre Bizum en tu móvil y entra en <strong>«Donar»</strong> (donaciones a entidades). Introduce el <strong>código del club</strong> y la cantidad que quieras. <strong>Desde 20 €</strong> (comercios, 50 €; empresas, 100 €), tu nombre irá al mural.</span></li>
-        <li><span>Si llegas al importe del mural, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu comercio, el de tu entidad o el de tu empresa. Si eres un comercio o una empresa y necesitas un recibo de donación, pídenoslo desde «Escríbenos».<br><span class="caseta-concepto-nota">Al escribir un nombre en el concepto, aceptas que aparezca en el mural de la sede social y en la web del club a partir de la inauguración. Si prefieres no salir, escribe «Anónimo».</span><br><span class="caseta-concepto">Ej.: Familia Garcia Puig</span></span></li>
+        <li><span>Si llegas al importe del mural, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu comercio, el de tu entidad o el de tu empresa. Si eres un comercio o una empresa y necesitas un recibo de donación, pídenoslo desde «Escríbenos».<br><span class="caseta-concepto-nota">Al escribir un nombre en el concepto, aceptas que aparezca en el mural de la sede social y en la web del club a partir de la inauguración. Si prefieres no salir, escribe «Anónimo».</span><br><span class="caseta-ejemplos"><span class="caseta-ejemplos-tit">Ejemplos de concepto:</span><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></span></li>
         <li><span>Tu nombre aparecerá en el <strong>mural de la pared principal de la caseta</strong>, junto al nombre y el escudo del club, en su parte: personas, comercios y entidades, o empresas (con letras más grandes). Dentro de cada parte, todos del mismo tamaño. Las aportaciones por debajo de esos importes también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></span></li>
       </ol>
       <div class="caseta-aviso">
@@ -1712,7 +1716,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 
       <div class="caseta-campo">
         <label for="formNombre">Nombre para el mural</label>
-        <input type="text" id="formNombre" maxlength="60" autocomplete="off" placeholder="Tu nombre, tu familia, tu empresa, tu entidad…">
+        <input type="text" id="formNombre" maxlength="60" autocomplete="off" placeholder="Tu nombre, tu familia, tu entidad, tu comercio o tu empresa">
         <span class="caseta-campo-ayuda">Así aparecerá en el mural de la sede social, en su parte (personas, comercios y entidades, o empresas), igual que todos los demás. Debe ser un nombre real y respetuoso (persona, familia, empresa o entidad); si no encaja, te pediremos cambiarlo.</span>
       </div>
 
