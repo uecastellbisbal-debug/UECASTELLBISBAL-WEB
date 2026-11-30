@@ -1085,6 +1085,9 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-presupuesto .caseta-presupuesto-subtotal th{ text-align:left; }
 .caseta-presupuesto-sobrante td:first-child strong{ display:block; color:var(--white); font-weight:700; }
 .caseta-presupuesto-sobrante td:first-child span{ display:block; margin-top:2px; font-size:12.5px; color:rgba(245,245,243,0.6); }
+.caseta-concepto-nota{ display:block; margin-top:6px; font-size:13px; color:rgba(245,245,243,0.7); }
+.caseta-datos{ margin-top:16px; }
+.caseta-datos p + p{ margin-top:8px; }
 .caseta-donaciones-privacidad{ margin-top:10px; font-size:12.5px; line-height:1.55; color:rgba(245,245,243,0.62); font-style:italic; }
 /* niveles de colaboración */
 .caseta-niveles{ margin-top:20px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); padding:26px; }
@@ -1500,12 +1503,12 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </div>
       <ol class="caseta-pasos">
         <li><span>Abre Bizum en tu móvil y entra en <strong>«Donar»</strong> (donaciones a entidades). Introduce el <strong>código del club</strong> y la cantidad que quieras. <strong>Con 20 € o más</strong>, tu nombre irá al mural.</span></li>
-        <li><span>Si aportas 20 € o más, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu comercio, el de tu entidad o el de tu empresa. Si eres un comercio o una empresa y necesitas un recibo de donación, pídenoslo desde «Escríbenos».<br><span class="caseta-concepto">Ej.: Familia Garcia Puig</span></span></li>
+        <li><span>Si aportas 20 € o más, escribe en el <strong>concepto</strong> el nombre que quieres que aparezca: el tuyo, el de tu familia, el de tu comercio, el de tu entidad o el de tu empresa. Si eres un comercio o una empresa y necesitas un recibo de donación, pídenoslo desde «Escríbenos».<br><span class="caseta-concepto-nota">Al escribir un nombre en el concepto, aceptas que aparezca en el mural de la sede social y en la web del club a partir de la inauguración. Si prefieres no salir, escribe «Anónimo».</span><br><span class="caseta-concepto">Ej.: Familia Garcia Puig</span></span></li>
         <li><span>Tu nombre aparecerá en el <strong>mural de la pared principal de la caseta</strong>, junto al nombre y el escudo del club, en su parte: personas, comercios y entidades, o empresas (con letras más grandes). Dentro de cada parte, todos del mismo tamaño. Las aportaciones de menos de 20 € también son bienvenidas y suman igual al objetivo, aunque no aparezcan en el mural. <a class="caseta-enlace" href="#muro">Ver el muro de la sede social →</a></span></li>
       </ol>
       <div class="caseta-aviso">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p><strong>Nombres válidos.</strong> El nombre del mural debe ser real y respetuoso: el de una persona, una familia, una empresa o una entidad (o «Anónimo»). No se aceptan insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. El club revisará cada nombre y, <strong>si alguno no encaja, se devolverá el Bizum</strong>.</p>
+        <p><strong>Nombres válidos.</strong> El nombre del mural debe ser real y respetuoso: el de una persona, una familia, una empresa o una entidad (o «Anónimo»). No se aceptan insultos, bromas, apodos ofensivos, mensajes políticos ni publicidad. No pongas el nombre de otra persona sin su permiso; si el nombre incluye a un menor de 14 años, solo puede indicarlo su padre, madre o tutor. El club revisará cada nombre y, <strong>si alguno no encaja, se devolverá el Bizum</strong>.</p>
       </div>
     </div>
 
@@ -1517,7 +1520,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       </div>
       <ol class="caseta-pasos">
         <li><span>Busca a una <strong>persona autorizada</strong> del equipo del proyecto (irá identificada) y entrégale tu aportación.</span></li>
-        <li><span>Te entregará un <strong>recibo</strong>. En él tendrás que indicar <strong>el nombre</strong> que quieres que aparezca en el mural (con 20 € o más; las aportaciones menores también se aceptan, aunque no aparecen en el mural) y <strong>firmar el documento</strong>.</span></li>
+        <li><span>Te entregará un <strong>recibo</strong>. En él tendrás que indicar <strong>el nombre</strong> que quieres que aparezca en el mural (con 20 € o más; las aportaciones menores también se aceptan, aunque no aparecen en el mural) y <strong>firmar el documento</strong>. En el recibo marcarás también si autorizas que ese nombre aparezca en el mural y en la web.</span></li>
         <li><span>Tu aportación se ingresará en la cuenta del club y aparecerá en la lista de donaciones, igual que las de Bizum. Guarda tu copia del recibo.</span></li>
       </ol>
       <div class="caseta-autorizadas">
@@ -1532,6 +1535,15 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
       <div>
         <p class="caseta-cuentas-titulo">Cuentas claras</p>
         <p>Todo lo que se recaude se destinará al proyecto; si sobra dinero, se dedicará a posibles derramas o a productos y especies no conseguidos. Iremos actualizando aquí lo recaudado y, <strong>una vez finalizado el proyecto, publicaremos en esta web las facturas y justificantes</strong> de todas las inversiones, para que se pueda comprobar en qué se ha gastado cada euro.</p>
+      </div>
+    </div>
+
+    <div class="caseta-cuentas caseta-datos" id="privacidad">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div>
+        <p class="caseta-cuentas-titulo">Tus datos</p>
+        <p>El responsable es la <strong>UE Castellbisbal</strong>. Usamos tus datos solo para gestionar tu aportación y, si nos das un nombre y lo autorizas, para publicarlo en el <strong>mural de la sede social y en la web del club a partir de la inauguración</strong>. Los teléfonos y correos no se publican nunca, no se ceden a nadie y se borran al terminar el proyecto.</p>
+        <p>Puedes pedir cambiar o retirar tu nombre de la web, o ejercer tus derechos de acceso, rectificación y supresión, escribiéndonos desde <a class="caseta-enlace" href="#contacto">«¿Hablamos?»</a>; si no estás conforme, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Ten en cuenta que el mural es permanente: una vez hecho, quizá no se pueda modificar.</p>
       </div>
     </div>
   </div>
@@ -1597,7 +1609,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 
       <label class="caseta-consentimiento">
         <input type="checkbox" id="formConsiente">
-        <span>Acepto que el club use estos datos solo para contactarme sobre el proyecto de la caseta.</span>
+        <span>Acepto que el club use estos datos para coordinar mi colaboración y que el nombre indicado aparezca en el mural de la sede social y en la web del club a partir de la inauguración. <a class="caseta-enlace" href="#privacidad" data-cerrar-modal>Tus datos</a></span>
       </label>
       <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -1672,7 +1684,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 
       <label class="caseta-consentimiento">
         <input type="checkbox" id="ctConsiente">
-        <span>Acepto que el club use estos datos solo para contactarme sobre el proyecto de la caseta.</span>
+        <span>Acepto que el club use estos datos solo para responderme sobre el proyecto de la caseta. <a class="caseta-enlace" href="#privacidad" data-cerrar-modal>Tus datos</a></span>
       </label>
       <input type="text" name="web" class="caseta-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -2277,7 +2289,7 @@ formColabora.addEventListener("submit", async e => {
   if(!elegidas.length) error = "Marca al menos una cosa de la lista.";
   else if(!nombre) error = "Escribe el nombre que quieres que aparezca en el mural.";
   else if(!contacto) error = "Déjanos un teléfono o email para coordinarlo.";
-  else if(!document.getElementById("formConsiente").checked) error = "Marca la casilla para que podamos usar tus datos y contactarte.";
+  else if(!document.getElementById("formConsiente").checked) error = "Marca la casilla para que podamos usar tus datos, contactarte y poner tu nombre en el mural.";
   if(error){
     formError.textContent = error;
     formError.hidden = false;
@@ -2286,13 +2298,13 @@ formColabora.addEventListener("submit", async e => {
 
   const asunto = `Proyecto Caseta UEC — Colaboración: ${elegidas.join(", ")}`;
   const cuerpo = `Hola,\n\nQuiero colaborar con la caseta aportando:\n${elegidas.map(c => "- " + c).join("\n")}\n\n` +
-    `Nombre para el mural: ${nombre}\nContacto: ${contacto}\n` +
+    `Nombre para el mural: ${nombre}\nAutorizo que este nombre aparezca en el mural y en la web: Sí\nContacto: ${contacto}\n` +
     (comentario ? `Comentarios: ${comentario}\n` : "") + `\nGracias.`;
   const boton = formColabora.querySelector('button[type="submit"]');
   boton.disabled = true; boton.textContent = "Enviando…";
   try{
     const via = await enviarDatos(
-      { formulario:"Servicios o especies", aporta:elegidas.join(", "), mural:nombre, contacto, mensaje:comentario, web:formColabora.web.value },
+      { formulario:"Servicios o especies", aporta:elegidas.join(", "), mural:nombre, autoriza:"Sí", contacto, mensaje:comentario, web:formColabora.web.value },
       asunto, cuerpo);
     document.getElementById("formGraciasTexto").innerHTML = via === "hoja"
       ? "Hemos recibido tu propuesta. Nos pondremos en contacto contigo para coordinarlo y, en cuanto lo confirmemos, lo marcaremos como conseguido y tu nombre irá al mural."
