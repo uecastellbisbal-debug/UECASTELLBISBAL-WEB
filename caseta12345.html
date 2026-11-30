@@ -990,6 +990,34 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-muro-norma h3{ font-size:15px; font-weight:800; }
 .caseta-muro-norma p{ margin-top:6px; color:var(--white-dim); font-size:13.5px; line-height:1.6; }
 .caseta-muro-norma strong{ color:var(--white); }
+/* sorteo de la paletilla: dorado, latiendo */
+.caseta-sorteo{
+  margin-top:26px; display:flex; align-items:center; gap:18px; padding:20px 24px;
+  border:2px solid #e6b93a; border-radius:12px;
+  background:linear-gradient(135deg, rgba(230,185,58,0.18), rgba(46,17,80,0.55) 60%, rgba(5,5,5,0.9));
+  animation:caseta-sorteo 2.2s ease-in-out infinite;
+}
+.caseta-sorteo-ico{ width:58px; height:58px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(230,185,58,0.2); color:#f7e9ab; }
+.caseta-sorteo-ico svg{ width:30px; height:30px; }
+.caseta-sorteo-tag{ font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#f0d878; }
+.caseta-sorteo h3{ margin-top:4px; font-family:var(--display); text-transform:uppercase; font-weight:400; font-size:clamp(18px, 2.6vw, 24px); color:var(--white); }
+.caseta-sorteo p:last-child{ margin-top:6px; color:var(--white-dim); font-size:14.5px; line-height:1.6; }
+.caseta-sorteo strong{ color:var(--white); }
+@keyframes caseta-sorteo{
+  0%, 100%{ box-shadow:0 0 10px rgba(230,185,58,0.25); border-color:rgba(230,185,58,0.6); }
+  50%{ box-shadow:0 0 34px rgba(240,200,80,0.8), 0 0 0 4px rgba(240,200,80,0.18); border-color:#f7e9ab; }
+}
+@media (max-width:640px){ .caseta-sorteo{ align-items:flex-start; padding:16px 18px; gap:14px; } .caseta-sorteo-ico{ width:44px; height:44px; } .caseta-sorteo-ico svg{ width:24px; height:24px; } }
+.caseta-sorteo-mini{
+  display:flex; width:fit-content; max-width:100%; align-items:center; gap:10px; margin-top:10px; padding:9px 14px;
+  border:1.5px solid #e6b93a; border-radius:999px; background:rgba(230,185,58,0.12);
+  color:var(--white-dim); font-size:13.5px; line-height:1.4; text-decoration:none;
+  animation:caseta-sorteo 2.2s ease-in-out infinite;
+}
+.caseta-sorteo-mini svg{ width:18px; height:18px; flex:none; color:#f0d878; }
+.caseta-sorteo-mini strong{ color:#f7e9ab; }
+@media (max-width:640px){ .caseta-sorteo-mini{ border-radius:12px; align-items:flex-start; font-size:13px; } }
+@media (prefers-reduced-motion:reduce){ .caseta-sorteo, .caseta-sorteo-mini{ animation:none; } }
 .caseta-aviso{
   grid-column:1 / -1;
   display:flex;
@@ -1543,6 +1571,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     <h2 class="section-title">Súmate al proyecto</h2>
     <p class="caseta-texto">Cada aportación cuenta: en dinero, en material, en servicios o en horas de trabajo. Buscamos colaboradores y donaciones de <strong>empresas, entidades, personas y familias</strong>.</p>
     <p class="caseta-plazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Recogemos colaboraciones <strong>de enero a marzo de 2027</strong>, o hasta completar el objetivo.</span></p>
+    <a class="caseta-sorteo-mini" href="#sorteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Entre todos los nombres del mural, <strong>sorteo de una paletilla ibérica</strong> el día de la inauguración</span></a>
     <div class="caseta-estado">
       <span class="caseta-contador" id="contadorColaboradores"></span>
       <span class="caseta-actualizado" id="ultimaActualizacion"></span>
@@ -1634,6 +1663,15 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     <p class="caseta-texto">En la pared principal de la sede social haremos un gran mural con el nombre de todos los que hayan hecho posible la caseta. Y lo tenemos claro: <strong>todos los colaboradores, sea quien sea, tienen derecho a aparecer en el mural</strong>: con una aportación desde 20 € (comercios, desde 50 €, y empresas, desde 100 €) o colaborando en servicios o especies. Cada uno, en su parte: personas, comercios y entidades, o empresas.</p>
     <p class="caseta-texto">Da igual si ayudas con un Bizum, con material, con tu oficio o con tus horas: tu nombre estará ahí, para siempre, en la sede social del club. Las aportaciones por debajo de estos importes también se aceptan y suman al objetivo, aunque no aparecen en el mural.</p>
 
+    <div class="caseta-sorteo" id="sorteo">
+      <div class="caseta-sorteo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div>
+      <div>
+        <p class="caseta-sorteo-tag">Sorteo el día de la inauguración</p>
+        <h3>¡Una paletilla de jamón ibérico!</h3>
+        <p>El día de la inauguración, <strong>entre todos los nombres del mural</strong>, sortearemos una paletilla ibérica. Cada nombre del mural es una participación: si aportas con varios nombres, tienes más opciones.</p>
+      </div>
+    </div>
+
     <div class="caseta-muro-claves">
       <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>Todos iguales</h3><p>El mural tendrá tres partes: personas, comercios y entidades, y empresas, estas con letras más grandes. Dentro de cada una, todos los nombres con el mismo tamaño, aporte lo que aporte cada uno. Sin logos ni publicidad: es nuestro agradecimiento.</p></div>
       <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L8 20H4v-4z"/></svg>Tú eliges el nombre</h3><p>El tuyo, el de tu familia, tu comercio, tu entidad… o anónimo, si lo prefieres. Siempre un nombre real y respetuoso: el club los revisa todos.</p><span class="caseta-ejemplos"><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></div>
@@ -1673,6 +1711,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     <p class="section-eyebrow">Aportaciones económicas</p>
     <h2 class="section-title">¿Cómo aportar?</h2>
     <p class="caseta-plazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Recogemos colaboraciones <strong>de enero a marzo de 2027</strong>, o hasta completar el objetivo.</span></p>
+    <a class="caseta-sorteo-mini" href="#sorteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Entre todos los nombres del mural, <strong>sorteo de una paletilla ibérica</strong> el día de la inauguración</span></a>
     <p class="caseta-texto">Puedes aportar de dos maneras: por Bizum, desde el móvil, o en efectivo, a través de las personas autorizadas del club. <strong>Cualquier cantidad suma</strong>: desde 20 € tu nombre irá al mural (comercios, desde 50 €; empresas, desde 100 €), y las aportaciones menores también son bienvenidas, aunque no aparecen en el mural.</p>
 
     <div class="caseta-bizum" id="bizum">
