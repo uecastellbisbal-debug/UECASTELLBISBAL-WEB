@@ -402,7 +402,18 @@ ul{ list-style:none; }
 @media (max-width:760px){
   #proyecto .caseta-panel.is-destino{ margin:14px 0 4px; }
 }
+/* escudo de la UE arriba a la derecha de "Cómo quedará", latiendo con los anillos */
+.caseta-panel-escudo{
+  position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
+  animation:caseta-escudo 2.2s ease-in-out infinite;
+}
+@keyframes caseta-escudo{
+  0%, 100%{ transform:scale(1); filter:drop-shadow(0 0 4px rgba(168,104,232,0.4)); }
+  50%{ transform:scale(1.08); filter:drop-shadow(0 0 10px rgba(214,180,255,0.95)) drop-shadow(0 0 22px rgba(30,155,255,0.6)) drop-shadow(0 0 30px rgba(240,200,80,0.55)); }
+}
+@media (max-width:640px){ .caseta-panel-escudo{ top:14px; right:16px; width:50px; height:50px; } }
 @media (prefers-reduced-motion:reduce){
+  .caseta-panel-escudo,
   #proyecto .caseta-panel.is-destino,
   #proyecto .caseta-panel.is-destino::before,
   #proyecto .caseta-panel.is-destino::after{ animation:none; opacity:1; }
@@ -1438,6 +1449,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
         <div class="caseta-fotos" id="fotosHoy"></div>
       </div>
       <div class="caseta-panel caseta-panel-fotos is-destino">
+        <img class="caseta-panel-escudo" src="assets/escudo-castellbisbal.png" alt="Escudo de la UE Castellbisbal" width="64" height="64">
         <p class="caseta-panel-label">Mañana</p>
         <h3>Cómo quedará</h3>
         <div class="caseta-fotos" id="fotosManana"></div>
