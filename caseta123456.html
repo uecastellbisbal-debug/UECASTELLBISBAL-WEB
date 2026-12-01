@@ -424,7 +424,7 @@ ul{ list-style:none; }
 .caseta-diano button{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:0; border-radius:999px; background:transparent; color:var(--white-dim); font:inherit; font-size:12.5px; font-weight:800; letter-spacing:0.04em; cursor:pointer; }
 .caseta-diano button svg{ width:15px; height:15px; }
 .caseta-diano button.is-activo{ background:var(--lilac); color:#fff; }
-#fotosManana .caseta-foto:last-child:nth-child(odd){ grid-column:1 / -1; aspect-ratio:21/9; }
+#fotosHoy .caseta-foto:first-child, #fotosManana .caseta-foto:first-child{ grid-column:1 / -1; aspect-ratio:16/8; }
 .caseta-recreacion{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-panel-escudo{
   position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
@@ -2164,26 +2164,25 @@ const GRUPOS_NECESIDADES = [
 const fotosCaseta = {
   // De momento son ILUSTRACIONES DE EJEMPLO (assets/caseta/ejemplo-*.svg).
   // Cuando estén las fotos reales, se cambia cada ruta por la de la foto.
-  hoy: {   // FOTOS REALES (diciembre de 2026): las cuatro son del exterior
-    exterior: ["assets/caseta/hoy-vista-general.jpg", "assets/caseta/hoy-esquina.jpg",
-               "assets/caseta/hoy-fachada.jpg", "assets/caseta/hoy-puerta.jpg"],
+  hoy: {   // FOTOS REALES (diciembre de 2026): 3 ángulos distintos
+    exterior: ["assets/caseta/hoy-vista-general.jpg", "assets/caseta/hoy-esquina.jpg", "assets/caseta/hoy-puerta.jpg"],
     interior: [],
   },
-  manana: {   // RECREACIONES (no son fotos reales), de día: primero las 4 vistas de "hoy" y luego el resto
-    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-fachada.jpg", "assets/caseta/manana-dia-entrada.jpg", "assets/caseta/manana-dia-fachada-2.jpg", "assets/caseta/manana-dia-entrada-2.jpg", "assets/caseta/manana-dia-entrada-3.jpg", "assets/caseta/manana-dia-entrada-4.jpg"],
+  manana: {   // RECREACIONES (no son fotos reales), de día: los mismos 3 ángulos
+    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-entrada-2.jpg"],
     interior: [],
   },
-  mananaNoche: {   // las mismas, de noche
-    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-esquina.jpg", "assets/caseta/manana-noche-fachada.jpg", "assets/caseta/manana-noche-entrada.jpg", "assets/caseta/manana-noche-fachada-2.jpg", "assets/caseta/manana-noche-entrada-2.jpg", "assets/caseta/manana-noche-entrada-3.jpg"],
+  mananaNoche: {   // las mismas vistas, de noche
+    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-fachada-2.jpg", "assets/caseta/manana-noche-entrada-3.jpg"],
     interior: [],
   },
 };
 /* Qué espacio enseña cada foto (mismo orden: 2 exteriores y 2 interiores).
    Si cambian las fotos, cambiar aquí el texto y el icono. */
 const espaciosFotos = {
-  hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
-  manana: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Entrada"], ["casa", "Entrada"]],
-  mananaNoche: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Entrada"]],
+  hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Entrada"]],
+  manana: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"]],
+  mananaNoche: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"]],
 };
 const ICONOS_ESPACIO = {
   casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
@@ -2340,8 +2339,8 @@ function pintarFotos(idCont, fotos, momento, espacios, max = 4){
       : `<div class="caseta-foto is-vacia">${ICONO_CAMARA}${etiqueta}</div>`;
   }).join("");
 }
-pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy);
-pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaciosFotos.manana, 99);
+pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy, 3);
+pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaciosFotos.manana, 3);
 
 /* ---------- "cómo quedará": cambiar entre día y noche ---------- */
 (function(){
@@ -2350,7 +2349,7 @@ pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaci
   botones.forEach(b => b.addEventListener("click", () => {
     const noche = b.dataset.momento === "noche";
     pintarFotos("fotosManana", noche ? fotosCaseta.mananaNoche : fotosCaseta.manana,
-      noche ? "cómo quedará, de noche" : "cómo quedará, de día", noche ? espaciosFotos.mananaNoche : espaciosFotos.manana, 99);
+      noche ? "cómo quedará, de noche" : "cómo quedará, de día", noche ? espaciosFotos.mananaNoche : espaciosFotos.manana, 3);
     botones.forEach(o => { const si = o === b; o.classList.toggle("is-activo", si); o.setAttribute("aria-pressed", si ? "true" : "false"); });
   }));
 })();
