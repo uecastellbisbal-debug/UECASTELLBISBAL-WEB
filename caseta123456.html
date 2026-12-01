@@ -300,10 +300,14 @@ ul{ list-style:none; }
 .caseta-acciones{ margin-top:32px; display:flex; flex-wrap:wrap; gap:12px; }
 /* portada en el móvil más compacta: que se vean los dos botones sin bajar */
 @media (max-width:640px){
-  .caseta-hero{ padding:96px 0 64px; }
-  .caseta-hero-title{ margin-top:10px; font-size:clamp(34px, 10vw, 44px); }
-  .caseta-hero-lead{ margin-top:14px; font-size:15.5px; line-height:1.55; }
-  .caseta-hero .caseta-acciones{ margin-top:20px; gap:10px; }
+  .caseta-hero{ padding:78px 0 56px; }
+  .caseta-hero .section-eyebrow{ font-size:11px; }
+  .caseta-hero-title{ margin-top:6px; font-size:clamp(32px, 9vw, 40px); }
+  .caseta-hero-lead{ margin-top:10px; font-size:15px; line-height:1.5; }
+  .caseta-hero .caseta-acciones{ margin-top:16px; gap:8px; }
+  .caseta-hero a.caseta-btn{ min-height:44px; padding-top:10px; padding-bottom:10px; }
+  .caseta-hero p.caseta-sello{ margin-bottom:10px; padding:4px 10px; }
+  .caseta-hero-sorteo{ margin-top:10px; }
 }
 .caseta-btn{
   display:inline-flex;
