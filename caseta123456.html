@@ -424,6 +424,7 @@ ul{ list-style:none; }
 .caseta-diano button{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:0; border-radius:999px; background:transparent; color:var(--white-dim); font:inherit; font-size:12.5px; font-weight:800; letter-spacing:0.04em; cursor:pointer; }
 .caseta-diano button svg{ width:15px; height:15px; }
 .caseta-diano button.is-activo{ background:var(--lilac); color:#fff; }
+#fotosManana .caseta-foto:last-child:nth-child(odd){ grid-column:1 / -1; aspect-ratio:21/9; }
 .caseta-recreacion{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-panel-escudo{
   position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
@@ -2168,12 +2169,12 @@ const fotosCaseta = {
                "assets/caseta/hoy-fachada.jpg", "assets/caseta/hoy-puerta.jpg"],
     interior: [],
   },
-  manana: {   // RECREACIONES (no son fotos reales): mismas 4 vistas que "hoy", de día
-    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-fachada.jpg", "assets/caseta/manana-dia-entrada.jpg"],
+  manana: {   // RECREACIONES (no son fotos reales), de día: primero las 4 vistas de "hoy" y luego el resto
+    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-fachada.jpg", "assets/caseta/manana-dia-entrada.jpg", "assets/caseta/manana-dia-fachada-2.jpg", "assets/caseta/manana-dia-entrada-2.jpg", "assets/caseta/manana-dia-entrada-3.jpg", "assets/caseta/manana-dia-entrada-4.jpg"],
     interior: [],
   },
-  mananaNoche: {   // las mismas vistas, de noche
-    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-esquina.jpg", "assets/caseta/manana-noche-fachada.jpg", "assets/caseta/manana-noche-entrada.jpg"],
+  mananaNoche: {   // las mismas, de noche
+    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-esquina.jpg", "assets/caseta/manana-noche-fachada.jpg", "assets/caseta/manana-noche-entrada.jpg", "assets/caseta/manana-noche-fachada-2.jpg", "assets/caseta/manana-noche-entrada-2.jpg", "assets/caseta/manana-noche-entrada-3.jpg"],
     interior: [],
   },
 };
@@ -2181,7 +2182,8 @@ const fotosCaseta = {
    Si cambian las fotos, cambiar aquí el texto y el icono. */
 const espaciosFotos = {
   hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
-  manana: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
+  manana: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Entrada"], ["casa", "Entrada"]],
+  mananaNoche: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Fachada"], ["casa", "Entrada"], ["casa", "Entrada"]],
 };
 const ICONOS_ESPACIO = {
   casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
@@ -2322,9 +2324,9 @@ RENDER_CASETA.push(pintarFases);
 
 const ICONO_CAMARA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
-function pintarFotos(idCont, fotos, momento, espacios){
+function pintarFotos(idCont, fotos, momento, espacios, max = 4){
   const huecos = [
-    ...fotos.exterior.slice(0, fotos.interior.length ? 2 : 4).map(src => ({ src, tipo:"Exterior" })),
+    ...fotos.exterior.slice(0, fotos.interior.length ? 2 : max).map(src => ({ src, tipo:"Exterior" })),
     ...fotos.interior.slice(0, 2).map(src => ({ src, tipo:"Interior" })),
   ];
   document.getElementById(idCont).innerHTML = huecos.map(({ src, tipo }, k) => {
@@ -2339,17 +2341,16 @@ function pintarFotos(idCont, fotos, momento, espacios){
   }).join("");
 }
 pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy);
-pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará", espaciosFotos.manana);
+pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaciosFotos.manana, 99);
 
-/* ---------- "cómo quedará": cambiar entre día y noche (mismos huecos, otra foto) ---------- */
+/* ---------- "cómo quedará": cambiar entre día y noche ---------- */
 (function(){
   const botones = document.querySelectorAll(".caseta-diano button");
-  const huecos = document.querySelectorAll("#fotosManana .caseta-foto[data-src]");
-  const juegos = { dia: fotosCaseta.manana.exterior, noche: fotosCaseta.mananaNoche.exterior };
-  juegos.noche.forEach(src => { const i = new Image(); i.src = src; });   // precarga
+  fotosCaseta.mananaNoche.exterior.forEach(src => { const i = new Image(); i.src = src; });   // precarga
   botones.forEach(b => b.addEventListener("click", () => {
-    const lista = juegos[b.dataset.momento];
-    huecos.forEach((h, k) => { if(lista[k]){ h.dataset.src = lista[k]; h.querySelector("img").src = lista[k]; } });
+    const noche = b.dataset.momento === "noche";
+    pintarFotos("fotosManana", noche ? fotosCaseta.mananaNoche : fotosCaseta.manana,
+      noche ? "cómo quedará, de noche" : "cómo quedará, de día", noche ? espaciosFotos.mananaNoche : espaciosFotos.manana, 99);
     botones.forEach(o => { const si = o === b; o.classList.toggle("is-activo", si); o.setAttribute("aria-pressed", si ? "true" : "false"); });
   }));
 })();
@@ -2357,13 +2358,14 @@ pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará", espaciosFotos.m
 /* ---------- visor: tocar una foto la amplía, tocar fuera o Esc la cierra ---------- */
 const visor = document.getElementById("casetaVisor");
 const visorImg = visor.querySelector("img");
-document.querySelectorAll(".caseta-foto[data-src]").forEach(b => {
-  b.addEventListener("click", () => {
+document.addEventListener("click", e => {
+  const b = e.target.closest(".caseta-foto[data-src]");
+  if(b){
     visorImg.src = b.dataset.src;
     visorImg.alt = b.querySelector("img").alt;
     visor.hidden = false;
     visor.querySelector(".caseta-visor-cerrar").focus({ preventScroll:true });
-  });
+  }
 });
 visor.addEventListener("click", () => { visor.hidden = true; });
 document.addEventListener("keydown", e => { if(e.key === "Escape") visor.hidden = true; });
