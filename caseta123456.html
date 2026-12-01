@@ -577,10 +577,11 @@ h3.con-icono svg{ width:19px; height:19px; flex:none; color:var(--lilac-light); 
 .caseta-card .caseta-lista li{ font-size:13.5px; }
 
 /* "Para quién": imagen en segundo plano, como la portada */
-/* «El proyecto»: una foto real de la caseta en cada tarjeta */
-.caseta-clave-foto{ margin:14px 0 14px; aspect-ratio:16/9; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
-.caseta-clave-foto img{ width:100%; height:100%; object-fit:cover; display:block; filter:saturate(0.9); }
-@media (max-width:640px){ .caseta-clave-foto{ aspect-ratio:2/1; margin:12px 0 10px; } }
+/* «El proyecto»: una foto de la caseta tal como está hoy */
+.caseta-proyecto-foto{ position:relative; margin:24px 0 8px; max-width:820px; aspect-ratio:21/9; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.caseta-proyecto-foto img{ width:100%; height:100%; object-fit:cover; object-position:center 45%; display:block; }
+.caseta-proyecto-foto figcaption{ position:absolute; left:10px; bottom:10px; padding:3px 10px; border-radius:999px; background:rgba(5,5,5,0.75); color:#fff; font-size:11px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; }
+@media (max-width:640px){ .caseta-proyecto-foto{ aspect-ratio:16/9; margin-top:18px; } }
 .caseta-quien-fondo{ position:relative; overflow:hidden; isolation:isolate; }
 .caseta-quien-fondo::before{
   content:"";
@@ -1561,20 +1562,18 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     <p class="section-eyebrow">El proyecto</p>
     <h2 class="section-title">La histórica caseta del club, <span class="caseta-lila">como sede social</span></h2>
     <p class="caseta-texto">La caseta del campo lleva décadas formando parte de la vida de la UE y, actualmente, se usa como almacén. Este proyecto quiere darle una segunda vida, sin construir nada nuevo: aprovechando el espacio actual que ya forma parte del campo.</p>
+    <figure class="caseta-proyecto-foto"><img src="assets/caseta/hoy-vista-general.jpg" alt="La caseta del campo de la UE Castellbisbal, tal como está hoy" loading="lazy"><figcaption>La caseta, hoy</figcaption></figure>
 
     <div class="caseta-proyecto-claves">
       <div class="caseta-compromiso">
-        <figure class="caseta-clave-foto"><img src="assets/caseta/hoy-esquina.jpg" alt="La caseta hoy, vista desde la esquina" loading="lazy"></figure>
         <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>Alcance</h3>
         <p>Rehabilitar la caseta existente por dentro y por fuera, poner al día lo imprescindible y equiparla para que se pueda usar durante toda la temporada.</p>
       </div>
       <div class="caseta-compromiso">
-        <figure class="caseta-clave-foto"><img src="assets/caseta/hoy-vista-general.jpg" alt="La caseta hoy, vista general con el cartel de la UE" loading="lazy"></figure>
         <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objetivo</h3>
         <p>Que la UE Castellbisbal tenga, para su uso y disfrute, una sede social propia en su campo: un lugar estable, cuidado y gestionado con normas claras.</p>
       </div>
       <div class="caseta-compromiso">
-        <figure class="caseta-clave-foto"><img src="assets/caseta/hoy-fachada.jpg" alt="La caseta hoy, fachada principal" loading="lazy"></figure>
         <h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Transparencia</h3>
         <p>Al terminar el proyecto, publicaremos en esta web las facturas y justificantes de cada gasto, para que todo el mundo pueda ver en qué se ha invertido el dinero.</p>
       </div>
