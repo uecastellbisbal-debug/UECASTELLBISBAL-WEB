@@ -300,7 +300,8 @@ ul{ list-style:none; }
 .caseta-acciones{ margin-top:32px; display:flex; flex-wrap:wrap; gap:12px; }
 /* portada en el móvil más compacta: que se vean los dos botones sin bajar */
 @media (max-width:640px){
-  .caseta-hero{ padding:78px 0 56px; }
+  .caseta-hero{ padding:78px 0 40px; min-height:100svh; display:flex; flex-direction:column; justify-content:center; }
+  .caseta-hero > .wrap{ width:100%; }
   .caseta-hero .section-eyebrow{ font-size:11px; }
   .caseta-hero-title{ margin-top:6px; font-size:clamp(32px, 9vw, 40px); }
   .caseta-hero-lead{ margin-top:10px; font-size:15px; line-height:1.5; }
@@ -1471,7 +1472,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       <a class="caseta-btn" href="#colaborar">Quiero sumarme</a>
       <a class="caseta-btn caseta-btn-ghost" href="#proyecto">Cómo está y cómo quedará</a>
     </div>
-    <a class="caseta-hero-sorteo" href="#sorteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Sorteo de una <strong>paletilla ibérica</strong> entre los nombres del mural</span></a>
+    <a class="caseta-hero-sorteo" href="#sorteo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Sorteo de una <strong>paletilla ibérica</strong> entre los nombres del mural, <strong>el día de la inauguración</strong></span></a>
   </div>
 </section>
 
