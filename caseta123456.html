@@ -537,6 +537,9 @@ h3.con-icono svg{ width:19px; height:19px; flex:none; color:var(--lilac-light); 
   cursor:zoom-out;
 }
 .caseta-visor[hidden]{ display:none; }
+.caseta-visor-cerrar{ position:fixed; top:max(16px, env(safe-area-inset-top)); right:16px; z-index:2; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid rgba(255,255,255,0.85); background:rgba(46,17,80,0.85); color:#fff; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.5); }
+.caseta-visor-cerrar svg{ width:22px; height:22px; }
+.caseta-visor-cerrar:hover{ background:var(--lilac); }
 .caseta-visor img{ max-width:92vw; max-height:88vh; border-radius:6px; box-shadow:0 24px 70px rgba(0,0,0,0.65); }
 
 /* para quién */
@@ -1881,7 +1884,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
 
 </main>
 
-<div class="caseta-visor" id="casetaVisor" hidden><img src="" alt=""></div>
+<div class="caseta-visor" id="casetaVisor" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><button class="caseta-visor-cerrar" type="button" aria-label="Cerrar la foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button><img src="" alt=""></div>
 
 <div class="caseta-modal" id="modalColabora" hidden role="dialog" aria-modal="true" aria-labelledby="modalColaboraTitulo">
   <div class="caseta-modal-caja">
@@ -2353,6 +2356,7 @@ document.querySelectorAll(".caseta-foto[data-src]").forEach(b => {
     visorImg.src = b.dataset.src;
     visorImg.alt = b.querySelector("img").alt;
     visor.hidden = false;
+    visor.querySelector(".caseta-visor-cerrar").focus({ preventScroll:true });
   });
 });
 visor.addEventListener("click", () => { visor.hidden = true; });
