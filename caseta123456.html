@@ -2144,9 +2144,10 @@ const GRUPOS_NECESIDADES = [
 const fotosCaseta = {
   // De momento son ILUSTRACIONES DE EJEMPLO (assets/caseta/ejemplo-*.svg).
   // Cuando estén las fotos reales, se cambia cada ruta por la de la foto.
-  hoy: {
-    exterior: ["assets/caseta/ejemplo-hoy-exterior-1.svg", "assets/caseta/ejemplo-hoy-exterior-2.svg"],
-    interior: ["assets/caseta/ejemplo-hoy-interior-1.svg", "assets/caseta/ejemplo-hoy-interior-2.svg"],
+  hoy: {   // FOTOS REALES (diciembre de 2026): las cuatro son del exterior
+    exterior: ["assets/caseta/hoy-vista-general.jpg", "assets/caseta/hoy-esquina.jpg",
+               "assets/caseta/hoy-fachada.jpg", "assets/caseta/hoy-puerta.jpg"],
+    interior: [],
   },
   manana: {
     exterior: ["assets/caseta/ejemplo-manana-exterior-1.svg", "assets/caseta/ejemplo-manana-exterior-2.svg"],
@@ -2156,7 +2157,7 @@ const fotosCaseta = {
 /* Qué espacio enseña cada foto (mismo orden: 2 exteriores y 2 interiores).
    Si cambian las fotos, cambiar aquí el texto y el icono. */
 const espaciosFotos = {
-  hoy:    [["casa", "Fachada"], ["lateral", "Lateral"], ["caja", "Almacén"], ["estante", "Trastero"]],
+  hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
   manana: [["casa", "Fachada"], ["sombrilla", "Terraza"], ["tele", "Pantalla"], ["muro", "Mural"]],
 };
 const ICONOS_ESPACIO = {
@@ -2300,7 +2301,7 @@ const ICONO_CAMARA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 
 function pintarFotos(idCont, fotos, momento, espacios){
   const huecos = [
-    ...fotos.exterior.slice(0, 2).map(src => ({ src, tipo:"Exterior" })),
+    ...fotos.exterior.slice(0, fotos.interior.length ? 2 : 4).map(src => ({ src, tipo:"Exterior" })),
     ...fotos.interior.slice(0, 2).map(src => ({ src, tipo:"Interior" })),
   ];
   document.getElementById(idCont).innerHTML = huecos.map(({ src, tipo }, k) => {
