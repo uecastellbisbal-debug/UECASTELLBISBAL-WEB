@@ -420,6 +420,11 @@ ul{ list-style:none; }
   #proyecto .caseta-panel.is-destino{ margin:14px 0 4px; }
 }
 /* escudo de la UE arriba a la derecha de "Cómo quedará", latiendo con los anillos */
+.caseta-diano{ display:inline-flex; gap:4px; margin:10px 0 0; padding:3px; border-radius:999px; border:1px solid rgba(168,104,232,0.45); background:rgba(123,53,200,0.12); }
+.caseta-diano button{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:0; border-radius:999px; background:transparent; color:var(--white-dim); font:inherit; font-size:12.5px; font-weight:800; letter-spacing:0.04em; cursor:pointer; }
+.caseta-diano button svg{ width:15px; height:15px; }
+.caseta-diano button.is-activo{ background:var(--lilac); color:#fff; }
+.caseta-recreacion{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-panel-escudo{
   position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
   animation:caseta-escudo 2.2s ease-in-out infinite;
@@ -1582,7 +1587,12 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
         <img class="caseta-panel-escudo" src="assets/escudo-castellbisbal.png" alt="Escudo de la UE Castellbisbal" width="64" height="64">
         <p class="caseta-panel-label">Mañana</p>
         <h3>Cómo quedará</h3>
+        <div class="caseta-diano" role="group" aria-label="Ver de día o de noche">
+          <button type="button" class="is-activo" data-momento="dia" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Día</button>
+          <button type="button" data-momento="noche" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Noche</button>
+        </div>
         <div class="caseta-fotos" id="fotosManana"></div>
+        <p class="caseta-recreacion">Recreación ilustrativa de cómo podría quedar.</p>
       </div>
     </div>
     </div>
@@ -2149,16 +2159,20 @@ const fotosCaseta = {
                "assets/caseta/hoy-fachada.jpg", "assets/caseta/hoy-puerta.jpg"],
     interior: [],
   },
-  manana: {
-    exterior: ["assets/caseta/ejemplo-manana-exterior-1.svg", "assets/caseta/ejemplo-manana-exterior-2.svg"],
-    interior: ["assets/caseta/ejemplo-manana-interior-1.svg", "assets/caseta/ejemplo-manana-interior-2.svg"],
+  manana: {   // RECREACIONES (no son fotos reales): mismas 4 vistas que "hoy", de día
+    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-fachada.jpg", "assets/caseta/manana-dia-entrada.jpg"],
+    interior: [],
+  },
+  mananaNoche: {   // las mismas vistas, de noche
+    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-esquina.jpg", "assets/caseta/manana-noche-fachada.jpg", "assets/caseta/manana-noche-entrada.jpg"],
+    interior: [],
   },
 };
 /* Qué espacio enseña cada foto (mismo orden: 2 exteriores y 2 interiores).
    Si cambian las fotos, cambiar aquí el texto y el icono. */
 const espaciosFotos = {
   hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
-  manana: [["casa", "Fachada"], ["sombrilla", "Terraza"], ["tele", "Pantalla"], ["muro", "Mural"]],
+  manana: [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Fachada"], ["casa", "Entrada"]],
 };
 const ICONOS_ESPACIO = {
   casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
@@ -2317,6 +2331,19 @@ function pintarFotos(idCont, fotos, momento, espacios){
 }
 pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy);
 pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará", espaciosFotos.manana);
+
+/* ---------- "cómo quedará": cambiar entre día y noche (mismos huecos, otra foto) ---------- */
+(function(){
+  const botones = document.querySelectorAll(".caseta-diano button");
+  const huecos = document.querySelectorAll("#fotosManana .caseta-foto[data-src]");
+  const juegos = { dia: fotosCaseta.manana.exterior, noche: fotosCaseta.mananaNoche.exterior };
+  juegos.noche.forEach(src => { const i = new Image(); i.src = src; });   // precarga
+  botones.forEach(b => b.addEventListener("click", () => {
+    const lista = juegos[b.dataset.momento];
+    huecos.forEach((h, k) => { if(lista[k]){ h.dataset.src = lista[k]; h.querySelector("img").src = lista[k]; } });
+    botones.forEach(o => { const si = o === b; o.classList.toggle("is-activo", si); o.setAttribute("aria-pressed", si ? "true" : "false"); });
+  }));
+})();
 
 /* ---------- visor: tocar una foto la amplía, tocar fuera o Esc la cierra ---------- */
 const visor = document.getElementById("casetaVisor");
