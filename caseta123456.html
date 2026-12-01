@@ -424,6 +424,11 @@ ul{ list-style:none; }
 .caseta-diano button{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:0; border-radius:999px; background:transparent; color:var(--white-dim); font:inherit; font-size:12.5px; font-weight:800; letter-spacing:0.04em; cursor:pointer; }
 .caseta-diano button svg{ width:15px; height:15px; }
 .caseta-diano button.is-activo{ background:var(--lilac); color:#fff; }
+.caseta-diano button[data-momento="noche"]:not(.is-activo){ animation:caseta-luna 1.4s ease-in-out infinite; }
+@keyframes caseta-luna{
+  0%, 100%{ color:#b9a44a; background:transparent; box-shadow:none; }
+  50%{ color:#2a2205; background:#f5d76e; box-shadow:0 0 14px rgba(245,215,110,0.9), 0 0 28px rgba(245,215,110,0.5); }
+}
 #fotosHoy .caseta-foto:first-child, #fotosManana .caseta-foto:first-child{ grid-column:1 / -1; aspect-ratio:16/8; }
 .caseta-recreacion{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-panel-escudo{
