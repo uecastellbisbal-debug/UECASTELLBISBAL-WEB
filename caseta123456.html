@@ -425,6 +425,11 @@ ul{ list-style:none; }
 .caseta-diano button svg{ width:15px; height:15px; }
 .caseta-diano button.is-activo{ background:var(--lilac); color:#fff; }
 .caseta-diano button[data-momento="noche"]:not(.is-activo){ animation:caseta-luna 1.4s ease-in-out infinite; }
+.caseta-diano button[data-momento="dia"]:not(.is-activo){ animation:caseta-cielo 1.4s ease-in-out infinite; }
+@keyframes caseta-cielo{
+  0%, 100%{ color:#7cc4f0; background:transparent; box-shadow:none; }
+  50%{ color:#06263a; background:#8fd3ff; box-shadow:0 0 14px rgba(143,211,255,0.9), 0 0 28px rgba(143,211,255,0.5); }
+}
 @keyframes caseta-luna{
   0%, 100%{ color:#b9a44a; background:transparent; box-shadow:none; }
   50%{ color:#2a2205; background:#f5d76e; box-shadow:0 0 14px rgba(245,215,110,0.9), 0 0 28px rgba(245,215,110,0.5); }
