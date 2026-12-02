@@ -1332,7 +1332,7 @@ fieldset.caseta-campo{ border:0; padding:0; margin-inline:0; min-width:0; }
 .caseta-donaciones-privacidad{ margin-top:10px; font-size:12.5px; line-height:1.55; color:rgba(245,245,243,0.62); font-style:italic; }
 /* niveles de colaboración */
 .caseta-niveles{ margin-top:20px; border:1px solid var(--line); border-radius:8px; background:var(--black-soft); padding:26px; }
-.caseta-niveles-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+.caseta-niveles-grid{ margin-top:14px; display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; }
 @media (max-width:860px){ .caseta-niveles-grid{ grid-template-columns:1fr; } }
 .caseta-nivel{ border:1px solid var(--line); border-radius:8px; padding:18px; background:rgba(5,5,5,0.35); }
 .caseta-nivel.is-destacado{ border-color:rgba(212,175,55,0.55); background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(5,5,5,0.35) 60%); }
@@ -1725,7 +1725,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
         <div class="caseta-barra" role="img" id="metaBarraWrap" aria-label="Recaudación"><i id="metaBarra"></i></div>
         <div class="caseta-necesidades" id="donacionesLista"></div>
         <p class="caseta-donaciones-privacidad">Por privacidad, las donaciones salen numeradas. Los nombres se verán en el mural el día de la inauguración.</p>
-        <p class="caseta-meta-nota">Objetivo: <span id="metaObjetivoTexto"></span>. Todo suma: desde 20 € tu nombre irá al mural (<a class="caseta-enlace" href="#niveles">ver niveles</a>).</p>
+        <p class="caseta-meta-nota">Objetivo: <span id="metaObjetivoTexto"></span>. Todo suma: tu nombre irá al mural desde 20 € (comercios y empresas, desde 30 €).</p>
         <button class="caseta-enlace caseta-presupuesto-enlace" type="button" id="btnPresupuesto">¿En qué invertiremos el dinero? →</button>
       </div>
       <div class="caseta-meta">
@@ -1751,19 +1751,14 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       <p class="caseta-forma-quien">Niveles de colaboración</p>
       <div class="caseta-niveles-grid">
         <div class="caseta-nivel">
-          <p class="caseta-nivel-quien">Personas y entidades</p>
+          <p class="caseta-nivel-quien">Personas, familias y entidades</p>
           <p class="caseta-nivel-euros">desde <b>20 €</b></p>
-          <ul class="caseta-lista"><li>Personas y familias: nombre en el mural, en «Personas»</li><li>Entidades (asociaciones, peñas, escuelas…): nombre en el mural, en «Comercios y entidades»</li></ul>
-        </div>
-        <div class="caseta-nivel">
-          <p class="caseta-nivel-quien">Comercio colaborador</p>
-          <p class="caseta-nivel-euros">desde <b>50 €</b></p>
-          <ul class="caseta-lista"><li>Nombre en el mural, en «Comercios y entidades»</li><li>Nombre en la sección de agradecimientos de la web</li></ul>
+          <ul class="caseta-lista"><li>Nombre en el mural, a la izquierda</li><li>Entidades: asociaciones, peñas, escuelas…</li></ul>
         </div>
         <div class="caseta-nivel is-destacado">
-          <p class="caseta-nivel-quien">Empresa colaboradora</p>
-          <p class="caseta-nivel-euros">desde <b>100 €</b></p>
-          <ul class="caseta-lista"><li>Nombre en el mural, en «Empresas», con letras más grandes</li><li>Nombre destacado en la sección de agradecimientos de la web</li></ul>
+          <p class="caseta-nivel-quien">Comercios y empresas</p>
+          <p class="caseta-nivel-euros">desde <b>30 €</b></p>
+          <ul class="caseta-lista"><li>Nombre en el mural, a la derecha</li><li>Nombre en la sección de agradecimientos de la web</li><li>Con 100 € o más, nombre en letra más grande</li></ul>
         </div>
       </div>
       <p class="caseta-meta-nota">Las aportaciones menores también suman, aunque no salen en el mural. <a class="caseta-enlace" href="#empresas">Ver comercios y empresas colaboradoras →</a></p>
@@ -1789,7 +1784,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     </div>
 
     <div class="caseta-muro-claves">
-      <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>Todos iguales</h3><p>Tres partes: personas, comercios y entidades, y empresas (en letra más grande). En cada parte, todos los nombres iguales. Sin logos ni publicidad.</p></div>
+      <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>Todos iguales</h3><p>Dos partes, con la pantalla en el centro: a la izquierda, personas, familias y entidades; a la derecha, comercios y empresas. Todos los nombres iguales; los comercios y empresas de 100 € o más, en letra más grande. Sin logos ni publicidad.</p></div>
       <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L8 20H4v-4z"/></svg>Tú eliges el nombre</h3><p>El tuyo, el de tu familia, tu comercio o tu entidad, o «Anónimo». Siempre real y respetuoso.</p><span class="caseta-ejemplos"><span class="caseta-concepto"><small>Persona</small>Marta López</span><span class="caseta-concepto"><small>Familia</small>Familia Garcia Puig</span><span class="caseta-concepto"><small>Entidad</small>Club de Petanca</span><span class="caseta-concepto"><small>Comercio</small>Forn de pa Montse</span><span class="caseta-concepto"><small>Empresa</small>Electricitat Pons</span></span></div>
       <div class="caseta-compromiso"><h3 class="con-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>El corazón de la sede social</h3><p>Con una pantalla en el centro para ver los partidos y luces LED lilas, el color del club.</p></div>
     </div>
@@ -1800,7 +1795,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       <button class="caseta-foto caseta-render-foto" type="button" data-src="assets/caseta/ejemplo-mural.svg" aria-label="Ampliar el render del mural">
         <img src="assets/caseta/ejemplo-mural.svg" alt="Render de ejemplo: pared principal de la sede social con un mural lila lleno de nombres de colaboradores, una pantalla en el centro y luces LED lilas alrededor" loading="lazy">
       </button>
-      <figcaption>Render de ejemplo: así podría quedar la pared principal de la sede social, con sus tres partes. Los nombres y las empresas son inventados.</figcaption>
+      <figcaption>Render de ejemplo: así podría quedar la pared principal de la sede social, con sus dos partes. Los nombres y las empresas son inventados.</figcaption>
     </figure>
   </div>
 </section>
@@ -1810,10 +1805,10 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
   <div class="wrap">
     <p class="section-eyebrow">Gracias por vuestro apoyo</p>
     <h2 class="section-title">Comercios y empresas colaboradoras</h2>
-    <p class="caseta-texto">Gracias a los comercios (desde 50 €) y empresas (desde 100 €) que lo hacen posible.</p>
-    <p class="caseta-empresas-titulo">Empresas colaboradoras</p>
+    <p class="caseta-texto">Gracias a los comercios y empresas (desde 30 €) que lo hacen posible.</p>
+    <p class="caseta-empresas-titulo">Comercios y empresas destacados (100 € o más)</p>
     <div class="caseta-empresas-logos" id="empresasPatrocinadoras"></div>
-    <p class="caseta-empresas-titulo">Comercios colaboradores</p>
+    <p class="caseta-empresas-titulo">Comercios y empresas colaboradoras</p>
     <div class="caseta-empresas-nombres" id="comerciosColaboradores"></div>
   </div>
 </section>
@@ -1824,7 +1819,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
     <p class="section-eyebrow">Aportaciones económicas</p>
     <h2 class="section-title">¿Cómo aportar?</h2>
     <p class="caseta-plazo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Recogemos colaboraciones <strong>de enero a marzo de 2027</strong>, o hasta completar el objetivo.</span></p>
-    <p class="caseta-texto">Por Bizum o en mano. <strong>Cualquier cantidad suma</strong>, y desde 20 € tu nombre irá al mural (<a class="caseta-enlace" href="#niveles">ver niveles</a>).</p>
+    <p class="caseta-texto">Por Bizum o en mano. <strong>Cualquier cantidad suma</strong>, y tu nombre irá al mural desde 20 € (comercios y empresas, desde 30 €).</p>
 
     <div class="caseta-bizum" id="bizum">
       <div>
@@ -2134,7 +2129,7 @@ const equipoProyecto = [
 /* Personas autorizadas para recoger aportaciones en efectivo (equipo
    de promoción y difusión). Basta nombre y la inicial del apellido;
    publicar solo con su permiso. Vacío = "Próximamente...". */
-/* Comercios (desde 50 €) y empresas colaboradoras (desde 100 €). Solo nombres, sin logos (donación, no publicidad).
+/* Comercios y empresas (desde 30 €); nivel "empresa" = destacados, 100 € o más (letra grande). Solo nombres, sin logos (donación, no publicidad).
    nivel: "empresa" o "comercio".
    Publicar solo con su permiso. */
 const empresasCaseta = [
@@ -2462,10 +2457,10 @@ RENDER_CASETA.push(function(){
   const comercios = empresasCaseta.filter(e => e && e.nombre && e.nivel !== "empresa");
   document.getElementById("empresasPatrocinadoras").innerHTML = empresas.length
     ? empresas.map(e => `<div class="caseta-empresa-logo">${escaparHTML(e.nombre)}</div>`).join("")
-    : `<p class="caseta-empresas-vacio">Este espacio espera a las primeras empresas colaboradoras (desde 100 €). ¿Será la tuya?</p>`;
+    : `<p class="caseta-empresas-vacio">Este espacio espera a los primeros comercios y empresas de 100 € o más. ¿Será el tuyo?</p>`;
   document.getElementById("comerciosColaboradores").innerHTML = comercios.length
     ? comercios.map(e => `<span class="caseta-comercio">${escaparHTML(e.nombre)}</span>`).join("")
-    : `<p class="caseta-empresas-vacio">Aquí aparecerán los comercios colaboradores (desde 50 €).</p>`;
+    : `<p class="caseta-empresas-vacio">Aquí aparecerán los comercios y empresas colaboradoras (desde 30 €).</p>`;
 });
 
 /* ---------- equipo del proyecto ---------- */
