@@ -286,7 +286,9 @@ ul{ list-style:none; }
 .caseta-hb-barra{ display:block; margin-top:6px; height:8px; border-radius:99px; background:rgba(255,255,255,0.12); overflow:hidden; }
 .caseta-hb-barra i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg, var(--lilac), var(--lilac-light)); transition:width 1.2s ease; }
 .caseta-hb.is-gasto .caseta-hb-barra i{ background:linear-gradient(90deg, #c9a227, #f7e9ab); }
-.caseta-hb-cero{ display:block; margin-top:4px; font-size:12.5px; color:var(--white-dim); }
+.caseta-hb-barra{ position:relative; }
+.caseta-hb-barra.is-cero{ height:22px; border:1px dashed rgba(240,216,120,0.45); background:rgba(240,216,120,0.06); }
+.caseta-hb-cero{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 8px; font-size:11.5px; font-weight:600; color:#f3e3a3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .caseta-hb [hidden]{ display:none !important; }
 @media (max-width:640px){ .caseta-hero-barras{ margin-top:14px; gap:9px; } .caseta-hb-barra{ height:7px; margin-top:4px; } }
 
@@ -1584,8 +1586,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
       </a>
       <a class="caseta-hb is-gasto" href="#fases">
         <span class="caseta-hb-fila"><span>Invertido</span><b id="hbGastado">0 €</b></span>
-        <span class="caseta-hb-barra" id="hbGastadoWrap"><i id="hbGastadoBarra"></i></span>
-        <span class="caseta-hb-cero" id="hbGastadoCero" hidden>Aún no hemos gastado nada: cada euro, publicado.</span>
+        <span class="caseta-hb-barra" id="hbGastadoWrap"><i id="hbGastadoBarra"></i><span class="caseta-hb-cero" id="hbGastadoCero" hidden>Aún no hemos gastado nada: cada euro, publicado</span></span>
       </a>
     </div>
     <div class="caseta-acciones">
@@ -2510,7 +2511,7 @@ RENDER_CASETA.push(function(){
   document.getElementById("hbRecaudado").innerHTML = `${fmtEuros(RECAUDADO_EUROS)} <small>de ${fmtEuros(OBJETIVO_EUROS)}</small>`;
   document.getElementById("hbGastado").innerHTML = `${fmtEuros(gastado)} <small>de ${fmtEuros(previsto)}</small>`;
   const sinGasto = gastado <= 0;
-  document.getElementById("hbGastadoWrap").hidden = sinGasto;
+  document.getElementById("hbGastadoWrap").classList.toggle("is-cero", sinGasto);
   document.getElementById("hbGastadoCero").hidden = !sinGasto;
   requestAnimationFrame(() => {
     document.getElementById("hbRecaudadoBarra").style.width = Math.min(100, RECAUDADO_EUROS / (OBJETIVO_EUROS || 1) * 100) + "%";
