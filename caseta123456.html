@@ -701,7 +701,8 @@ h3.con-icono svg{ width:19px; height:19px; flex:none; color:var(--lilac-light); 
 .caseta-gastos li{ display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border-radius:6px; background:rgba(255,255,255,0.04); font-size:13.5px; color:var(--white-dim); }
 .caseta-gastos li small{ display:block; font-size:11px; color:var(--white-faint); }
 .caseta-gastos li b{ color:var(--white); white-space:nowrap; font-variant-numeric:tabular-nums; }
-.caseta-gasto-nota{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
+.caseta-gasto-nota{ margin-top:12px; padding:9px 12px; border-left:3px solid #e6b93a; border-radius:4px; background:rgba(230,185,58,0.08); font-size:12.5px; color:var(--white-dim); }
+.caseta-gasto-nota strong{ color:#f7e9ab; }
 .caseta-total{
   margin-top:20px;
   border:1px solid rgba(123,53,200,0.45);
@@ -1691,7 +1692,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
         <p class="caseta-gasto-saldo" id="gastoSaldo"></p>
         <button class="caseta-enlace caseta-gasto-ver" type="button" id="btnVerGastos" aria-expanded="false" aria-controls="gastosLista" hidden>Ver en qué se ha gastado →</button>
         <ul class="caseta-gastos" id="gastosLista" hidden></ul>
-        <p class="caseta-gasto-nota">Lo iremos actualizando con cada compra. Al terminar, publicaremos las facturas de cada gasto.</p>
+        <p class="caseta-gasto-nota"><strong>Aquí publicamos cada gasto según se hace</strong>, igual que publicamos lo recaudado. Al terminar, publicaremos también las facturas.</p>
       </div>
     </div>
   </div>
