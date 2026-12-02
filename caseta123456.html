@@ -2079,7 +2079,7 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
      del club en BBVA). Vacío = se muestra "Código pendiente".
    ============================================================ */
 const RENDER_CASETA = [];   // funciones que pintan datos; se ejecutan cuando llegan los datos de la hoja
-let OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
+let OBJETIVO_EUROS = 2000;   // = total del presupuesto (subtotal + sobrante)
 /* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
    El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
 /* Gastos realizados, para ir mostrando lo invertido (las facturas se publican al terminar).
@@ -2089,22 +2089,21 @@ const gastosCaseta = [
 ];
 
 const presupuestoCaseta = [
-  { concepto: "Mueble tipo cocina para el espacio de lavadora y fregadero",     euros: 260 },
-  { concepto: "Doble vitrina para trofeos y material de la historia del club", euros: 250 },
-  { concepto: "Dos mesas altas con 8 taburetes para la zona de charla y ocio", euros: 300 },
-  { concepto: "Material eléctrico (cableado, enchufes, pulsadores, etc.)",      euros: 100 },
-  { concepto: "Material de fontanería (tubo, codos y materiales necesarios)",   euros: 50 },
-  { concepto: "Climatización (frío y calor)",                                   euros: 150 },
-  { concepto: "Armario con cierre de seguridad para guardar ropa y material",   euros: 300 },
+  { concepto: "Mueble tipo cocina con fregadero, hueco para lavadora y nevera bajo encimera", euros: 260 },
+  { concepto: "Vitrina para trofeos y la historia del club (recibidor de bienvenida)", euros: 150 },
+  { concepto: "Dos mesas altas de bar (100 × 50 cm) con 8 taburetes",          euros: 300 },
+  { concepto: "Material eléctrico (cableado, enchufes, enchufe para la lavadora, etc.)", euros: 150 },
+  { concepto: "Material de fontanería (alargar 1 m la toma de agua y el desagüe)", euros: 30 },
+  { concepto: "Armario con cierre de seguridad para guardar ropa y material",   euros: 200 },
   { concepto: "Mural para los nombres de los colaboradores",                    euros: 150 },
   { concepto: "Neón con el texto «UE CASTELLBISBAL»",                           euros: 160 },
   { concepto: "Avituallamiento de las jornadas de trabajo voluntario (almuerzos y agua), repartido entre las jornadas del plan", euros: 200 },
   { concepto: "Jamón para la fiesta de inauguración",                          euros: 120 },
-  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 160 },
+  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 100 },
 ];
 // Sobrante: margen para imprevistos. Se suma al subtotal para dar el total.
 const sobranteCaseta = {
-  euros: 300,
+  euros: 180,
   texto: "El importe sobrante se dedicará a posibles derramas o a productos y especies no conseguidos.",
 };
 let MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
@@ -2167,10 +2166,11 @@ const necesidadesCaseta = [
   { tipo: "servicio", cosa: "Servicios de fontanería",           detalle: "Alargar la toma de agua y el desagüe (unos 2 metros).",                                conseguido: false },
   { tipo: "servicio", cosa: "Servicios de pintura",              detalle: "Pintar la caseta por dentro y por fuera.",                                              conseguido: false },
   { tipo: "servicio", cosa: "Servicios de montaje de mobiliario", detalle: "Instalar y montar el mobiliario interior.",                                             conseguido: false },
-  { tipo: "especie",  cosa: "Pintura interior y exterior",       detalle: "Blanca y lila, unos 60 litros",                                                         conseguido: false },
+  { tipo: "especie",  cosa: "Pintura interior y exterior",       detalle: "Blanca y lila, unos 30 litros",                                                         conseguido: false },
   { tipo: "especie",  cosa: "Rodillos, brochas y cinta de pintor", detalle: "Para las jornadas de pintura",                                                       conseguido: false },
   { tipo: "especie",  cosa: "Iluminación LED",                   detalle: "Tiras LED (preferiblemente de varios colores) y focos de techo",                                                          conseguido: false },
-  { tipo: "especie",  cosa: "Sillas plegables",            detalle: "Para 25 personas",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Sillas plegables",            detalle: "Para 20 personas",                                                                 conseguido: false },
+  { tipo: "especie",  cosa: "Climatización (frío y calor)",      detalle: "Un equipo split pequeño (unos 2,5 kW) con su instalación: ideal para una empresa colaboradora", conseguido: false },
   { tipo: "especie",  cosa: "Nevera",                            detalle: "Para el tercer tiempo",                                                                 conseguido: false },
   { tipo: "especie",  cosa: "Microondas",                        detalle: "Para comidas y celebraciones",                                                          conseguido: false },
   { tipo: "especie",  cosa: "Almuerzos para las jornadas de trabajo", detalle: "Para los voluntarios: bocadillos, agua…",                                       conseguido: false },
