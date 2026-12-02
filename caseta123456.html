@@ -692,6 +692,16 @@ h3.con-icono svg{ width:19px; height:19px; flex:none; color:var(--lilac-light); 
 .caseta-fase.is-hecha{ border-color:rgba(22,163,74,0.5); }
 .caseta-fase.is-hecha .caseta-barra i{ background:linear-gradient(90deg, #16a34a, #4ade80); }
 .caseta-fase.is-hecha .caseta-fase-avance-fila b{ color:#4ade80; }
+.caseta-gastado{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+.caseta-barra.is-gasto i{ background:linear-gradient(90deg, #e6b93a, #f7e9ab); transition:width 1.2s ease; }
+.caseta-gasto-saldo{ margin-top:10px; font-size:13px; color:var(--white-dim); }
+.caseta-gasto-saldo strong{ color:var(--white); }
+.caseta-gasto-ver{ margin-top:8px; background:none; border:0; padding:0; cursor:pointer; font:inherit; font-size:13px; }
+.caseta-gastos{ margin-top:10px; list-style:none; display:grid; gap:6px; }
+.caseta-gastos li{ display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border-radius:6px; background:rgba(255,255,255,0.04); font-size:13.5px; color:var(--white-dim); }
+.caseta-gastos li small{ display:block; font-size:11px; color:var(--white-faint); }
+.caseta-gastos li b{ color:var(--white); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.caseta-gasto-nota{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-total{
   margin-top:20px;
   border:1px solid rgba(123,53,200,0.45);
@@ -1670,6 +1680,19 @@ section[id]{ scroll-margin-top:calc(var(--alto-cabecera, 62px) + 12px); }
         <span class="caseta-meta-objetivo" id="totalTexto"></span>
       </div>
       <div class="caseta-barra" role="img" id="totalBarraWrap" aria-label="Avance total del proyecto"><i id="totalBarra"></i></div>
+
+      <div class="caseta-gastado">
+        <p class="caseta-forma-quien">Lo que llevamos invertido</p>
+        <div class="caseta-meta-cifras">
+          <span class="caseta-meta-recaudado" id="gastoTotal">0 €</span>
+          <span class="caseta-meta-objetivo" id="gastoTexto"></span>
+        </div>
+        <div class="caseta-barra is-gasto" role="img" id="gastoBarraWrap" aria-label="Presupuesto invertido"><i id="gastoBarra"></i></div>
+        <p class="caseta-gasto-saldo" id="gastoSaldo"></p>
+        <button class="caseta-enlace caseta-gasto-ver" type="button" id="btnVerGastos" aria-expanded="false" aria-controls="gastosLista" hidden>Ver en qué se ha gastado →</button>
+        <ul class="caseta-gastos" id="gastosLista" hidden></ul>
+        <p class="caseta-gasto-nota">Lo iremos actualizando con cada compra. Al terminar, publicaremos las facturas de cada gasto.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -2063,6 +2086,12 @@ const RENDER_CASETA = [];   // funciones que pintan datos; se ejecutan cuando ll
 let OBJETIVO_EUROS = 2500;   // = total del presupuesto (subtotal + sobrante)
 /* Presupuesto: «¿En qué invertiremos el dinero?» (inversión teórica estimada).
    El total se calcula solo; debería coincidir con OBJETIVO_EUROS. */
+/* Gastos realizados, para ir mostrando lo invertido (las facturas se publican al terminar).
+   Formato: { fecha: "15/01/2027", concepto: "Pintura interior", euros: 85 }.
+   Si se conecta la hoja de Google, se leen de la pestaña CASETA_GASTOS (fecha | concepto | importe). */
+const gastosCaseta = [
+];
+
 const presupuestoCaseta = [
   { concepto: "Mueble tipo cocina para el espacio de lavadora y fregadero",     euros: 260 },
   { concepto: "Doble vitrina para trofeos y material de la historia del club", euros: 250 },
@@ -2450,6 +2479,27 @@ RENDER_CASETA.push(function(){
     const ini = p.nombre.trim().split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
     return `<div class="caseta-equipo-persona"><span class="caseta-equipo-ini">${escaparHTML(ini)}</span><div><strong>${escaparHTML(p.nombre)}</strong>${p.rol ? `<span>${escaparHTML(p.rol)}</span>` : ""}</div></div>`;
   }).join("");
+});
+
+/* ---------- lo invertido: total, % del presupuesto previsto y lista de gastos ---------- */
+RENDER_CASETA.push(function(){
+  const gastado = gastosCaseta.reduce((s, g) => s + (Number(g.euros) || 0), 0);
+  const previsto = presupuestoCaseta.reduce((s, p) => s + (Number(p.euros) || 0), 0) || 1;
+  const pctGasto = Math.min(100, Math.round(gastado / previsto * 100));
+  document.getElementById("gastoTotal").textContent = fmtEuros(gastado);
+  document.getElementById("gastoTexto").innerHTML = `de ${fmtEuros(previsto)} previstos · <strong>${pctGasto}%</strong>`;
+  document.getElementById("gastoBarraWrap").setAttribute("aria-label", `Presupuesto invertido: ${pctGasto}%`);
+  document.getElementById("gastoBarra").style.width = pctGasto + "%";
+  const saldo = RECAUDADO_EUROS - gastado;
+  document.getElementById("gastoSaldo").innerHTML = gastado
+    ? `Recaudado: <strong>${fmtEuros(RECAUDADO_EUROS)}</strong> · Invertido: <strong>${fmtEuros(gastado)}</strong> · Disponible: <strong>${fmtEuros(saldo)}</strong>`
+    : "Todavía no hemos hecho ningún gasto.";
+  const lista = document.getElementById("gastosLista");
+  const btn = document.getElementById("btnVerGastos");
+  lista.innerHTML = gastosCaseta.map(g => `<li><span>${g.fecha ? `<small>${escaparHTML(g.fecha)}</small>` : ""}${escaparHTML(g.concepto)}</span><b>${fmtEuros(g.euros)}</b></li>`).join("");
+  btn.hidden = !gastosCaseta.length;
+  btn.onclick = () => { lista.hidden = !lista.hidden; btn.setAttribute("aria-expanded", lista.hidden ? "false" : "true");
+    btn.textContent = lista.hidden ? "Ver en qué se ha gastado →" : "Ocultar gastos"; };
 });
 
 /* ---------- submenú de la caseta ----------
@@ -2848,6 +2898,7 @@ const GID_CASETA = {
   presupuesto: "",   // pestaña CASETA_PRESUPUESTO  (concepto | importe)
   equipo:      "",   // pestaña CASETA_EQUIPO       (nombre | rol | autorizado_efectivo)
   empresas:    "",   // pestaña CASETA_EMPRESAS     (nombre | nivel: comercio/empresa)
+  gastos:      "",   // pestaña CASETA_GASTOS       (fecha | concepto | importe) — sin datos personales
 };
 
 function csvCaseta(texto){
@@ -2933,6 +2984,10 @@ async function cargarDatosCaseta(){
   if(d.equipo){
     reemplazar(equipoProyecto, d.equipo.filter(f => f.nombre).map(f => ({ nombre: f.nombre, rol: f.rol || "" })));
     reemplazar(personasAutorizadas, d.equipo.filter(f => f.nombre && siCaseta(f.autorizado_efectivo)).map(f => f.nombre));
+  }
+  if(d.gastos){
+    reemplazar(gastosCaseta, d.gastos.filter(f => f.concepto && numCaseta(f.importe) > 0)
+      .map(f => ({ fecha: f.fecha || "", concepto: f.concepto, euros: numCaseta(f.importe) })));
   }
   RECAUDADO_EUROS = donacionesCaseta.reduce((s, x) => s + (Number(x.euros) || 0), 0);
 }
