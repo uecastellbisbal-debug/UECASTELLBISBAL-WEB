@@ -2105,13 +2105,14 @@ const presupuestoCaseta = [
   { concepto: "Armario con cierre de seguridad para guardar ropa y material",   euros: 200 },
   { concepto: "Mural para los nombres de los colaboradores",                    euros: 150 },
   { concepto: "Neón con el texto «UE CASTELLBISBAL»",                           euros: 160 },
-  { concepto: "Avituallamiento de las jornadas de trabajo voluntario (almuerzos y agua), repartido entre las jornadas del plan", euros: 200 },
+  { concepto: "Avituallamiento de las jornadas de trabajo voluntario (almuerzos y agua), repartido entre las jornadas del plan", euros: 150 },
   { concepto: "Jamón para la fiesta de inauguración",                          euros: 120 },
-  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 100 },
+  { concepto: "Ventilador de techo con luz (≈90 €) y 2 estufas de cuarzo de pared (≈35 € c/u)", euros: 160 },
+  { concepto: "Otros materiales o productos necesarios para el proyecto",       euros: 60 },
 ];
 // Sobrante: margen para imprevistos. Se suma al subtotal para dar el total.
 const sobranteCaseta = {
-  euros: 180,
+  euros: 110,
   texto: "El importe sobrante se dedicará a posibles derramas o a productos y especies no conseguidos.",
 };
 let MINIMO_MURAL_EUROS = 20;   // aportación mínima para salir con nombre en el mural (las menores se aceptan, sin nombre)
@@ -2178,7 +2179,8 @@ const necesidadesCaseta = [
   { tipo: "especie",  cosa: "Rodillos, brochas y cinta de pintor", detalle: "Para las jornadas de pintura",                                                       conseguido: false },
   { tipo: "especie",  cosa: "Iluminación LED",                   detalle: "Tiras LED (preferiblemente de varios colores) y focos de techo",                                                          conseguido: false },
   { tipo: "especie",  cosa: "Sillas plegables",            detalle: "14 sillas, para las charlas (2 filas de 7)",                                                                 conseguido: false },
-  { tipo: "especie",  cosa: "Climatización (frío y calor)",      detalle: "Un equipo split pequeño (unos 2,5 kW) con su instalación: ideal para una empresa colaboradora", conseguido: false },
+  { tipo: "especie",  cosa: "Ventilador de techo con luz",       detalle: "Modelo de techo bajo (sin barra), para ventilar en primavera y verano", conseguido: false },
+  { tipo: "especie",  cosa: "2 estufas de cuarzo de pared",     detalle: "Para colgar en alto, de 1.000-1.200 W, con interruptor", conseguido: false },
   { tipo: "especie",  cosa: "Nevera",                            detalle: "Para el tercer tiempo",                                                                 conseguido: false },
   { tipo: "especie",  cosa: "Microondas",                        detalle: "Para comidas y celebraciones",                                                          conseguido: false },
   { tipo: "especie",  cosa: "Almuerzos para las jornadas de trabajo", detalle: "Para los voluntarios: bocadillos, agua…",                                       conseguido: false },
