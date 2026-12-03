@@ -442,6 +442,8 @@ ul{ list-style:none; }
   50%{ color:#2a2205; background:#f5d76e; box-shadow:0 0 14px rgba(245,215,110,0.9), 0 0 28px rgba(245,215,110,0.5); }
 }
 #fotosHoy .caseta-foto:first-child, #fotosManana .caseta-foto:first-child{ grid-column:1 / -1; aspect-ratio:16/8; }
+#fotosHoy .caseta-foto:nth-child(4), #fotosManana .caseta-foto:nth-child(4){ grid-column:1 / -1; aspect-ratio:4/3; background:#fff; }
+#fotosHoy .caseta-foto:nth-child(4) img, #fotosManana .caseta-foto:nth-child(4) img{ object-fit:contain; }
 .caseta-recreacion{ margin-top:10px; font-size:12px; font-style:italic; color:var(--white-faint); }
 .caseta-panel-escudo{
   position:absolute; top:18px; right:22px; width:64px; height:64px; object-fit:contain; z-index:2;
@@ -2201,26 +2203,27 @@ const fotosCaseta = {
   // De momento son ILUSTRACIONES DE EJEMPLO (assets/caseta/ejemplo-*.svg).
   // Cuando estén las fotos reales, se cambia cada ruta por la de la foto.
   hoy: {   // FOTOS REALES (diciembre de 2026): 3 ángulos distintos
-    exterior: ["assets/caseta/hoy-vista-general.jpg", "assets/caseta/hoy-esquina.jpg", "assets/caseta/hoy-puerta.jpg"],
+    exterior: ["assets/caseta/hoy-vista-general.jpg", "assets/caseta/hoy-esquina.jpg", "assets/caseta/hoy-puerta.jpg", "assets/caseta/plano-hoy.png"],
     interior: [],
   },
   manana: {   // RECREACIONES (no son fotos reales), de día: los mismos 3 ángulos
-    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-entrada-2.jpg"],
+    exterior: ["assets/caseta/manana-dia-vista-general.jpg", "assets/caseta/manana-dia-esquina.jpg", "assets/caseta/manana-dia-entrada-2.jpg", "assets/caseta/plano-manana.png"],
     interior: [],
   },
   mananaNoche: {   // las mismas vistas, de noche
-    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-fachada-2.jpg", "assets/caseta/manana-noche-entrada-3.jpg"],
+    exterior: ["assets/caseta/manana-noche-vista-general.jpg", "assets/caseta/manana-noche-fachada-2.jpg", "assets/caseta/manana-noche-entrada-3.jpg", "assets/caseta/plano-manana.png"],
     interior: [],
   },
 };
 /* Qué espacio enseña cada foto (mismo orden: 2 exteriores y 2 interiores).
    Si cambian las fotos, cambiar aquí el texto y el icono. */
 const espaciosFotos = {
-  hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Entrada"]],
-  manana: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"]],
-  mananaNoche: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"]],
+  hoy:    [["lateral", "Vista general"], ["casa", "Esquina"], ["casa", "Entrada"], ["plano", "Plano (vacía)"]],
+  manana: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"], ["plano", "Plano con mobiliario"]],
+  mananaNoche: [["lateral", "Vista general"], ["casa", "Fachada"], ["casa", "Entrada"], ["plano", "Plano con mobiliario"]],
 };
 const ICONOS_ESPACIO = {
+  plano: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h7v9M14 3v8h7"/></svg>`,
   casa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>`,
   lateral: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20"/><path d="M4 21V9l8-5 8 5v12"/><rect x="8" y="12" width="8" height="5"/></svg>`,
   caja: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>`,
@@ -2375,8 +2378,8 @@ function pintarFotos(idCont, fotos, momento, espacios, max = 4){
       : `<div class="caseta-foto is-vacia">${ICONO_CAMARA}${etiqueta}</div>`;
   }).join("");
 }
-pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy, 3);
-pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaciosFotos.manana, 3);
+pintarFotos("fotosHoy", fotosCaseta.hoy, "cómo está hoy", espaciosFotos.hoy, 4);
+pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaciosFotos.manana, 4);
 
 /* ---------- "cómo quedará": cambiar entre día y noche ---------- */
 (function(){
@@ -2385,7 +2388,7 @@ pintarFotos("fotosManana", fotosCaseta.manana, "cómo quedará, de día", espaci
   botones.forEach(b => b.addEventListener("click", () => {
     const noche = b.dataset.momento === "noche";
     pintarFotos("fotosManana", noche ? fotosCaseta.mananaNoche : fotosCaseta.manana,
-      noche ? "cómo quedará, de noche" : "cómo quedará, de día", noche ? espaciosFotos.mananaNoche : espaciosFotos.manana, 3);
+      noche ? "cómo quedará, de noche" : "cómo quedará, de día", noche ? espaciosFotos.mananaNoche : espaciosFotos.manana, 4);
     botones.forEach(o => { const si = o === b; o.classList.toggle("is-activo", si); o.setAttribute("aria-pressed", si ? "true" : "false"); });
   }));
 })();
