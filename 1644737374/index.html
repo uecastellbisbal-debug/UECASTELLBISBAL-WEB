@@ -35,6 +35,10 @@ li b{ color:var(--lilac-light); min-width:44px; } li span{ flex:1; }
   <input id="rama" autocomplete="off" value="main">
   <label for="pin" style="margin-top:10px">Clave de acceso (token de GitHub)</label>
   <input id="pin" type="password" autocomplete="off">
+  <label for="urlHoja" style="margin-top:10px">Dirección del script de la hoja (opcional)</label>
+  <input id="urlHoja" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="claveHoja" style="margin-top:10px">Clave del script de la hoja (opcional)</label>
+  <input id="claveHoja" type="password" autocomplete="off">
   <button class="principal" id="btnPin">Entrar</button>
   <p id="estadoPin" class="ko"></p>
 </div>
@@ -60,6 +64,21 @@ li b{ color:var(--lilac-light); min-width:44px; } li span{ flex:1; }
     <button data-t="inicio" data-x="Empieza el partido.">Inicio</button>
     <button data-t="final" data-x="Final del partido.">Final</button>
     <button data-t="texto" data-x="">✍️ Texto</button>
+  </div>
+
+  <div id="cajaHoja" hidden style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;">
+    <label>Marcador y estado en la hoja de Google</label>
+    <div class="fila">
+      <div style="flex:1"><label for="golesUE" style="margin-top:6px">UE Castellbisbal</label><input id="golesUE" type="number" min="0" inputmode="numeric"></div>
+      <div style="flex:1"><label for="golesRival" style="margin-top:6px">Rival</label><input id="golesRival" type="number" min="0" inputmode="numeric"></div>
+    </div>
+    <div class="fila">
+      <button class="mini" data-e="en_directo" style="flex:1">En directo</button>
+      <button class="mini" data-e="final" style="flex:1">Final</button>
+      <button class="mini" data-e="proximo" style="flex:1">Próximo</button>
+    </div>
+    <button class="principal" id="btnHoja" style="margin-top:4px">Actualizar la hoja</button>
+    <p id="estadoHoja" style="min-height:20px;font-size:14px;margin-top:6px;"></p>
   </div>
 
   <label for="texto">Mensaje (puedes editarlo)</label>
@@ -174,15 +193,43 @@ async function cargar(){
   }catch(e){ estado(e.message, false); }
 }
 
+
+/* ---------- hoja de Google (marcador y estado) ---------- */
+let estadoHoja = "";
+function msgHoja(t, ok){ const e = $("estadoHoja"); e.textContent = t; e.className = ok ? "ok" : "ko"; }
+document.querySelectorAll("#cajaHoja [data-e]").forEach(b => b.onclick = () => {
+  estadoHoja = b.dataset.e;
+  document.querySelectorAll("#cajaHoja [data-e]").forEach(x => x.classList.toggle("on", x === b));
+});
+$("btnHoja").onclick = async () => {
+  const jornada = $("jornada").value, ue = $("golesUE").value, rv = $("golesRival").value;
+  if(!jornada) return msgHoja("Pon la jornada", false);
+  if((ue === "") !== (rv === "")) return msgHoja("Pon los dos marcadores", false);
+  if(ue === "" && !estadoHoja) return msgHoja("Pon el marcador o elige un estado", false);
+  const q = new URLSearchParams({ clave: LS.get("claveHoja"), jornada });
+  if(ue !== ""){ q.set("golesUE", ue); q.set("golesRival", rv); }
+  if(estadoHoja) q.set("estado", estadoHoja);
+  $("btnHoja").disabled = true; msgHoja("Actualizando…", true);
+  try{
+    const r = await fetch(LS.get("urlHoja") + "?" + q.toString());
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "no se pudo actualizar");
+    msgHoja("Hoja actualizada ✔", true);
+  }catch(err){ msgHoja(err.message, false); }
+  $("btnHoja").disabled = false;
+};
+
 function iniciar(){
   const listo = !!(LS.get("pin") && LS.get("repo"));
   $("pantallaPin").hidden = listo; $("panel").hidden = !listo;
+  $("cajaHoja").hidden = !(LS.get("urlHoja") && LS.get("claveHoja"));
   if(listo){ $("jornada").value = LS.get("jornada") || ""; pintarReloj(); cargar(); }
 }
 $("btnPin").onclick = () => {
   const repo = $("repo").value.trim(), pin = $("pin").value.trim();
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo) || !pin){ $("estadoPin").textContent = "Pon el repositorio (usuario/nombre) y la clave"; return; }
-  LS.set("repo", repo); LS.set("rama", $("rama").value.trim() || "main"); LS.set("pin", pin); iniciar();
+  LS.set("repo", repo); LS.set("rama", $("rama").value.trim() || "main"); LS.set("pin", pin);
+  LS.set("urlHoja", $("urlHoja").value.trim()); LS.set("claveHoja", $("claveHoja").value.trim()); iniciar();
 };
 setInterval(pintarReloj, 15000);
 iniciar();
