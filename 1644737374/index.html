@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Minuto a minuto · UE Castellbisbal</title>
+<style>
+:root{ --lilac:#7b35c8; --lilac-light:#a868e8; --bg:#0e0e10; --line:#2a2a30; --white:#f5f5f3; --dim:#9a9aa3; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ background:var(--bg); color:var(--white); font:16px/1.4 system-ui,sans-serif; padding:16px; max-width:560px; margin:0 auto; }
+h1{ font-size:18px; margin-bottom:4px; } .sub{ color:var(--dim); font-size:13px; margin-bottom:16px; }
+.fila{ display:flex; gap:8px; margin-bottom:10px; }
+label{ display:block; font-size:12px; color:var(--dim); margin-bottom:4px; }
+input,textarea{ width:100%; background:#18181c; border:1px solid var(--line); color:var(--white); border-radius:8px; padding:12px; font:inherit; }
+.botones{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+button{ background:#18181c; color:var(--white); border:1px solid var(--line); border-radius:10px; padding:14px 6px; font:inherit; font-weight:700; cursor:pointer; }
+button.on{ border-color:var(--lilac-light); background:rgba(123,53,200,.25); }
+button.principal{ background:var(--lilac); border-color:var(--lilac); width:100%; font-size:17px; padding:16px; margin-top:8px; }
+button.mini{ padding:8px 10px; font-size:13px; font-weight:600; }
+#estado{ min-height:20px; font-size:14px; margin:8px 0; } .ok{ color:#4ade80; } .ko{ color:#f87171; }
+ul{ list-style:none; margin-top:20px; } li{ display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+li b{ color:var(--lilac-light); min-width:44px; } li span{ flex:1; }
+.reloj{ display:flex; gap:8px; align-items:center; margin-bottom:12px; font-size:14px; color:var(--dim); }
+</style>
+</head>
+<body>
+<h1>Minuto a minuto</h1>
+<p class="sub">Lo que publiques aquí sale en la web en 1-2 minutos.</p>
+
+<div id="pantallaPin" hidden>
+  <label for="repo">Repositorio de GitHub (usuario/nombre)</label>
+  <input id="repo" autocomplete="off" value="uecastellbisbal-debug/UECASTELLBISBAL-WEB">
+  <label for="rama" style="margin-top:10px">Rama</label>
+  <input id="rama" autocomplete="off" value="main">
+  <label for="pin" style="margin-top:10px">Clave de acceso (token de GitHub)</label>
+  <input id="pin" type="password" autocomplete="off">
+  <button class="principal" id="btnPin">Entrar</button>
+  <p id="estadoPin" class="ko"></p>
+</div>
+
+<div id="panel" hidden>
+  <div class="fila">
+    <div style="flex:1"><label for="jornada">Jornada</label><input id="jornada" type="number" min="1" inputmode="numeric"></div>
+    <div style="flex:1"><label for="minuto">Minuto</label><input id="minuto" inputmode="numeric" placeholder="auto"></div>
+  </div>
+  <div class="reloj">
+    <button class="mini" id="btnT1">▶ Empieza 1ª parte</button>
+    <button class="mini" id="btnT2">▶ Empieza 2ª parte</button>
+    <span id="relojTxt"></span>
+  </div>
+
+  <div class="botones" id="tipos">
+    <button data-t="gol_ue" data-x="⚽ ¡Gol de la UE Castellbisbal!">⚽ Gol UE</button>
+    <button data-t="gol_rival" data-x="Gol del rival.">Gol rival</button>
+    <button data-t="amarilla" data-x="🟨 Tarjeta amarilla.">🟨 Amarilla</button>
+    <button data-t="roja" data-x="🟥 Tarjeta roja.">🟥 Roja</button>
+    <button data-t="cambio" data-x="🔁 Cambio.">🔁 Cambio</button>
+    <button data-t="descanso" data-x="Descanso.">Descanso</button>
+    <button data-t="inicio" data-x="Empieza el partido.">Inicio</button>
+    <button data-t="final" data-x="Final del partido.">Final</button>
+    <button data-t="texto" data-x="">✍️ Texto</button>
+  </div>
+
+  <label for="texto">Mensaje (puedes editarlo)</label>
+  <textarea id="texto" rows="3" maxlength="280"></textarea>
+  <button class="principal" id="btnPublicar">Publicar</button>
+  <p id="estado"></p>
+  <ul id="lista"></ul>
+</div>
+
+<script>
+const FICHERO = "mensajes.json";
+const $ = id => document.getElementById(id);
+const LS = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
+let tipo = "texto";
+
+function estado(t, ok){ const e = $("estado"); e.textContent = t; e.className = ok ? "ok" : "ko"; }
+
+/* ---------- GitHub: leer y guardar mensajes.json ---------- */
+const cab = () => ({ "Authorization": "Bearer " + LS.get("pin"), "Accept": "application/vnd.github+json" });
+const urlFichero = () => `https://api.github.com/repos/${LS.get("repo")}/contents/${FICHERO}`;
+const aB64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+const deB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function leerFichero(){
+  const r = await fetch(urlFichero() + "?ref=" + encodeURIComponent(LS.get("rama") || "main") + "&t=" + Date.now(), { headers: cab(), cache: "no-store" });
+  if(r.status === 401 || r.status === 403){ throw new Error("La clave no es válida o no tiene permiso"); }
+  if(r.status === 404){ throw new Error("No encuentro " + FICHERO + " en ese repositorio"); }
+  if(!r.ok) throw new Error("GitHub respondió " + r.status);
+  const j = await r.json();
+  let datos; try{ datos = JSON.parse(deB64(j.content)); }catch(e){ datos = {}; }
+  if(!Array.isArray(datos.mensajes)) datos.mensajes = [];
+  return { sha: j.sha, datos };
+}
+async function actualizar(cambiar, mensajeCommit){
+  for(let intento = 0; intento < 2; intento++){
+    const { sha, datos } = await leerFichero();
+    cambiar(datos);
+    datos.mensajes = datos.mensajes.slice(-400);
+    const r = await fetch(urlFichero(), {
+      method: "PUT", headers: { ...cab(), "Content-Type": "application/json" },
+      body: JSON.stringify({ message: mensajeCommit, sha, branch: LS.get("rama") || "main", content: aB64(JSON.stringify(datos, null, 1)) })
+    });
+    if(r.ok) return datos;
+    if(r.status !== 409 && r.status !== 422) throw new Error("No se pudo guardar (" + r.status + ")");
+  }
+  throw new Error("Otro cambio se cruzó; vuelve a intentarlo");
+}
+
+/* ---------- reloj del partido ---------- */
+function minutoAuto(){
+  const ini = parseInt(LS.get("ini") || "0", 10), base = parseInt(LS.get("base") || "0", 10);
+  if(!ini) return "";
+  return String(base + Math.floor((Date.now() - ini) / 60000) + 1);
+}
+function pintarReloj(){
+  const m = minutoAuto(); $("relojTxt").textContent = m ? "Minuto " + m : "Reloj parado";
+  if(!$("minuto").dataset.manual) $("minuto").value = m;
+}
+function arrancar(base){ LS.set("ini", String(Date.now())); LS.set("base", String(base)); $("minuto").dataset.manual = ""; pintarReloj(); }
+$("btnT1").onclick = () => arrancar(0);
+$("btnT2").onclick = () => arrancar(45);
+$("minuto").oninput = () => { $("minuto").dataset.manual = "1"; };
+$("jornada").onchange = () => { LS.set("jornada", $("jornada").value); cargar(); };
+
+$("tipos").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  tipo = b.dataset.t;
+  document.querySelectorAll("#tipos button").forEach(x => x.classList.toggle("on", x === b));
+  $("texto").value = b.dataset.x; $("texto").focus();
+};
+
+$("btnPublicar").onclick = async () => {
+  const texto = $("texto").value.trim();
+  const jornada = parseInt($("jornada").value, 10);
+  if(!texto) return estado("Escribe un mensaje", false);
+  if(isNaN(jornada)) return estado("Pon la jornada", false);
+  $("btnPublicar").disabled = true; estado("Publicando…", true);
+  try{
+    const minuto = $("minuto").value.trim();
+    await actualizar(d => {
+      // si cambia la jornada, empieza una crónica nueva
+      if(d.jornada !== jornada){ d.jornada = jornada; d.mensajes = []; d.estado = "proximo"; }
+      if(tipo === "inicio") d.estado = "en_directo";
+      else if(d.estado !== "en_directo" && tipo !== "final") d.estado = "en_directo";
+      if(tipo === "final") d.estado = "final";
+      d.mensajes.push({ id: String(Date.now()), ts: Date.now(), minuto, tipo, texto });
+    }, "Minuto a minuto: " + texto.slice(0, 50));
+    estado("Enviado ✔ (en la web en 1-2 minutos)", true);
+    $("texto").value = ""; $("minuto").dataset.manual = ""; pintarReloj(); cargar();
+  }catch(err){ estado(err.message, false); }
+  $("btnPublicar").disabled = false;
+};
+
+async function cargar(){
+  try{
+    const { datos } = await leerFichero();
+    const j = parseInt($("jornada").value, 10);
+    const lista = $("lista"); lista.innerHTML = "";
+    if(datos.jornada !== j) return;
+    [...datos.mensajes].reverse().forEach(m => {
+      const li = document.createElement("li");
+      const b = document.createElement("b"); b.textContent = m.minuto ? m.minuto + "'" : "—";
+      const s = document.createElement("span"); s.textContent = m.texto;
+      const x = document.createElement("button"); x.className = "mini"; x.textContent = "Borrar";
+      x.onclick = async () => {
+        if(!confirm("¿Borrar este mensaje?")) return;
+        try{ await actualizar(d => { d.mensajes = d.mensajes.filter(y => y.id !== m.id); }, "Minuto a minuto: borrar mensaje"); cargar(); }
+        catch(err){ estado(err.message, false); }
+      };
+      li.append(b, s, x); lista.appendChild(li);
+    });
+  }catch(e){ estado(e.message, false); }
+}
+
+function iniciar(){
+  const listo = !!(LS.get("pin") && LS.get("repo"));
+  $("pantallaPin").hidden = listo; $("panel").hidden = !listo;
+  if(listo){ $("jornada").value = LS.get("jornada") || ""; pintarReloj(); cargar(); }
+}
+$("btnPin").onclick = () => {
+  const repo = $("repo").value.trim(), pin = $("pin").value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo) || !pin){ $("estadoPin").textContent = "Pon el repositorio (usuario/nombre) y la clave"; return; }
+  LS.set("repo", repo); LS.set("rama", $("rama").value.trim() || "main"); LS.set("pin", pin); iniciar();
+};
+setInterval(pintarReloj, 15000);
+iniciar();
+</script>
+</body>
+</html>

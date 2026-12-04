@@ -1427,6 +1427,15 @@ a:focus-visible, button:focus-visible{
   color:var(--lilac-light);
   font-weight:700;
 }
+
+/* ---------- MINUTO A MINUTO (solo con el partido en directo) ---------- */
+.live-mensaje{ margin:12px 0 0; font-size:13px; font-weight:600; color:var(--white); }
+.live-mensaje b{ color:var(--lilac-light); margin-right:6px; }
+.directo-lista{ list-style:none; max-width:640px; margin:0 auto; padding:0; }
+.directo-item{ display:flex; gap:14px; align-items:flex-start; padding:14px 4px; border-top:1px solid var(--line); font-size:15px; line-height:1.45; color:var(--white); }
+.directo-item:last-child{ border-bottom:1px solid var(--line); }
+.directo-min{ min-width:48px; font-weight:800; color:var(--lilac-light); }
+.directo-item.is-gol .directo-texto{ font-weight:800; }
 .section-title{
   font-family:var(--display);
   text-transform:uppercase;
@@ -2714,6 +2723,7 @@ a:focus-visible, button:focus-visible{
     <div class="live-badge-wrap" id="liveBadgeWrap" style="display:none;"></div>
     <p class="live-clima" id="liveClima" style="display:none;"></p>
     <p class="live-cuenta-atras" id="liveCuentaAtras" style="display:none;"></p>
+    <p class="live-mensaje" id="liveMensaje" style="display:none;"></p>
     <div class="live-actions">
       <a class="match-action match-action-primary" id="btnCompartirBanner" href="#" target="_blank" rel="noopener">Compartir</a>
       <a class="match-action" id="btnAnadirCalendario" href="#" target="_blank" rel="noopener" style="display:none;">📅 Añadir al calendario</a>
@@ -2759,6 +2769,19 @@ a:focus-visible, button:focus-visible{
 <div class="page-body">
 
 <!-- ============ ÚLTIMO PARTIDO ============ -->
+<!-- ============ MINUTO A MINUTO ============ -->
+<section class="section reveal" id="directo" style="display:none;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="section-eyebrow">Crónica del partido</p>
+        <h2 class="section-title">Minuto a minuto</h2>
+      </div>
+    </div>
+    <ul class="directo-lista" id="directoLista"></ul>
+  </div>
+</section>
+
 <section class="section reveal" id="ultimo-partido">
   <div class="wrap">
     <div class="section-head">
@@ -5494,6 +5517,46 @@ const calendarioListo = cargarCalendarioYArrancar();
 cargarClasificacionYPintar();
 cargarRadarYPintar(calendarioListo);
 cargarGoleadoresYPintar();
+
+/* ---------- MINUTO A MINUTO ----------
+   Lee mensajes.json (lo actualiza la página oculta del club) y solo se muestra
+   mientras el partido de la jornada está marcado "en_directo" en la hoja.
+   Se refresca cada 30 segundos. */
+async function cargarDirecto(){
+  const sec = document.getElementById("directo");
+  const linea = document.getElementById("liveMensaje");
+  try{
+    await calendarioListo;
+    const p = seleccionarPartidos().partidoActual;
+    if(!p || p.estado !== "en_directo"){ sec.style.display = "none"; linea.style.display = "none"; return; }
+    const r = await fetch("mensajes.json?t=" + Date.now(), { cache: "no-store" });
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const datos = await r.json();
+    const msgs = (datos.jornada === p.jornada && Array.isArray(datos.mensajes)) ? datos.mensajes : [];
+    const lista = document.getElementById("directoLista");
+    lista.innerHTML = "";
+    if(!msgs.length){ sec.style.display = "none"; linea.style.display = "none"; return; }
+    [...msgs].reverse().forEach(m => {
+      const li = document.createElement("li");
+      li.className = "directo-item" + (m.tipo === "gol_ue" ? " is-gol" : "");
+      const min = document.createElement("span");
+      min.className = "directo-min"; min.textContent = m.minuto ? m.minuto + "'" : "—";
+      const tx = document.createElement("span");
+      tx.className = "directo-texto"; tx.textContent = m.texto;
+      li.append(min, tx); lista.appendChild(li);
+    });
+    sec.style.display = "";
+    const ult = msgs[msgs.length - 1];
+    linea.textContent = "";
+    const bb = document.createElement("b"); bb.textContent = ult.minuto ? ult.minuto + "'" : "";
+    linea.append(bb, ult.texto);
+    linea.style.display = "";
+  }catch(err){
+    sec.style.display = "none"; linea.style.display = "none";
+  }
+}
+cargarDirecto();
+setInterval(cargarDirecto, 30000);
 
 /* ---------- escudos por defecto, para que nunca se vean "rotos" mientras
    carga la hoja (o si falla la conexión, por ejemplo probando en local) ---------- */
