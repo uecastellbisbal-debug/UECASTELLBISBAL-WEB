@@ -12,7 +12,7 @@ body{ background:var(--bg); color:var(--white); font:16px/1.4 system-ui,sans-ser
 h1{ font-size:18px; margin-bottom:4px; } .sub{ color:var(--dim); font-size:13px; margin-bottom:16px; }
 .fila{ display:flex; gap:8px; margin-bottom:10px; }
 label{ display:block; font-size:12px; color:var(--dim); margin-bottom:4px; }
-input,textarea{ width:100%; background:#18181c; border:1px solid var(--line); color:var(--white); border-radius:8px; padding:12px; font:inherit; }
+select,input,textarea{ width:100%; background:#18181c; border:1px solid var(--line); color:var(--white); border-radius:8px; padding:12px; font:inherit; }
 .botones{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
 button{ background:#18181c; color:var(--white); border:1px solid var(--line); border-radius:10px; padding:14px 6px; font:inherit; font-weight:700; cursor:pointer; }
 button.on{ border-color:var(--lilac-light); background:rgba(123,53,200,.25); }
@@ -45,7 +45,7 @@ li b{ color:var(--lilac-light); min-width:44px; } li span{ flex:1; }
 
 <div id="panel" hidden>
   <div class="fila">
-    <div style="flex:1"><label for="jornada">Jornada</label><input id="jornada" type="number" min="1" inputmode="numeric"></div>
+    <div style="flex:2"><label for="selJornada">Partido</label><select id="selJornada"><option value="">Cargando partidos…</option></select><input id="jornada" type="hidden"></div>
     <div style="flex:1"><label for="minuto">Minuto</label><input id="minuto" inputmode="numeric" placeholder="auto"></div>
   </div>
   <div class="reloj">
@@ -167,6 +167,19 @@ $("btnPublicar").onclick = async () => {
       d.mensajes.push({ id: String(Date.now()), ts: Date.now(), minuto, tipo, texto });
     }, "Minuto a minuto: " + texto.slice(0, 50));
     estado("Enviado ✔ (en la web en 1-2 minutos)", true);
+    if(tipo === "gol_ue" || tipo === "gol_rival"){
+      const campo = tipo === "gol_ue" ? $("golesUE") : $("golesRival");
+      campo.value = String((parseInt(campo.value, 10) || 0) + 1);
+      if($("golesUE").value === "") $("golesUE").value = "0";
+      if($("golesRival").value === "") $("golesRival").value = "0";
+      guardarMarcador(); enviarHoja("en_directo");
+    }else if(tipo === "inicio"){
+      if($("golesUE").value === "") $("golesUE").value = "0";
+      if($("golesRival").value === "") $("golesRival").value = "0";
+      guardarMarcador(); enviarHoja("en_directo");
+    }else if(tipo === "final"){
+      enviarHoja("final");
+    }
     $("texto").value = ""; $("minuto").dataset.manual = ""; pintarReloj(); cargar();
   }catch(err){ estado(err.message, false); }
   $("btnPublicar").disabled = false;
@@ -202,28 +215,108 @@ document.querySelectorAll("#cajaHoja [data-e]").forEach(b => b.onclick = () => {
   document.querySelectorAll("#cajaHoja [data-e]").forEach(x => x.classList.toggle("on", x === b));
 });
 $("btnHoja").onclick = async () => {
-  const jornada = $("jornada").value, ue = $("golesUE").value, rv = $("golesRival").value;
-  if(!jornada) return msgHoja("Pon la jornada", false);
+  if(!$("jornada").value) return msgHoja("Elige el partido", false);
+  const ue = $("golesUE").value, rv = $("golesRival").value;
   if((ue === "") !== (rv === "")) return msgHoja("Pon los dos marcadores", false);
   if(ue === "" && !estadoHoja) return msgHoja("Pon el marcador o elige un estado", false);
-  const q = new URLSearchParams({ clave: LS.get("claveHoja"), jornada });
-  if(ue !== ""){ q.set("golesUE", ue); q.set("golesRival", rv); }
-  if(estadoHoja) q.set("estado", estadoHoja);
-  $("btnHoja").disabled = true; msgHoja("Actualizando…", true);
-  try{
-    const r = await fetch(LS.get("urlHoja") + "?" + q.toString());
-    const j = await r.json();
-    if(!j.ok) throw new Error(j.error || "no se pudo actualizar");
-    msgHoja("Hoja actualizada ✔", true);
-  }catch(err){ msgHoja(err.message, false); }
+  $("btnHoja").disabled = true; guardarMarcador();
+  await enviarHoja(estadoHoja);
   $("btnHoja").disabled = false;
 };
+
+
+/* ---------- calendario: lee el próximo partido de la misma hoja que la web ---------- */
+const URL_CALENDARIO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vReBRASG82d__O1Pj4WbSjIuVlSk4oViN0mYSoZ-wjQmubwFjLBlqb17GyLoGyHx9NeqTNKEm6ugbyj/pub?output=csv";
+let partidosHoja = [];
+
+function parsearCSV(t){
+  const filas = []; let f = [], c = "", q = false;
+  for(let i = 0; i < t.length; i++){
+    const ch = t[i];
+    if(q){ if(ch === '"' && t[i+1] === '"'){ c += '"'; i++; } else if(ch === '"') q = false; else c += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === ",") { f.push(c); c = ""; }
+    else if(ch === "\n" || ch === "\r"){ if(ch === "\r" && t[i+1] === "\n") i++; f.push(c); c = ""; filas.push(f); f = []; }
+    else c += ch;
+  }
+  if(c !== "" || f.length){ f.push(c); filas.push(f); }
+  return filas.filter(r => r.some(x => x.trim() !== ""));
+}
+const sinAcentos = x => String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+async function cargarPartidos(){
+  try{
+    const r = await fetch(URL_CALENDARIO + "&t=" + Date.now(), { cache: "no-store" });
+    const filas = parsearCSV(await r.text());
+    const cab = filas.shift().map(sinAcentos);
+    const g = (f, n) => (cab.indexOf(n) >= 0 ? (f[cab.indexOf(n)] || "").trim() : "");
+    partidosHoja = filas.map(f => ({
+      jornada: parseInt(g(f, "jornada"), 10), rival: g(f, "rival"), fecha: g(f, "fecha"),
+      tipo: g(f, "tipo").toUpperCase(), estado: sinAcentos(g(f, "estado")).replace(" ", "_"),
+      gl: g(f, "goles_local"), gv: g(f, "goles_visitante")
+    })).filter(p => !isNaN(p.jornada) && p.rival);
+  }catch(e){ partidosHoja = []; }
+  const sel = $("selJornada"); sel.innerHTML = "";
+  if(!partidosHoja.length){
+    sel.innerHTML = "<option value=''>No se pudo leer la hoja</option>";
+    // se puede seguir escribiendo la jornada a mano
+    const n = prompt("No he podido leer el calendario. ¿Qué jornada es?"); if(n) elegirJornada(parseInt(n, 10), true);
+    return;
+  }
+  partidosHoja.forEach(p => {
+    const o = document.createElement("option"); o.value = p.jornada;
+    o.textContent = `J${p.jornada} · ${p.rival} · ${p.tipo === "LOCAL" ? "en casa" : "fuera"} · ${p.fecha}`;
+    sel.appendChild(o);
+  });
+  // el que está en directo; si no, el primero "próximo"; si no, el último guardado
+  const sugerido = partidosHoja.find(p => p.estado === "en_directo") || partidosHoja.find(p => p.estado === "proximo");
+  const guardada = parseInt(LS.get("jornada") || "", 10);
+  const elegida = sugerido ? sugerido.jornada : (partidosHoja.some(p => p.jornada === guardada) ? guardada : partidosHoja[partidosHoja.length - 1].jornada);
+  elegirJornada(elegida);
+}
+
+/* marcador de cada jornada, guardado en el móvil (la hoja publicada tarda unos minutos en reflejar los cambios) */
+function marcadorLocal(j){ try{ return JSON.parse(LS.get("marcador" + j) || "null"); }catch(e){ return null; } }
+function guardarMarcador(){ LS.set("marcador" + $("jornada").value, JSON.stringify({ ue: $("golesUE").value, rv: $("golesRival").value })); }
+
+function elegirJornada(j){
+  $("jornada").value = j; LS.set("jornada", String(j));
+  const sel = $("selJornada"); if([...sel.options].some(o => o.value == j)) sel.value = j;
+  const p = partidosHoja.find(x => x.jornada === j);
+  const m = marcadorLocal(j);
+  let ue = "", rv = "";
+  if(m){ ue = m.ue; rv = m.rv; }
+  else if(p && p.gl !== "" && p.gv !== "" && !isNaN(p.gl) && !isNaN(p.gv)){
+    const local = p.tipo === "LOCAL"; ue = local ? p.gl : p.gv; rv = local ? p.gv : p.gl;
+  }
+  $("golesUE").value = ue; $("golesRival").value = rv;
+  estadoHoja = p && p.estado ? p.estado : "";
+  document.querySelectorAll("#cajaHoja [data-e]").forEach(x => x.classList.toggle("on", x.dataset.e === estadoHoja));
+  cargar();
+}
+$("selJornada").onchange = () => elegirJornada(parseInt($("selJornada").value, 10));
+$("golesUE").oninput = $("golesRival").oninput = guardarMarcador;
+
+/* envía marcador y/o estado a la hoja (si está configurada) */
+async function enviarHoja(estado){
+  if(!(LS.get("urlHoja") && LS.get("claveHoja"))) return;
+  const ue = $("golesUE").value, rv = $("golesRival").value;
+  const q = new URLSearchParams({ clave: LS.get("claveHoja"), jornada: $("jornada").value });
+  if(ue !== "" && rv !== ""){ q.set("golesUE", ue); q.set("golesRival", rv); }
+  if(estado){ q.set("estado", estado); estadoHoja = estado; document.querySelectorAll("#cajaHoja [data-e]").forEach(x => x.classList.toggle("on", x.dataset.e === estado)); }
+  msgHoja("Actualizando la hoja…", true);
+  try{
+    const r = await fetch(LS.get("urlHoja") + "?" + q.toString()); const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "no se pudo actualizar la hoja");
+    msgHoja("Hoja actualizada ✔", true);
+  }catch(err){ msgHoja("Hoja: " + err.message, false); }
+}
 
 function iniciar(){
   const listo = !!(LS.get("pin") && LS.get("repo"));
   $("pantallaPin").hidden = listo; $("panel").hidden = !listo;
   $("cajaHoja").hidden = !(LS.get("urlHoja") && LS.get("claveHoja"));
-  if(listo){ $("jornada").value = LS.get("jornada") || ""; pintarReloj(); cargar(); }
+  if(listo){ pintarReloj(); cargarPartidos(); }
 }
 $("btnPin").onclick = () => {
   const repo = $("repo").value.trim(), pin = $("pin").value.trim();
