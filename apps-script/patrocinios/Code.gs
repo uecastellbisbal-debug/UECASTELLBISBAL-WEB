@@ -1,0 +1,742 @@
+/* ============================================================
+   PATROCINIOS Y COLABORACIONES — UE Castellbisbal
+   ------------------------------------------------------------
+   Apps Script que hace de "servidor" para la página
+   patrocinio.html. Vive dentro de un Google Sheet del club y usa
+   carpetas de Google Drive para guardar contratos y facturas.
+
+   Qué hace:
+   - GET  ?accion=ofertas  -> devuelve las ofertas activas (pestaña
+     "Ofertas") para que la web las pinte.
+   - POST (JSON en texto plano) -> recibe la solicitud de una empresa:
+       1. la valida (oferta activa, importe mínimo, CIF, correo...)
+       2. la apunta en la pestaña "Solicitudes" con una referencia
+       3. crea su carpeta en Drive: <raíz>/<temporada>/<REF> - <Empresa>
+       4. genera el contrato en PDF, lo guarda en la carpeta y se lo
+          manda por correo a la empresa (con copia al club)
+       5. devuelve a la web las instrucciones de pago por Bizum
+   - Cuando el tesorero cambia el Estado de una fila a "Pagado",
+     se emite la factura (numeración correlativa), se guarda en la
+     carpeta y se envía por correo. También desde el menú
+     "Patrocinios > Emitir factura de la fila seleccionada".
+
+   Instalación: ver README.md de esta misma carpeta.
+   ============================================================ */
+
+const HOJA_OFERTAS = "Ofertas";
+const HOJA_SOLICITUDES = "Solicitudes";
+const HOJA_CONFIG = "Config";
+
+const COLUMNAS_OFERTAS = [
+  "id", "activa", "via", "nivel", "nombre", "tipo", "importe_minimo",
+  "descripcion", "contraprestaciones", "orden"
+];
+
+const COLUMNAS_SOLICITUDES = [
+  "Referencia", "Fecha solicitud", "Temporada", "Oferta", "Nivel", "Vía",
+  "Tipo de aportación", "Empresa / razón social", "CIF / NIF", "Dirección fiscal",
+  "Código postal", "Población", "Representante", "DNI representante", "Cargo",
+  "Correo", "Teléfono", "Importe económico (€)", "IVA (€)", "Total a pagar (€)",
+  "Aportación en especie", "Valor estimado especie (€)", "Comentarios",
+  "Aceptación contrato", "Estado", "Fecha pago", "Nº factura",
+  "Carpeta", "Contrato PDF", "Factura PDF", "Notas internas"
+];
+
+const ESTADOS = [
+  "Contrato enviado",
+  "Pendiente de pago",
+  "Pagado",
+  "Facturado",
+  "Especie entregada",
+  "Cancelado"
+];
+
+const CONFIG_POR_DEFECTO = [
+  ["TEMPORADA", "2027/28", "Temporada que se ofrece en la web"],
+  ["CLUB_NOMBRE", "Unió Esportiva Castellbisbal", "Nombre legal del club (sale en contrato y factura)"],
+  ["CLUB_CIF", "G59390211", ""],
+  ["CLUB_DIRECCION", "", "Dirección fiscal completa del club (obligatoria en la factura)"],
+  ["CLUB_REPRESENTANTE", "Javier Arjona Criado", "Quien firma por el club"],
+  ["CLUB_CARGO", "Presidente", "Cargo de quien firma por el club"],
+  ["CLUB_EMAIL", "", "Correo del club: recibe copia de todo y es el remitente de respuesta"],
+  ["BIZUM_TELEFONO", "", "Teléfono Bizum del club donde se paga"],
+  ["IBAN", "", "Opcional: IBAN del club como alternativa a Bizum"],
+  ["PLAZO_PAGO_DIAS", "30", "Días para pagar desde la aceptación"],
+  ["IVA_PORCENTAJE", "21", "IVA aplicado a la parte económica. Confirmar con el gestor del club"],
+  ["SERIE_FACTURA", "PAT27-", "Prefijo de la numeración de facturas"],
+  ["ULTIMO_NUMERO_FACTURA", "0", "Lo actualiza el script. No tocar salvo para corregir"],
+  ["ULTIMA_REFERENCIA", "0", "Lo actualiza el script. No tocar"],
+  ["CARPETA_RAIZ_ID", "", "Lo rellena 'Configurar (primera vez)'"]
+];
+
+// Ofertas iniciales: las 3 del programa de colaboradores (PDF).
+// Los importes son ORIENTATIVOS: se cambian en la pestaña "Ofertas".
+const OFERTAS_POR_DEFECTO = [
+  ["bronce", "SI", "Colaborar", "Bronce", "Colaborador base", "especie", 0,
+   "Producto o servicio útil para el día a día del club.",
+   "Logo en redes sociales (incluido); 3 menciones en redes por temporada; Presencia general en carteles de partido; Asociación de marca: Colaborador",
+   1],
+  ["plata", "SI", "Patrocinar", "Plata", "Patrocinador activo", "mixto", 300,
+   "Aportación económica, que puede combinarse con producto o servicio, con visibilidad media.",
+   "Logo en redes sociales (destacado); 5 menciones en redes por temporada; Presencia visible en carteles de partido; Asociación de marca: Patrocinador",
+   2],
+  ["oro", "SI", "Patrocinar", "Oro", "Patrocinador destacado", "mixto", 1000,
+   "Patrocinio con presencia destacada en canales y eventos del club.",
+   "Logo en redes sociales (preferente); 10 menciones en redes por temporada; Presencia destacada en carteles de partido; MVP de la jornada patrocinado (partidos locales); Asociación de marca: Patrocinador principal",
+   3]
+];
+
+
+/* ============================================================
+   MENÚ E INSTALACIÓN
+   ============================================================ */
+
+function onOpen(){
+  SpreadsheetApp.getUi()
+    .createMenu("Patrocinios")
+    .addItem("Configurar (primera vez)", "configurar")
+    .addSeparator()
+    .addItem("Emitir factura de la fila seleccionada", "emitirFacturaFilaSeleccionada")
+    .addItem("Reenviar contrato de la fila seleccionada", "reenviarContratoFilaSeleccionada")
+    .addToUi();
+}
+
+/**
+ * Crea las pestañas, la carpeta raíz en Drive y el disparador que
+ * emite la factura al marcar "Pagado". Se puede ejecutar varias
+ * veces: no borra nada que ya exista.
+ */
+function configurar(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // Config
+  let hConfig = ss.getSheetByName(HOJA_CONFIG);
+  if(!hConfig){
+    hConfig = ss.insertSheet(HOJA_CONFIG);
+    hConfig.getRange(1, 1, 1, 3).setValues([["Clave", "Valor", "Explicación"]]).setFontWeight("bold");
+  }
+  const existentes = new Set(hConfig.getRange(1, 1, hConfig.getLastRow(), 1).getValues().map(r => r[0]));
+  CONFIG_POR_DEFECTO.forEach(fila => {
+    if(!existentes.has(fila[0])) hConfig.appendRow(fila);
+  });
+  hConfig.setFrozenRows(1);
+  hConfig.autoResizeColumns(1, 3);
+
+  // Ofertas
+  let hOfertas = ss.getSheetByName(HOJA_OFERTAS);
+  if(!hOfertas){
+    hOfertas = ss.insertSheet(HOJA_OFERTAS);
+    hOfertas.getRange(1, 1, 1, COLUMNAS_OFERTAS.length).setValues([COLUMNAS_OFERTAS]).setFontWeight("bold");
+    hOfertas.getRange(2, 1, OFERTAS_POR_DEFECTO.length, COLUMNAS_OFERTAS.length).setValues(OFERTAS_POR_DEFECTO);
+    hOfertas.setFrozenRows(1);
+    hOfertas.getRange("B2:B").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(["SI", "NO"], true).build());
+    hOfertas.getRange("F2:F").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(["especie", "dinero", "mixto"], true).build());
+  }
+
+  // Solicitudes
+  let hSol = ss.getSheetByName(HOJA_SOLICITUDES);
+  if(!hSol){
+    hSol = ss.insertSheet(HOJA_SOLICITUDES, 0);
+    hSol.getRange(1, 1, 1, COLUMNAS_SOLICITUDES.length).setValues([COLUMNAS_SOLICITUDES])
+      .setFontWeight("bold").setBackground("#2e1150").setFontColor("#ffffff");
+    hSol.setFrozenRows(1);
+    hSol.setFrozenColumns(1);
+    const colEstado = COLUMNAS_SOLICITUDES.indexOf("Estado") + 1;
+    hSol.getRange(2, colEstado, hSol.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).build());
+  }
+
+  // Carpeta raíz en Drive
+  const config = leerConfig_();
+  if(!config.CARPETA_RAIZ_ID){
+    const carpeta = DriveApp.createFolder("Patrocinios UE Castellbisbal");
+    guardarConfig_("CARPETA_RAIZ_ID", carpeta.getId());
+  }
+
+  // Disparador: al editar el Sheet (para "Pagado" -> factura)
+  const yaExiste = ScriptApp.getProjectTriggers()
+    .some(t => t.getHandlerFunction() === "alEditar");
+  if(!yaExiste){
+    ScriptApp.newTrigger("alEditar").forSpreadsheet(ss).onEdit().create();
+  }
+
+  SpreadsheetApp.getUi().alert(
+    "Configuración lista.\n\n" +
+    "1. Rellena en la pestaña Config: CLUB_DIRECCION, CLUB_EMAIL y BIZUM_TELEFONO.\n" +
+    "2. Revisa importes y contraprestaciones en la pestaña Ofertas.\n" +
+    "3. Implementa el script como aplicación web (ver README) y copia la URL en patrocinio.html."
+  );
+}
+
+
+/* ============================================================
+   API PARA LA WEB
+   ============================================================ */
+
+function doGet(e){
+  const accion = (e && e.parameter && e.parameter.accion) || "ofertas";
+  if(accion === "ofertas"){
+    const config = leerConfig_();
+    return json_({
+      ok: true,
+      temporada: config.TEMPORADA,
+      ivaPorcentaje: Number(config.IVA_PORCENTAJE) || 0,
+      ofertas: leerOfertas_(true)
+    });
+  }
+  return json_({ ok: false, error: "Acción desconocida" });
+}
+
+function doPost(e){
+  let datos;
+  try{
+    datos = JSON.parse(e.postData.contents);
+  }catch(err){
+    return json_({ ok: false, error: "Datos no válidos" });
+  }
+
+  // Campo trampa anti-spam: las personas no lo ven ni lo rellenan
+  if(datos.web){
+    return json_({ ok: true, referencia: "OK" });
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try{
+    const resultado = registrarSolicitud_(datos);
+    return json_(resultado);
+  }catch(err){
+    console.error(err);
+    return json_({ ok: false, error: err.message || String(err) });
+  }finally{
+    lock.releaseLock();
+  }
+}
+
+
+/* ============================================================
+   SOLICITUD -> FILA + CARPETA + CONTRATO + CORREO
+   ============================================================ */
+
+function registrarSolicitud_(d){
+  const config = leerConfig_();
+  const oferta = leerOfertas_(true).find(o => o.id === String(d.ofertaId || ""));
+  if(!oferta) throw new Error("La oferta elegida ya no está disponible.");
+
+  const limpio = validarSolicitud_(d, oferta);
+
+  const ivaPct = Number(config.IVA_PORCENTAJE) || 0;
+  const iva = redondear_(limpio.importe * ivaPct / 100);
+  const total = redondear_(limpio.importe + iva);
+
+  const num = (Number(config.ULTIMA_REFERENCIA) || 0) + 1;
+  guardarConfig_("ULTIMA_REFERENCIA", String(num));
+  const temporadaCorta = String(config.TEMPORADA).replace(/\D/g, "").slice(-4);   // "2728"
+  const referencia = "UECB-" + temporadaCorta + "-" + String(num).padStart(3, "0");
+
+  const ahora = new Date();
+  const aceptacion = "Aceptado en la web por " + limpio.representante +
+    " el " + formatoFechaHora_(ahora);
+
+  // Carpeta de la empresa
+  const carpeta = carpetaEmpresa_(config, referencia, limpio.empresa);
+
+  const sol = Object.assign({}, limpio, {
+    referencia, oferta, iva, total, ivaPct, aceptacion,
+    fecha: ahora, temporada: config.TEMPORADA
+  });
+
+  // Contrato
+  const pdfContrato = Utilities.newBlob(htmlContrato_(sol, config), MimeType.HTML,
+      "Contrato " + referencia + ".html")
+    .getAs(MimeType.PDF)
+    .setName("Contrato " + referencia + " - " + limpio.empresa + ".pdf");
+  const archivoContrato = carpeta.createFile(pdfContrato);
+
+  // Fila en el Sheet
+  const estado = total > 0 ? "Pendiente de pago" : "Contrato enviado";
+  const fila = {
+    "Referencia": referencia,
+    "Fecha solicitud": ahora,
+    "Temporada": config.TEMPORADA,
+    "Oferta": oferta.nombre,
+    "Nivel": oferta.nivel,
+    "Vía": oferta.via,
+    "Tipo de aportación": limpio.tipoAportacion,
+    "Empresa / razón social": limpio.empresa,
+    "CIF / NIF": limpio.cif,
+    "Dirección fiscal": limpio.direccion,
+    "Código postal": limpio.cp,
+    "Población": limpio.poblacion,
+    "Representante": limpio.representante,
+    "DNI representante": limpio.dniRepresentante,
+    "Cargo": limpio.cargo,
+    "Correo": limpio.correo,
+    "Teléfono": limpio.telefono,
+    "Importe económico (€)": limpio.importe,
+    "IVA (€)": iva,
+    "Total a pagar (€)": total,
+    "Aportación en especie": limpio.especie,
+    "Valor estimado especie (€)": limpio.valorEspecie,
+    "Comentarios": limpio.comentarios,
+    "Aceptación contrato": aceptacion,
+    "Estado": estado,
+    "Carpeta": carpeta.getUrl(),
+    "Contrato PDF": archivoContrato.getUrl()
+  };
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
+  hoja.appendRow(COLUMNAS_SOLICITUDES.map(c => fila[c] !== undefined ? fila[c] : ""));
+
+  // Correo a la empresa (con copia al club). Si falla (p. ej. cuota de
+  // correos agotada) la solicitud ya está guardada: se anota y se puede
+  // reenviar luego desde el menú.
+  try{
+    enviarCorreoContrato_(sol, config, pdfContrato);
+  }catch(err){
+    escribirCelda_(hoja, hoja.getLastRow(), "Notas internas",
+      "No se pudo enviar el contrato por correo: " + err.message);
+  }
+
+  return {
+    ok: true,
+    referencia,
+    empresa: limpio.empresa,
+    correo: limpio.correo,
+    importe: limpio.importe,
+    iva, total, ivaPorcentaje: ivaPct,
+    pago: total > 0 ? {
+      bizum: config.BIZUM_TELEFONO || "",
+      iban: config.IBAN || "",
+      concepto: referencia,
+      plazoDias: Number(config.PLAZO_PAGO_DIAS) || 30
+    } : null
+  };
+}
+
+function validarSolicitud_(d, oferta){
+  const txt = (v, max) => String(v == null ? "" : v).trim().slice(0, max || 300);
+  const num = v => {
+    const n = Number(String(v == null ? "" : v).replace(",", "."));
+    return isFinite(n) && n > 0 ? redondear_(n) : 0;
+  };
+
+  const r = {
+    empresa: txt(d.empresa, 150),
+    cif: txt(d.cif, 15).toUpperCase().replace(/[\s-]/g, ""),
+    direccion: txt(d.direccion, 200),
+    cp: txt(d.cp, 10),
+    poblacion: txt(d.poblacion, 100),
+    representante: txt(d.representante, 120),
+    dniRepresentante: txt(d.dniRepresentante, 15).toUpperCase().replace(/[\s-]/g, ""),
+    cargo: txt(d.cargo, 80),
+    correo: txt(d.correo, 150).toLowerCase(),
+    telefono: txt(d.telefono, 30),
+    importe: num(d.importe),
+    especie: txt(d.especie, 1000),
+    valorEspecie: num(d.valorEspecie),
+    comentarios: txt(d.comentarios, 1000)
+  };
+
+  const faltan = [];
+  if(!r.empresa) faltan.push("empresa");
+  if(!r.direccion) faltan.push("dirección");
+  if(!r.cp) faltan.push("código postal");
+  if(!r.poblacion) faltan.push("población");
+  if(!r.representante) faltan.push("representante");
+  if(faltan.length) throw new Error("Faltan datos: " + faltan.join(", ") + ".");
+
+  if(!/^[A-Z0-9]{8,10}$/.test(r.cif)) throw new Error("El CIF / NIF no parece válido.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.correo)) throw new Error("El correo no parece válido.");
+  if(d.aceptaContrato !== true) throw new Error("Hay que aceptar las condiciones del acuerdo.");
+
+  const tipo = String(oferta.tipo).toLowerCase();
+  if(tipo === "especie"){
+    r.importe = 0;
+    if(!r.especie) throw new Error("Describe el producto o servicio que aportas.");
+  }else if(tipo === "dinero"){
+    r.especie = "";
+    r.valorEspecie = 0;
+    if(r.importe < oferta.importeMinimo) throw new Error("El importe mínimo de esta oferta es " + euros_(oferta.importeMinimo) + ".");
+  }else{ // mixto: dinero obligatorio (mínimo) + especie opcional
+    if(r.importe < oferta.importeMinimo) throw new Error("La aportación económica mínima de esta oferta es " + euros_(oferta.importeMinimo) + ".");
+  }
+
+  r.tipoAportacion = r.importe > 0 && r.especie ? "Dinero y especie"
+    : r.importe > 0 ? "Dinero" : "Especie";
+  return r;
+}
+
+
+/* ============================================================
+   FACTURAS
+   ============================================================ */
+
+/** Disparador instalable: si una fila pasa a "Pagado", se factura. */
+function alEditar(e){
+  const hoja = e.range.getSheet();
+  if(hoja.getName() !== HOJA_SOLICITUDES) return;
+  const colEstado = COLUMNAS_SOLICITUDES.indexOf("Estado") + 1;
+  if(e.range.getColumn() > colEstado || e.range.getLastColumn() < colEstado) return;
+
+  for(let fila = e.range.getRow(); fila <= e.range.getLastRow(); fila++){
+    if(fila < 2) continue;
+    const estado = hoja.getRange(fila, colEstado).getValue();
+    if(estado === "Pagado"){
+      try{
+        emitirFactura_(fila);
+      }catch(err){
+        hoja.getRange(fila, COLUMNAS_SOLICITUDES.indexOf("Notas internas") + 1)
+          .setValue("Error al facturar: " + err.message);
+      }
+    }
+  }
+}
+
+function emitirFacturaFilaSeleccionada(){
+  const hoja = SpreadsheetApp.getActiveSheet();
+  const ui = SpreadsheetApp.getUi();
+  if(hoja.getName() !== HOJA_SOLICITUDES){
+    ui.alert("Selecciona una fila de la pestaña " + HOJA_SOLICITUDES + ".");
+    return;
+  }
+  try{
+    const numero = emitirFactura_(hoja.getActiveRange().getRow());
+    ui.alert("Factura " + numero + " emitida y enviada.");
+  }catch(err){
+    ui.alert(err.message);
+  }
+}
+
+function emitirFactura_(fila){
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try{
+    const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
+    const s = leerFila_(hoja, fila);
+    if(!s["Referencia"]) throw new Error("La fila " + fila + " no es una solicitud.");
+    if(s["Nº factura"]) throw new Error("Esta solicitud ya tiene la factura " + s["Nº factura"] + ".");
+    if(!(Number(s["Importe económico (€)"]) > 0)){
+      throw new Error("Esta solicitud no tiene importe económico: no se factura (aportación solo en especie).");
+    }
+
+    const config = leerConfig_();
+    if(!config.CLUB_DIRECCION) throw new Error("Falta CLUB_DIRECCION en la pestaña Config: es obligatoria en la factura.");
+
+    const n = (Number(config.ULTIMO_NUMERO_FACTURA) || 0) + 1;
+    const numero = config.SERIE_FACTURA + String(n).padStart(4, "0");
+    const hoy = new Date();
+    const fechaPago = s["Fecha pago"] instanceof Date ? s["Fecha pago"] : hoy;
+
+    const html = htmlFactura_(s, config, numero, hoy, fechaPago);
+    const pdf = Utilities.newBlob(html, MimeType.HTML, "Factura " + numero + ".html")
+      .getAs(MimeType.PDF)
+      .setName("Factura " + numero + " - " + s["Empresa / razón social"] + ".pdf");
+
+    const carpeta = carpetaDesdeUrl_(s["Carpeta"]) ||
+      carpetaEmpresa_(config, s["Referencia"], s["Empresa / razón social"]);
+    const archivo = carpeta.createFile(pdf);
+
+    guardarConfig_("ULTIMO_NUMERO_FACTURA", String(n));
+    escribirCelda_(hoja, fila, "Nº factura", numero);
+    escribirCelda_(hoja, fila, "Factura PDF", archivo.getUrl());
+    escribirCelda_(hoja, fila, "Fecha pago", fechaPago);
+    escribirCelda_(hoja, fila, "Estado", "Facturado");
+
+    const opciones = {
+      name: config.CLUB_NOMBRE,
+      attachments: [pdf],
+      htmlBody:
+        "<p>Hola " + esc_(s["Representante"]) + ",</p>" +
+        "<p>Hemos recibido el pago de vuestro patrocinio (" + esc_(s["Referencia"]) + "). " +
+        "¡Muchas gracias por apoyar a la UE Castellbisbal!</p>" +
+        "<p>Os adjuntamos la factura <b>" + esc_(numero) + "</b>.</p>" +
+        "<p>Un saludo,<br>" + esc_(config.CLUB_NOMBRE) + "</p>"
+    };
+    if(config.CLUB_EMAIL){ opciones.cc = config.CLUB_EMAIL; opciones.replyTo = config.CLUB_EMAIL; }
+    MailApp.sendEmail(s["Correo"], "Factura " + numero + " — UE Castellbisbal", "", opciones);
+
+    return numero;
+  }finally{
+    lock.releaseLock();
+  }
+}
+
+function reenviarContratoFilaSeleccionada(){
+  const hoja = SpreadsheetApp.getActiveSheet();
+  const ui = SpreadsheetApp.getUi();
+  if(hoja.getName() !== HOJA_SOLICITUDES){
+    ui.alert("Selecciona una fila de la pestaña " + HOJA_SOLICITUDES + ".");
+    return;
+  }
+  const s = leerFila_(hoja, hoja.getActiveRange().getRow());
+  const id = idDesdeUrl_(s["Contrato PDF"]);
+  if(!id){ ui.alert("Esta fila no tiene contrato."); return; }
+  const config = leerConfig_();
+  const opciones = {
+    name: config.CLUB_NOMBRE,
+    attachments: [DriveApp.getFileById(id).getBlob()],
+    htmlBody: "<p>Hola " + esc_(s["Representante"]) + ",</p><p>Os reenviamos el acuerdo de " +
+      "colaboración " + esc_(s["Referencia"]) + ".</p><p>Un saludo,<br>" + esc_(config.CLUB_NOMBRE) + "</p>"
+  };
+  if(config.CLUB_EMAIL){ opciones.cc = config.CLUB_EMAIL; opciones.replyTo = config.CLUB_EMAIL; }
+  MailApp.sendEmail(s["Correo"], "Acuerdo de colaboración " + s["Referencia"] + " — UE Castellbisbal", "", opciones);
+  ui.alert("Contrato reenviado a " + s["Correo"] + ".");
+}
+
+
+/* ============================================================
+   DOCUMENTOS (HTML -> PDF)
+   ============================================================ */
+
+const ESTILO_DOC_ =
+  "<style>" +
+  "body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#111;margin:0;}" +
+  "h1{font-size:20pt;color:#2e1150;margin:0 0 4px;letter-spacing:1px;}" +
+  "h2{font-size:12pt;color:#7b35c8;border-bottom:2px solid #7b35c8;padding-bottom:4px;margin:22px 0 10px;text-transform:uppercase;}" +
+  ".sub{color:#555;font-size:10pt;margin:0 0 18px;}" +
+  "table{width:100%;border-collapse:collapse;}" +
+  "td,th{padding:6px 8px;vertical-align:top;font-size:10.5pt;}" +
+  ".partes td{width:50%;border:1px solid #ddd;}" +
+  ".lineas th{background:#2e1150;color:#fff;text-align:left;}" +
+  ".lineas td{border-bottom:1px solid #ddd;}" +
+  ".num{text-align:right;white-space:nowrap;}" +
+  ".total td{font-weight:bold;font-size:12pt;border-top:2px solid #2e1150;}" +
+  "ul{margin:6px 0 0 18px;padding:0;} li{margin-bottom:3px;}" +
+  ".nota{font-size:9pt;color:#555;margin-top:18px;}" +
+  ".firmas td{width:50%;padding-top:40px;text-align:center;font-size:10pt;}" +
+  "</style>";
+
+function htmlContrato_(s, c){
+  const o = s.oferta;
+  const contra = String(o.contraprestaciones || "").split(";").map(t => t.trim()).filter(Boolean);
+  const aporta = [];
+  if(s.importe > 0){
+    aporta.push("Aportación económica de " + euros_(s.importe) +
+      (s.ivaPct ? " + IVA (" + s.ivaPct + "%: " + euros_(s.iva) + "), total " + euros_(s.total) : "") +
+      ", a pagar por Bizum" + (c.IBAN ? " o transferencia" : "") + " en un plazo de " +
+      (Number(c.PLAZO_PAGO_DIAS) || 30) + " días indicando la referencia " + s.referencia + ".");
+  }
+  if(s.especie){
+    aporta.push("Aportación en especie: " + s.especie +
+      (s.valorEspecie ? " (valor estimado: " + euros_(s.valorEspecie) + ")" : "") + ".");
+  }
+
+  return "<html><head><meta charset='utf-8'>" + ESTILO_DOC_ + "</head><body>" +
+    "<h1>ACUERDO DE COLABORACIÓN</h1>" +
+    "<p class='sub'>UE Castellbisbal · Temporada " + esc_(s.temporada) + " · Referencia " + esc_(s.referencia) + "</p>" +
+    "<p>El presente acuerdo establece la colaboración entre las siguientes partes para la temporada " + esc_(s.temporada) + ".</p>" +
+
+    "<h2>Las partes</h2>" +
+    "<table class='partes'><tr>" +
+    "<td><b>EL CLUB</b><br>Entidad: " + esc_(c.CLUB_NOMBRE) + "<br>CIF: " + esc_(c.CLUB_CIF) +
+      (c.CLUB_DIRECCION ? "<br>Domicilio: " + esc_(c.CLUB_DIRECCION) : "") +
+      "<br>Representada por: " + esc_(c.CLUB_REPRESENTANTE) + (c.CLUB_CARGO ? " (" + esc_(c.CLUB_CARGO) + ")" : "") + "</td>" +
+    "<td><b>LA EMPRESA</b><br>Empresa: " + esc_(s.empresa) + "<br>CIF / NIF: " + esc_(s.cif) +
+      "<br>Domicilio: " + esc_(s.direccion) + ", " + esc_(s.cp) + " " + esc_(s.poblacion) +
+      "<br>Representada por: " + esc_(s.representante) +
+      (s.dniRepresentante ? " (DNI " + esc_(s.dniRepresentante) + ")" : "") +
+      (s.cargo ? ", " + esc_(s.cargo) : "") + "</td>" +
+    "</tr></table>" +
+
+    "<h2>Nivel de colaboración acordado</h2>" +
+    "<p><b>" + esc_(o.via) + " · " + esc_(o.nivel).toUpperCase() + "</b> — " + esc_(o.nombre) + "<br>" + esc_(o.descripcion) + "</p>" +
+
+    "<h2>Prestaciones de cada parte</h2>" +
+    "<table class='partes'><tr>" +
+    "<td><b>LA EMPRESA APORTA</b><ul>" + aporta.map(t => "<li>" + esc_(t) + "</li>").join("") + "</ul></td>" +
+    "<td><b>EL CLUB OFRECE</b><ul>" + contra.map(t => "<li>" + esc_(t) + "</li>").join("") + "</ul></td>" +
+    "</tr></table>" +
+    "<p class='nota'>La visibilidad concreta se adaptará al tipo de colaboración y a las posibilidades reales del club.</p>" +
+
+    "<h2>Condiciones</h2>" +
+    "<ul>" +
+    "<li>Vigencia: temporada " + esc_(s.temporada) + ". El acuerdo podrá renovarse de mutuo acuerdo entre ambas partes.</li>" +
+    (s.importe > 0 ? "<li>El club emitirá la factura correspondiente a la aportación económica una vez recibido el pago.</li>" : "") +
+    "<li>La empresa autoriza al club a usar su nombre y logotipo únicamente para las prestaciones descritas en este acuerdo.</li>" +
+    "<li>Cualquiera de las partes podrá resolver el acuerdo por incumplimiento de la otra, comunicándolo por escrito.</li>" +
+    "</ul>" +
+    (s.comentarios ? "<p><b>Observaciones de la empresa:</b> " + esc_(s.comentarios) + "</p>" : "") +
+
+    "<h2>Aceptación</h2>" +
+    "<p>La empresa ha aceptado electrónicamente este acuerdo desde la web uecastellbisbal.cat. " +
+      esc_(s.aceptacion) + " (correo: " + esc_(s.correo) + ").</p>" +
+    "<table class='firmas'><tr>" +
+    "<td>POR EL CLUB<br><br>" + esc_(c.CLUB_REPRESENTANTE) + "</td>" +
+    "<td>POR LA EMPRESA<br><br>" + esc_(s.representante) + "<br><i>Aceptado electrónicamente</i></td>" +
+    "</tr></table>" +
+    "</body></html>";
+}
+
+function htmlFactura_(s, c, numero, fecha, fechaPago){
+  const base = Number(s["Importe económico (€)"]) || 0;
+  const iva = Number(s["IVA (€)"]) || 0;
+  const total = Number(s["Total a pagar (€)"]) || redondear_(base + iva);
+  const ivaPct = base ? Math.round(iva / base * 100) : 0;
+
+  return "<html><head><meta charset='utf-8'>" + ESTILO_DOC_ + "</head><body>" +
+    "<h1>FACTURA</h1>" +
+    "<p class='sub'>Nº " + esc_(numero) + " · Fecha de emisión: " + formatoFecha_(fecha) + "</p>" +
+    "<table class='partes'><tr>" +
+    "<td><b>EMISOR</b><br>" + esc_(c.CLUB_NOMBRE) + "<br>CIF: " + esc_(c.CLUB_CIF) + "<br>" + esc_(c.CLUB_DIRECCION) +
+      (c.CLUB_EMAIL ? "<br>" + esc_(c.CLUB_EMAIL) : "") + "</td>" +
+    "<td><b>CLIENTE</b><br>" + esc_(s["Empresa / razón social"]) + "<br>CIF / NIF: " + esc_(s["CIF / NIF"]) +
+      "<br>" + esc_(s["Dirección fiscal"]) + "<br>" + esc_(s["Código postal"]) + " " + esc_(s["Población"]) + "</td>" +
+    "</tr></table>" +
+
+    "<h2>Detalle</h2>" +
+    "<table class='lineas'>" +
+    "<tr><th>Concepto</th><th class='num'>Importe</th></tr>" +
+    "<tr><td>Patrocinio " + esc_(s["Nivel"]) + " (" + esc_(s["Oferta"]) + ") — UE Castellbisbal, temporada " +
+      esc_(s["Temporada"]) + ". Acuerdo " + esc_(s["Referencia"]) + ".</td><td class='num'>" + euros_(base) + "</td></tr>" +
+    "</table>" +
+    "<table style='margin-top:10px'>" +
+    "<tr><td class='num' style='width:80%'>Base imponible</td><td class='num'>" + euros_(base) + "</td></tr>" +
+    "<tr><td class='num'>IVA (" + ivaPct + "%)</td><td class='num'>" + euros_(iva) + "</td></tr>" +
+    "<tr class='total'><td class='num'>TOTAL</td><td class='num'>" + euros_(total) + "</td></tr>" +
+    "</table>" +
+    "<p class='nota'>Pagado el " + formatoFecha_(fechaPago) + " mediante Bizum / transferencia. Referencia de pago: " +
+      esc_(s["Referencia"]) + ".</p>" +
+    "</body></html>";
+}
+
+function enviarCorreoContrato_(s, c, pdf){
+  let pago = "";
+  if(s.total > 0){
+    pago = "<p><b>Pago:</b> " + euros_(s.total) +
+      (s.iva ? " (" + euros_(s.importe) + " + IVA " + euros_(s.iva) + ")" : "") + "</p><ul>" +
+      (c.BIZUM_TELEFONO ? "<li>Bizum al <b>" + esc_(c.BIZUM_TELEFONO) + "</b></li>" : "") +
+      (c.IBAN ? "<li>O transferencia a <b>" + esc_(c.IBAN) + "</b></li>" : "") +
+      "<li>Concepto: <b>" + esc_(s.referencia) + "</b></li>" +
+      "<li>Plazo: " + (Number(c.PLAZO_PAGO_DIAS) || 30) + " días</li></ul>" +
+      "<p>En cuanto lo recibamos os enviaremos la factura por correo.</p>";
+  }else{
+    pago = "<p>Nos pondremos en contacto con vosotros para coordinar la entrega de vuestra aportación.</p>";
+  }
+
+  const opciones = {
+    name: c.CLUB_NOMBRE,
+    attachments: [pdf],
+    htmlBody:
+      "<p>Hola " + esc_(s.representante) + ",</p>" +
+      "<p>¡Gracias por sumaros a la UE Castellbisbal como <b>" + esc_(s.oferta.nombre) + " (" + esc_(s.oferta.nivel) +
+        ")</b> en la temporada " + esc_(s.temporada) + "!</p>" +
+      "<p>Os adjuntamos el acuerdo de colaboración <b>" + esc_(s.referencia) + "</b> que habéis aceptado en la web.</p>" +
+      pago +
+      "<p>Un saludo,<br>" + esc_(c.CLUB_NOMBRE) + "</p>"
+  };
+  if(c.CLUB_EMAIL){ opciones.cc = c.CLUB_EMAIL; opciones.replyTo = c.CLUB_EMAIL; }
+  MailApp.sendEmail(s.correo, "Acuerdo de colaboración " + s.referencia + " — UE Castellbisbal", "", opciones);
+}
+
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+
+function leerOfertas_(soloActivas){
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_OFERTAS);
+  if(!hoja || hoja.getLastRow() < 2) return [];
+  const valores = hoja.getRange(1, 1, hoja.getLastRow(), hoja.getLastColumn()).getValues();
+  const cab = valores.shift().map(String);
+  return valores
+    .map(f => {
+      const o = {};
+      cab.forEach((k, i) => o[k] = f[i]);
+      return {
+        id: String(o.id || "").trim(),
+        activa: String(o.activa).trim().toUpperCase() === "SI",
+        via: String(o.via || ""),
+        nivel: String(o.nivel || ""),
+        nombre: String(o.nombre || ""),
+        tipo: String(o.tipo || "especie").toLowerCase(),
+        importeMinimo: Number(o.importe_minimo) || 0,
+        descripcion: String(o.descripcion || ""),
+        contraprestaciones: String(o.contraprestaciones || ""),
+        orden: Number(o.orden) || 99
+      };
+    })
+    .filter(o => o.id && (!soloActivas || o.activa))
+    .sort((a, b) => a.orden - b.orden);
+}
+
+function leerConfig_(){
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_CONFIG);
+  const config = {};
+  CONFIG_POR_DEFECTO.forEach(f => config[f[0]] = f[1]);
+  if(hoja && hoja.getLastRow() > 1){
+    hoja.getRange(2, 1, hoja.getLastRow() - 1, 2).getValues()
+      .forEach(f => { if(f[0]) config[String(f[0]).trim()] = String(f[1]).trim(); });
+  }
+  return config;
+}
+
+function guardarConfig_(clave, valor){
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_CONFIG);
+  const claves = hoja.getRange(1, 1, hoja.getLastRow(), 1).getValues().map(f => f[0]);
+  const i = claves.indexOf(clave);
+  if(i >= 0) hoja.getRange(i + 1, 2).setValue(valor);
+  else hoja.appendRow([clave, valor, ""]);
+}
+
+function carpetaEmpresa_(config, referencia, empresa){
+  const raiz = DriveApp.getFolderById(config.CARPETA_RAIZ_ID);
+  const nombreTemporada = String(config.TEMPORADA).replace("/", "-");
+  const it = raiz.getFoldersByName(nombreTemporada);
+  const temporada = it.hasNext() ? it.next() : raiz.createFolder(nombreTemporada);
+  const nombre = referencia + " - " + String(empresa).replace(/[\/\\]/g, "-");
+  const it2 = temporada.getFoldersByName(nombre);
+  return it2.hasNext() ? it2.next() : temporada.createFolder(nombre);
+}
+
+function carpetaDesdeUrl_(url){
+  const id = idDesdeUrl_(url);
+  if(!id) return null;
+  try{ return DriveApp.getFolderById(id); }catch(e){ return null; }
+}
+
+function idDesdeUrl_(url){
+  const m = String(url || "").match(/[-\w]{25,}/);
+  return m ? m[0] : "";
+}
+
+function leerFila_(hoja, fila){
+  const cab = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0];
+  const val = hoja.getRange(fila, 1, 1, hoja.getLastColumn()).getValues()[0];
+  const o = {};
+  cab.forEach((k, i) => o[k] = val[i]);
+  return o;
+}
+
+function escribirCelda_(hoja, fila, columna, valor){
+  const cab = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0];
+  const i = cab.indexOf(columna);
+  if(i >= 0) hoja.getRange(fila, i + 1).setValue(valor);
+}
+
+function json_(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function esc_(t){
+  return String(t == null ? "" : t)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function redondear_(n){ return Math.round(Number(n) * 100) / 100; }
+
+function euros_(n){
+  const partes = redondear_(n).toFixed(2).split(".");
+  return partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + partes[1] + " €";
+}
+
+function formatoFecha_(d){
+  return Utilities.formatDate(d, "Europe/Madrid", "dd/MM/yyyy");
+}
+
+function formatoFechaHora_(d){
+  return Utilities.formatDate(d, "Europe/Madrid", "dd/MM/yyyy 'a las' HH:mm");
+}
