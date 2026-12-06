@@ -22,6 +22,18 @@
      Se guardan en la carpeta y se envían por correo. También desde
      el menú "Patrocinios > Emitir recibo / factura de la fila".
    - Las donaciones no generan contrato: no tienen contraprestación.
+   - Plazo de pago (donaciones y patrocinios con dinero): 1 semana
+     (PLAZO_PAGO_HORAS). Un
+     disparador cada 15 minutos (revisarPagosYPlazos):
+       1. lee los correos del banco en Gmail y, si encuentra un Bizum
+          con la referencia y el importe de una solicitud, la marca
+          como "Pagado" (y se emite el recibo / la factura);
+       2. manda 3 recordatorios en la semana, a los días 2, 4 y 6
+          (RECORDATORIOS_DIAS);
+       3. pasado el plazo sin pago, la marca "Caducado" (el acuerdo
+          queda sin efecto) y avisa a la empresa y al club.
+     Las filas nunca se borran: si un pago llega tarde, se marca
+     "Pagado" a mano y se factura igual.
 
    Instalación: ver README.md de esta misma carpeta.
    ============================================================ */
@@ -43,13 +55,15 @@ const COLUMNAS_SOLICITUDES = [
   "Aportación en especie", "Valor estimado especie (€)", "Comentarios",
   "Aceptación contrato", "Estado", "Fecha pago", "Nº factura",
   "Carpeta", "Contrato PDF", "Factura PDF", "Notas internas",
-  "Factura solicitada", "Nº recibo", "Recibo PDF"
+  "Factura solicitada", "Nº recibo", "Recibo PDF",
+  "Límite de pago", "Recordatorios enviados"
 ];
 
 const ESTADOS = [
   "Contrato enviado",
   "Recibo enviado",
   "Pendiente de pago",
+  "Caducado",
   "Pagado",
   "Facturado",
   "Especie entregada",
@@ -66,7 +80,10 @@ const CONFIG_POR_DEFECTO = [
   ["CLUB_EMAIL", "", "Correo del club: recibe copia de todo y es el remitente de respuesta"],
   ["BIZUM_TELEFONO", "", "Teléfono Bizum del club donde se paga"],
   ["IBAN", "", "Opcional: IBAN del club como alternativa a Bizum"],
-  ["PLAZO_PAGO_DIAS", "30", "Días para pagar desde la aceptación"],
+  ["PLAZO_PAGO_HORAS", "168", "Horas para pagar desde el envío del formulario (168 = 1 semana). Pasado el plazo, la solicitud caduca"],
+  ["RECORDATORIOS_DIAS", "2,4,6", "Días después del envío en que se recuerda el pago pendiente (2,4,6 = 3 recordatorios en la semana). Vacío = sin recordatorios"],
+  ["BANCO_REMITENTE", "", "Correo desde el que el banco avisa de cada Bizum recibido (p. ej. avisos@banco.es). Vacío = sin detección automática"],
+  ["BANCO_BUSQUEDA_EXTRA", "", "Opcional: filtro extra de Gmail para esos correos, p. ej. subject:(Bizum recibido)"],
   ["IVA_PORCENTAJE", "21", "IVA aplicado a la parte económica. Confirmar con el gestor del club"],
   ["SERIE_FACTURA", "PAT27-", "Prefijo de la numeración de facturas"],
   ["SERIE_RECIBO", "DON27-", "Prefijo de la numeración de recibos de donación"],
@@ -110,6 +127,8 @@ function onOpen(){
     .addSeparator()
     .addItem("Emitir recibo / factura de la fila seleccionada", "emitirFacturaFilaSeleccionada")
     .addItem("Reenviar contrato de la fila seleccionada", "reenviarContratoFilaSeleccionada")
+    .addSeparator()
+    .addItem("Revisar pagos y plazos ahora", "revisarPagosYPlazos")
     .addToUi();
 }
 
@@ -183,6 +202,12 @@ function configurar(){
     .some(t => t.getHandlerFunction() === "alEditar");
   if(!yaExiste){
     ScriptApp.newTrigger("alEditar").forSpreadsheet(ss).onEdit().create();
+  }
+  // Disparador: cada 15 minutos, pagos del banco y plazos de pago
+  const yaHayRevision = ScriptApp.getProjectTriggers()
+    .some(t => t.getHandlerFunction() === "revisarPagosYPlazos");
+  if(!yaHayRevision){
+    ScriptApp.newTrigger("revisarPagosYPlazos").timeBased().everyMinutes(15).create();
   }
 
   SpreadsheetApp.getUi().alert(
@@ -272,6 +297,12 @@ function registrarSolicitud_(d){
     fecha: ahora, temporada: config.TEMPORADA
   });
 
+  const estado = total > 0 ? "Pendiente de pago" : "Contrato enviado";
+  const plazoHoras = Number(config.PLAZO_PAGO_HORAS) || 168;
+  const limite = total > 0 ? new Date(ahora.getTime() + plazoHoras * 3600 * 1000) : "";
+  sol.limite = limite;
+  sol.plazoHoras = plazoHoras;
+
   // Contrato (las donaciones no tienen)
   let pdfContrato = null, archivoContrato = null;
   if(!esDonacion){
@@ -283,7 +314,6 @@ function registrarSolicitud_(d){
   }
 
   // Fila en el Sheet
-  const estado = total > 0 ? "Pendiente de pago" : "Contrato enviado";
   const fila = {
     "Referencia": referencia,
     "Fecha solicitud": ahora,
@@ -312,7 +342,8 @@ function registrarSolicitud_(d){
     "Estado": estado,
     "Carpeta": carpeta.getUrl(),
     "Contrato PDF": archivoContrato ? archivoContrato.getUrl() : "",
-    "Factura solicitada": limpio.facturaSolicitada ? "SI" : "NO"
+    "Factura solicitada": limpio.facturaSolicitada ? "SI" : "NO",
+    "Límite de pago": limite
   };
   const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
   hoja.appendRow(COLUMNAS_SOLICITUDES.map(c => fila[c] !== undefined ? fila[c] : ""));
@@ -341,7 +372,8 @@ function registrarSolicitud_(d){
       bizum: config.BIZUM_TELEFONO || "",
       iban: config.IBAN || "",
       concepto: referencia,
-      plazoDias: Number(config.PLAZO_PAGO_DIAS) || 30
+      plazoHoras: Number(config.PLAZO_PAGO_HORAS) || 168,
+      limite: limite ? limite.toISOString() : ""
     } : null
   };
 }
@@ -583,6 +615,186 @@ function reenviarContratoFilaSeleccionada(){
 
 
 /* ============================================================
+   REVISIÓN AUTOMÁTICA: PAGOS DEL BANCO Y PLAZOS DE PAGO
+   ============================================================ */
+
+/** Disparador cada 15 minutos (y menú "Revisar pagos y plazos ahora"). */
+function revisarPagosYPlazos(){
+  // Primero los pagos: así no caduca nada que ya esté pagado
+  try{ revisarCorreosBanco_(); }catch(err){ console.error("Correos del banco: " + err); }
+  revisarPlazos_();
+}
+
+/**
+ * Busca en Gmail los avisos del banco (remitente BANCO_REMITENTE) de las
+ * últimas 72 h que no se han procesado, y si contienen una referencia
+ * UECB-xxxx-xxx pendiente Y el importe exacto, marca la solicitud como
+ * pagada. Si el importe no coincide, solo deja una nota para revisarla.
+ * Requiere que esos avisos lleguen a la cuenta de Google del script
+ * (directamente o reenviados con un filtro de Gmail).
+ */
+function revisarCorreosBanco_(){
+  const config = leerConfig_();
+  const remitente = String(config.BANCO_REMITENTE || "").trim();
+  if(!remitente) return;   // sin remitente configurado no se lee nada: evita confundir los correos del propio club
+
+  const etiquetaNombre = "Patrocinios-procesado";
+  const etiqueta = GmailApp.getUserLabelByName(etiquetaNombre) || GmailApp.createLabel(etiquetaNombre);
+  const consulta = "from:(" + remitente + ") newer_than:3d -label:" + etiquetaNombre +
+    (config.BANCO_BUSQUEDA_EXTRA ? " " + config.BANCO_BUSQUEDA_EXTRA : "");
+  const hilos = GmailApp.search(consulta, 0, 50);
+  if(!hilos.length) return;
+
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
+  const yo = String(Session.getEffectiveUser().getEmail() || "").toLowerCase();
+
+  hilos.forEach(hilo => {
+    hilo.getMessages().forEach(m => {
+      if(yo && String(m.getFrom()).toLowerCase().indexOf(yo) >= 0) return;   // nunca nuestros propios correos
+      const texto = m.getSubject() + "\n" + m.getPlainBody();
+      const refs = (texto.toUpperCase().match(/UECB-\d{4}-\d{3}/g) || []);
+      const importes = importesEnTexto_(texto);
+      [...new Set(refs)].forEach(ref => {
+        const fila = buscarFilaPorReferencia_(hoja, ref);
+        if(!fila) return;
+        const s = leerFila_(hoja, fila);
+        if(s["Estado"] !== "Pendiente de pago" && s["Estado"] !== "Caducado") return;
+        const total = Number(s["Total a pagar (€)"]) || 0;
+        if(importes.some(n => Math.abs(n - total) < 0.005)){
+          escribirCelda_(hoja, fila, "Fecha pago", m.getDate());
+          escribirCelda_(hoja, fila, "Estado", "Pagado");
+          anotar_(hoja, fila, "Pago detectado automáticamente en el correo del banco (" + formatoFechaHora_(m.getDate()) + ")" +
+            (s["Estado"] === "Caducado" ? ", después del plazo" : "") + ".");
+          try{ procesarPago_(fila); }
+          catch(err){ anotar_(hoja, fila, "Error al emitir recibo / factura: " + err.message); }
+        }else{
+          anotar_(hoja, fila, "Aviso del banco con esta referencia pero el importe no coincide con " + euros_(total) +
+            ": revisar a mano (" + formatoFechaHora_(m.getDate()) + ").");
+        }
+      });
+    });
+    hilo.addLabel(etiqueta);
+  });
+}
+
+/** Recordatorio y caducidad del plazo de pago. */
+function revisarPlazos_(){
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
+  if(!hoja || hoja.getLastRow() < 2) return;
+  const config = leerConfig_();
+  const ahora = new Date();
+  const plazoHoras = Number(config.PLAZO_PAGO_HORAS) || 168;
+  const diasRecordatorio = String(config.RECORDATORIOS_DIAS || "")
+    .split(",").map(t => Number(String(t).replace(",", ".").trim())).filter(n => n > 0).sort((a, b) => a - b);
+
+  for(let fila = 2; fila <= hoja.getLastRow(); fila++){
+    const s = leerFila_(hoja, fila);
+    if(s["Estado"] !== "Pendiente de pago") continue;
+    const limite = s["Límite de pago"] instanceof Date ? s["Límite de pago"] : null;
+    if(!limite) continue;
+
+    if(ahora >= limite){
+      escribirCelda_(hoja, fila, "Estado", "Caducado");
+      anotar_(hoja, fila, "Caducado automáticamente el " + formatoFechaHora_(ahora) + " por no recibir el pago.");
+      try{ enviarCorreoCaducado_(s, config); }catch(err){ anotar_(hoja, fila, "No se pudo avisar de la caducidad: " + err.message); }
+      continue;
+    }
+
+    // Recordatorios en los días indicados desde el envío (por defecto 2, 4 y 6).
+    // "Recordatorios enviados" cuenta cuántos se han mandado ya.
+    const enviados = Number(s["Recordatorios enviados"]) || 0;
+    if(enviados < diasRecordatorio.length){
+      const envio = new Date(limite.getTime() - plazoHoras * 3600 * 1000);
+      const toca = new Date(envio.getTime() + diasRecordatorio[enviados] * 24 * 3600 * 1000);
+      if(ahora >= toca){
+        try{
+          enviarCorreoRecordatorio_(s, config, limite);
+          escribirCelda_(hoja, fila, "Recordatorios enviados", enviados + 1);
+          anotar_(hoja, fila, "Recordatorio " + (enviados + 1) + " enviado el " + formatoFechaHora_(ahora) + ".");
+        }catch(err){ anotar_(hoja, fila, "No se pudo enviar el recordatorio: " + err.message); }
+      }
+    }
+  }
+}
+
+function enviarCorreoRecordatorio_(s, c, limite){
+  const opciones = {
+    name: c.CLUB_NOMBRE,
+    htmlBody:
+      "<p>Hola " + esc_(s["Representante"]) + ",</p>" +
+      "<p>Te recordamos que todavía no hemos recibido el pago de " + esc_(s["Referencia"]) + ":</p><ul>" +
+      "<li>Importe: <b>" + euros_(s["Total a pagar (€)"]) + "</b></li>" +
+      (c.BIZUM_TELEFONO ? "<li>Bizum al <b>" + esc_(c.BIZUM_TELEFONO) + "</b></li>" : "") +
+      "<li>Concepto: <b>" + esc_(s["Referencia"]) + "</b></li>" +
+      "<li>Antes del <b>" + formatoFechaHora_(limite) + "</b>" +
+        (limite - new Date() <= 26 * 3600 * 1000 ? " — <b>es el último día</b>" : "") + "</li></ul>" +
+      "<p>Si no lo recibimos a tiempo, la solicitud se anulará automáticamente. Si ya lo has pagado, ignora este mensaje.</p>" +
+      "<p>Un saludo,<br>" + esc_(c.CLUB_NOMBRE) + "</p>"
+  };
+  if(c.CLUB_EMAIL) opciones.replyTo = c.CLUB_EMAIL;
+  MailApp.sendEmail(s["Correo"], "Recordatorio de pago " + s["Referencia"] + " — UE Castellbisbal", "", opciones);
+}
+
+function enviarCorreoCaducado_(s, c){
+  const esDonacion = s["Tipo de aportación"] === "Donación";
+  const opciones = {
+    name: c.CLUB_NOMBRE,
+    htmlBody:
+      "<p>Hola " + esc_(s["Representante"]) + ",</p>" +
+      "<p>No hemos recibido el pago de " + esc_(s["Referencia"]) + " dentro del plazo, así que " +
+      (esDonacion ? "la donación se ha anulado." : "el acuerdo de colaboración ha quedado sin efecto.") + "</p>" +
+      "<p>Si lo has pagado y es un error, o si quieres volver a intentarlo, responde a este correo y lo revisamos.</p>" +
+      "<p>Un saludo,<br>" + esc_(c.CLUB_NOMBRE) + "</p>"
+  };
+  if(c.CLUB_EMAIL){ opciones.cc = c.CLUB_EMAIL; opciones.replyTo = c.CLUB_EMAIL; }
+  MailApp.sendEmail(s["Correo"], "Solicitud " + s["Referencia"] + " anulada por falta de pago — UE Castellbisbal", "", opciones);
+}
+
+/**
+ * Importes que aparecen en un texto, solo si van junto a "€"/"EUR"/"euros"
+ * o detrás de "importe"/"cantidad" (para no confundirlos con fechas, horas
+ * o el número de la referencia): "25,00 €", "1.000,00 EUR", "€ 25.00",
+ * "Importe: 25,00"...
+ */
+function importesEnTexto_(texto){
+  const limpio = String(texto).replace(/UECB-\d{4}-\d{3}/gi, " ");
+  const num = "(\\d{1,3}(?:[.\\s]\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?";
+  const patrones = [
+    new RegExp(num + "\\s*(?:€|eur\\b|euros?\\b)", "gi"),
+    new RegExp("(?:€|eur\\b)\\s*" + num, "gi"),
+    new RegExp("(?:importe|cantidad)\\s*:?\\s*" + num, "gi")
+  ];
+  const out = [];
+  patrones.forEach(re => {
+    let m;
+    while((m = re.exec(limpio)) !== null){
+      const entero = m[1].replace(/[.\s]/g, "");
+      const dec = m[2] ? (m[2].length === 1 ? m[2] + "0" : m[2]) : "00";
+      out.push(Number(entero + "." + dec));
+    }
+  });
+  return out;
+}
+
+function buscarFilaPorReferencia_(hoja, ref){
+  if(hoja.getLastRow() < 2) return 0;
+  const refs = hoja.getRange(2, 1, hoja.getLastRow() - 1, 1).getValues();
+  for(let i = 0; i < refs.length; i++){
+    if(String(refs[i][0]).toUpperCase() === ref) return i + 2;
+  }
+  return 0;
+}
+
+function anotar_(hoja, fila, texto){
+  const cab = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0];
+  const col = cab.indexOf("Notas internas") + 1;
+  if(!col) return;
+  const celda = hoja.getRange(fila, col);
+  const previo = String(celda.getValue() || "");
+  celda.setValue(previo ? previo + "\n" + texto : texto);
+}
+
+/* ============================================================
    DOCUMENTOS (HTML -> PDF)
    ============================================================ */
 
@@ -611,8 +823,9 @@ function htmlContrato_(s, c){
   if(s.importe > 0){
     aporta.push("Aportación económica de " + euros_(s.importe) +
       (s.ivaPct ? " + IVA (" + s.ivaPct + "%: " + euros_(s.iva) + "), total " + euros_(s.total) : "") +
-      ", a pagar por Bizum" + (c.IBAN ? " o transferencia" : "") + " en un plazo de " +
-      (Number(c.PLAZO_PAGO_DIAS) || 30) + " días indicando la referencia " + s.referencia + ".");
+      ", a pagar por Bizum" + (c.IBAN ? " o transferencia" : "") + " antes del " +
+      formatoFechaHora_(s.limite) + " (" + textoPlazo_(s.plazoHoras) + " desde la aceptación), indicando la referencia " +
+      s.referencia + " como concepto.");
   }
   if(s.especie){
     aporta.push("Aportación en especie: " + s.especie +
@@ -649,7 +862,9 @@ function htmlContrato_(s, c){
     "<h2>Condiciones</h2>" +
     "<ul>" +
     "<li>Vigencia: temporada " + esc_(s.temporada) + ". El acuerdo podrá renovarse de mutuo acuerdo entre ambas partes.</li>" +
-    (s.importe > 0 ? "<li>El club emitirá la factura correspondiente a la aportación económica una vez recibido el pago.</li>" : "") +
+    (s.importe > 0 ? "<li>Si la aportación económica no se recibe dentro del plazo indicado, este acuerdo quedará " +
+      "sin efecto automáticamente, sin obligación para ninguna de las partes.</li>" +
+      "<li>El club emitirá la factura correspondiente a la aportación económica una vez recibido el pago.</li>" : "") +
     "<li>La empresa autoriza al club a usar su nombre y logotipo únicamente para las prestaciones descritas en este acuerdo.</li>" +
     "<li>Cualquiera de las partes podrá resolver el acuerdo por incumplimiento de la otra, comunicándolo por escrito.</li>" +
     "</ul>" +
@@ -737,7 +952,8 @@ function enviarCorreoDonacion_(s, c){
       "<li>Importe: <b>" + euros_(s.total) + "</b></li>" +
       (c.BIZUM_TELEFONO ? "<li>Bizum al <b>" + esc_(c.BIZUM_TELEFONO) + "</b></li>" : "") +
       (c.IBAN ? "<li>O transferencia a <b>" + esc_(c.IBAN) + "</b></li>" : "") +
-      "<li>Concepto: <b>" + esc_(s.referencia) + "</b></li></ul>" +
+      "<li>Concepto: <b>" + esc_(s.referencia) + "</b></li>" +
+      "<li>Antes del <b>" + formatoFechaHora_(s.limite) + "</b> (" + textoPlazo_(s.plazoHoras) + "). Pasado ese plazo, la donación se anula.</li></ul>" +
       "<p>Cuando lo recibamos te enviaremos el <b>recibo de la donación</b>" +
       (s.facturaSolicitada ? " y la <b>factura</b> que has solicitado" : "") + ".</p>" +
       "<p>Un saludo,<br>" + esc_(c.CLUB_NOMBRE) + "</p>"
@@ -754,7 +970,8 @@ function enviarCorreoContrato_(s, c, pdf){
       (c.BIZUM_TELEFONO ? "<li>Bizum al <b>" + esc_(c.BIZUM_TELEFONO) + "</b></li>" : "") +
       (c.IBAN ? "<li>O transferencia a <b>" + esc_(c.IBAN) + "</b></li>" : "") +
       "<li>Concepto: <b>" + esc_(s.referencia) + "</b></li>" +
-      "<li>Plazo: " + (Number(c.PLAZO_PAGO_DIAS) || 30) + " días</li></ul>" +
+      "<li>Plazo: antes del <b>" + formatoFechaHora_(s.limite) + "</b> (" + textoPlazo_(s.plazoHoras) + "). " +
+        "Si no lo recibimos a tiempo, el acuerdo quedará sin efecto.</li></ul>" +
       "<p>En cuanto lo recibamos os enviaremos la factura por correo.</p>";
   }else{
     pago = "<p>Nos pondremos en contacto con vosotros para coordinar la entrega de vuestra aportación.</p>";
@@ -869,6 +1086,14 @@ function esc_(t){
   return String(t == null ? "" : t)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/** 168 -> "1 semana", 72 -> "3 días", 36 -> "36 horas" */
+function textoPlazo_(horas){
+  const h = Number(horas) || 0;
+  if(h % 168 === 0) return h === 168 ? "1 semana" : (h / 168) + " semanas";
+  if(h % 24 === 0) return h === 24 ? "24 horas" : (h / 24) + " días";
+  return h + " horas";
 }
 
 function redondear_(n){ return Math.round(Number(n) * 100) / 100; }

@@ -478,6 +478,18 @@ ul{ list-style:none; }
   cursor:pointer;
   padding:0;
 }
+.pat-plazo{
+  margin-top:16px;
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:30px;
+  background:rgba(229,193,88,0.12);
+  border:1px solid rgba(229,193,88,0.5);
+  color:#f0d878 !important;
+  font-weight:700;
+  font-size:13.5px !important;
+}
+.pat-plazo.is-vencido{ background:rgba(220,60,80,0.12); border-color:rgba(220,60,80,0.5); color:#ffb3bd !important; }
 .pat-demo{
   margin-top:18px;
   padding:10px 14px;
@@ -746,7 +758,7 @@ ul{ list-style:none; }
     <h4>La empresa aporta</h4>
     <ul>
       <li>La aportación económica y/o en especie indicada en el formulario.</li>
-      <li>Si hay aportación económica, la paga por Bizum en el plazo indicado en el contrato, con la referencia que recibirá. Se le aplica el IVA correspondiente.</li>
+      <li>Si hay aportación económica, la paga por Bizum en un plazo de <b>una semana</b>, con la referencia que recibirá. Se le aplica el IVA correspondiente. Si el pago no llega a tiempo, el acuerdo queda sin efecto automáticamente.</li>
     </ul>
     <h4>El club ofrece</h4>
     <ul>
@@ -1099,7 +1111,8 @@ document.getElementById("patForm").addEventListener("submit", async (e) => {
       res = { ok:true, referencia:"UECB-2728-DEMO", empresa:d.empresa || d.representante, correo:d.correo,
               donacion: o.tipo === "donacion", facturaSolicitada: d.facturaSolicitada,
               importe:d.importe, iva, total:d.importe + iva, ivaPorcentaje,
-              pago: d.importe > 0 ? { bizum:"600 000 000", iban:"", concepto:"UECB-2728-DEMO", plazoDias:30 } : null };
+              pago: d.importe > 0 ? { bizum:"600 000 000", iban:"", concepto:"UECB-2728-DEMO", plazoHoras:168,
+                                     limite:new Date(Date.now() + 168 * 3600 * 1000).toISOString() } : null };
     }else{
       // Apps Script no contesta bien al preflight CORS de "application/json":
       // se manda como texto plano y el script hace JSON.parse() del cuerpo.
@@ -1131,8 +1144,10 @@ function pintarResultado(r){
     datos.push(`<div class="pat-pago-dato"><span>Concepto</span><strong>${escaparHTML(p.concepto)}</strong><button class="pat-copiar" type="button" data-copiar="${escaparHTML(p.concepto)}">Copiar</button></div>`);
     if(p.iban) datos.push(`<div class="pat-pago-dato"><span>O transferencia</span><strong style="font-size:15px">${escaparHTML(p.iban)}</strong><button class="pat-copiar" type="button" data-copiar="${escaparHTML(String(p.iban).replace(/\s/g, ""))}">Copiar</button></div>`);
     pago = `
-      <p><b>Último paso: el pago.</b> Haz un Bizum con estos datos${r.donacion ? "" : ` en los próximos ${p.plazoDias} días`}. Pon el concepto tal cual para que sepamos que es tuyo. En cuanto lo recibamos te enviaremos ${r.donacion ? (r.facturaSolicitada ? "el recibo de la donación y la factura" : "el recibo de la donación") : "la factura"} a <b>${escaparHTML(r.correo)}</b>.</p>
-      <div class="pat-pago">${datos.join("")}</div>`;
+      <p><b>Último paso: el pago.</b> Haz un Bizum con estos datos antes del <b>${formatoLimite(p.limite)}</b>. Pon el concepto tal cual para que sepamos que es tuyo. En cuanto lo recibamos te enviaremos ${r.donacion ? (r.facturaSolicitada ? "el recibo de la donación y la factura" : "el recibo de la donación") : "la factura"} a <b>${escaparHTML(r.correo)}</b>.</p>
+      <div class="pat-pago">${datos.join("")}</div>
+      <p class="pat-plazo" id="patPlazo"></p>
+      <p>Si no lo recibimos en ${textoPlazo(p.plazoHoras || 168)}, ${r.donacion ? "la donación se anulará" : "el acuerdo quedará sin efecto"} automáticamente.</p>`;
     marcarPaso(4);
   }else{
     pago = `<p>Tu aportación es en especie, así que no hay nada que pagar. Nos pondremos en contacto contigo para coordinar la entrega.</p>`;
@@ -1148,6 +1163,7 @@ function pintarResultado(r){
     ${pago}
     ${MODO_DEMO ? `<p class="pat-demo">Modo demostración: la página aún no está conectada al Google Sheet del club. No se ha guardado nada ni se ha enviado ningún correo, y el número de Bizum es de ejemplo.</p>` : ""}
   `;
+  if(p && p.limite) iniciarCuentaAtras(new Date(p.limite));
   document.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", async () => {
     try{ await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado"; }
     catch(err){ b.textContent = b.dataset.copiar; }
@@ -1158,6 +1174,42 @@ function pintarResultado(r){
   hecho.hidden = false;
   hecho.scrollIntoView({ behavior:"smooth", block:"start" });
   document.getElementById("patForm").reset();
+}
+
+function textoPlazo(horas){
+  if(horas % 168 === 0) return horas === 168 ? "una semana" : `${horas / 168} semanas`;
+  if(horas % 24 === 0 && horas > 24) return `${horas / 24} días`;
+  return `${horas} horas`;
+}
+
+function formatoLimite(iso){
+  const d = new Date(iso);
+  if(isNaN(d)) return "";
+  return d.toLocaleString("es-ES", { weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Madrid" });
+}
+
+let temporizadorPlazo = null;
+function iniciarCuentaAtras(limite){
+  clearInterval(temporizadorPlazo);
+  const pintar = () => {
+    const el = document.getElementById("patPlazo");
+    if(!el){ clearInterval(temporizadorPlazo); return; }
+    const resta = limite - Date.now();
+    if(resta <= 0){
+      el.textContent = "El plazo de pago ha terminado.";
+      el.classList.add("is-vencido");
+      clearInterval(temporizadorPlazo);
+      return;
+    }
+    const dias = Math.floor(resta / 86400000);
+    const h = Math.floor(resta % 86400000 / 3600000);
+    const m = Math.floor(resta % 3600000 / 60000);
+    el.textContent = dias > 0
+      ? `Te quedan ${dias} ${dias === 1 ? "día" : "días"} y ${h} h para pagar`
+      : `Te quedan ${h} h ${String(m).padStart(2, "0")} min para pagar`;
+  };
+  pintar();
+  temporizadorPlazo = setInterval(pintar, 30000);
 }
 
 /* ---------- condiciones (ventana) ---------- */
