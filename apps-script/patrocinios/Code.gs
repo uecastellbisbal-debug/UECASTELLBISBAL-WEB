@@ -15,10 +15,13 @@
        4. genera el contrato en PDF, lo guarda en la carpeta y se lo
           manda por correo a la empresa (con copia al club)
        5. devuelve a la web las instrucciones de pago por Bizum
-   - Cuando el tesorero cambia el Estado de una fila a "Pagado",
-     se emite la factura (numeración correlativa), se guarda en la
-     carpeta y se envía por correo. También desde el menú
-     "Patrocinios > Emitir factura de la fila seleccionada".
+   - Cuando el tesorero cambia el Estado de una fila a "Pagado":
+       * patrocinio -> se emite la factura (numeración correlativa);
+       * donación   -> se emite el recibo de la donación, y además la
+                       factura solo si el donante la ha solicitado.
+     Se guardan en la carpeta y se envían por correo. También desde
+     el menú "Patrocinios > Emitir recibo / factura de la fila".
+   - Las donaciones no generan contrato: no tienen contraprestación.
 
    Instalación: ver README.md de esta misma carpeta.
    ============================================================ */
@@ -39,11 +42,13 @@ const COLUMNAS_SOLICITUDES = [
   "Correo", "Teléfono", "Importe económico (€)", "IVA (€)", "Total a pagar (€)",
   "Aportación en especie", "Valor estimado especie (€)", "Comentarios",
   "Aceptación contrato", "Estado", "Fecha pago", "Nº factura",
-  "Carpeta", "Contrato PDF", "Factura PDF", "Notas internas"
+  "Carpeta", "Contrato PDF", "Factura PDF", "Notas internas",
+  "Factura solicitada", "Nº recibo", "Recibo PDF"
 ];
 
 const ESTADOS = [
   "Contrato enviado",
+  "Recibo enviado",
   "Pendiente de pago",
   "Pagado",
   "Facturado",
@@ -64,6 +69,9 @@ const CONFIG_POR_DEFECTO = [
   ["PLAZO_PAGO_DIAS", "30", "Días para pagar desde la aceptación"],
   ["IVA_PORCENTAJE", "21", "IVA aplicado a la parte económica. Confirmar con el gestor del club"],
   ["SERIE_FACTURA", "PAT27-", "Prefijo de la numeración de facturas"],
+  ["SERIE_RECIBO", "DON27-", "Prefijo de la numeración de recibos de donación"],
+  ["ULTIMO_NUMERO_RECIBO", "0", "Lo actualiza el script. No tocar salvo para corregir"],
+  ["DONACION_IVA_PORCENTAJE", "0", "IVA de la factura de una donación (si se solicita). Confirmar con el gestor del club"],
   ["ULTIMO_NUMERO_FACTURA", "0", "Lo actualiza el script. No tocar salvo para corregir"],
   ["ULTIMA_REFERENCIA", "0", "Lo actualiza el script. No tocar"],
   ["CARPETA_RAIZ_ID", "", "Lo rellena 'Configurar (primera vez)'"]
@@ -72,6 +80,10 @@ const CONFIG_POR_DEFECTO = [
 // Ofertas iniciales: las 3 del programa de colaboradores (PDF).
 // Los importes son ORIENTATIVOS: se cambian en la pestaña "Ofertas".
 const OFERTAS_POR_DEFECTO = [
+  ["donacion", "SI", "Donar", "Donación", "Donación voluntaria", "donacion", 5,
+   "Realiza una donación voluntaria para aportar al bienestar del club.",
+   "Recibo de la donación por correo; Factura solo si la solicitas",
+   0],
   ["bronce", "SI", "Colaborar", "Bronce", "Colaborador base", "especie", 0,
    "Producto o servicio útil para el día a día del club.",
    "Logo en redes sociales (incluido); 3 menciones en redes por temporada; Presencia general en carteles de partido; Asociación de marca: Colaborador",
@@ -96,7 +108,7 @@ function onOpen(){
     .createMenu("Patrocinios")
     .addItem("Configurar (primera vez)", "configurar")
     .addSeparator()
-    .addItem("Emitir factura de la fila seleccionada", "emitirFacturaFilaSeleccionada")
+    .addItem("Emitir recibo / factura de la fila seleccionada", "emitirFacturaFilaSeleccionada")
     .addItem("Reenviar contrato de la fila seleccionada", "reenviarContratoFilaSeleccionada")
     .addToUi();
 }
@@ -132,7 +144,7 @@ function configurar(){
     hOfertas.getRange("B2:B").setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["SI", "NO"], true).build());
     hOfertas.getRange("F2:F").setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(["especie", "dinero", "mixto"], true).build());
+      SpreadsheetApp.newDataValidation().requireValueInList(["donacion", "especie", "dinero", "mixto"], true).build());
   }
 
   // Solicitudes
@@ -146,6 +158,17 @@ function configurar(){
     const colEstado = COLUMNAS_SOLICITUDES.indexOf("Estado") + 1;
     hSol.getRange(2, colEstado, hSol.getMaxRows() - 1, 1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).build());
+  }else{
+    const cab = hSol.getRange(1, 1, 1, hSol.getLastColumn()).getValues()[0];
+    COLUMNAS_SOLICITUDES.filter(c => cab.indexOf(c) < 0).forEach(c => {
+      hSol.getRange(1, hSol.getLastColumn() + 1).setValue(c)
+        .setFontWeight("bold").setBackground("#2e1150").setFontColor("#ffffff");
+    });
+    const colEstado = cab.indexOf("Estado") + 1;
+    if(colEstado > 0){
+      hSol.getRange(2, colEstado, hSol.getMaxRows() - 1, 1).setDataValidation(
+        SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).build());
+    }
   }
 
   // Carpeta raíz en Drive
@@ -226,8 +249,9 @@ function registrarSolicitud_(d){
   if(!oferta) throw new Error("La oferta elegida ya no está disponible.");
 
   const limpio = validarSolicitud_(d, oferta);
+  const esDonacion = oferta.tipo === "donacion";
 
-  const ivaPct = Number(config.IVA_PORCENTAJE) || 0;
+  const ivaPct = esDonacion ? 0 : (Number(config.IVA_PORCENTAJE) || 0);
   const iva = redondear_(limpio.importe * ivaPct / 100);
   const total = redondear_(limpio.importe + iva);
 
@@ -237,8 +261,8 @@ function registrarSolicitud_(d){
   const referencia = "UECB-" + temporadaCorta + "-" + String(num).padStart(3, "0");
 
   const ahora = new Date();
-  const aceptacion = "Aceptado en la web por " + limpio.representante +
-    " el " + formatoFechaHora_(ahora);
+  const aceptacion = (esDonacion ? "Donación confirmada en la web por " : "Aceptado en la web por ") +
+    limpio.representante + " el " + formatoFechaHora_(ahora);
 
   // Carpeta de la empresa
   const carpeta = carpetaEmpresa_(config, referencia, limpio.empresa);
@@ -248,12 +272,15 @@ function registrarSolicitud_(d){
     fecha: ahora, temporada: config.TEMPORADA
   });
 
-  // Contrato
-  const pdfContrato = Utilities.newBlob(htmlContrato_(sol, config), MimeType.HTML,
-      "Contrato " + referencia + ".html")
-    .getAs(MimeType.PDF)
-    .setName("Contrato " + referencia + " - " + limpio.empresa + ".pdf");
-  const archivoContrato = carpeta.createFile(pdfContrato);
+  // Contrato (las donaciones no tienen)
+  let pdfContrato = null, archivoContrato = null;
+  if(!esDonacion){
+    pdfContrato = Utilities.newBlob(htmlContrato_(sol, config), MimeType.HTML,
+        "Contrato " + referencia + ".html")
+      .getAs(MimeType.PDF)
+      .setName("Contrato " + referencia + " - " + limpio.empresa + ".pdf");
+    archivoContrato = carpeta.createFile(pdfContrato);
+  }
 
   // Fila en el Sheet
   const estado = total > 0 ? "Pendiente de pago" : "Contrato enviado";
@@ -284,7 +311,8 @@ function registrarSolicitud_(d){
     "Aceptación contrato": aceptacion,
     "Estado": estado,
     "Carpeta": carpeta.getUrl(),
-    "Contrato PDF": archivoContrato.getUrl()
+    "Contrato PDF": archivoContrato ? archivoContrato.getUrl() : "",
+    "Factura solicitada": limpio.facturaSolicitada ? "SI" : "NO"
   };
   const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
   hoja.appendRow(COLUMNAS_SOLICITUDES.map(c => fila[c] !== undefined ? fila[c] : ""));
@@ -293,15 +321,18 @@ function registrarSolicitud_(d){
   // correos agotada) la solicitud ya está guardada: se anota y se puede
   // reenviar luego desde el menú.
   try{
-    enviarCorreoContrato_(sol, config, pdfContrato);
+    if(esDonacion) enviarCorreoDonacion_(sol, config);
+    else enviarCorreoContrato_(sol, config, pdfContrato);
   }catch(err){
     escribirCelda_(hoja, hoja.getLastRow(), "Notas internas",
-      "No se pudo enviar el contrato por correo: " + err.message);
+      "No se pudo enviar el correo: " + err.message);
   }
 
   return {
     ok: true,
     referencia,
+    donacion: esDonacion,
+    facturaSolicitada: limpio.facturaSolicitada,
     empresa: limpio.empresa,
     correo: limpio.correo,
     importe: limpio.importe,
@@ -336,8 +367,13 @@ function validarSolicitud_(d, oferta){
     importe: num(d.importe),
     especie: txt(d.especie, 1000),
     valorEspecie: num(d.valorEspecie),
-    comentarios: txt(d.comentarios, 1000)
+    comentarios: txt(d.comentarios, 1000),
+    facturaSolicitada: d.facturaSolicitada === true
   };
+
+  const tipo = String(oferta.tipo).toLowerCase();
+  if(tipo === "donacion") return validarDonacion_(r, oferta);
+  r.facturaSolicitada = true;   // los patrocinios con dinero siempre se facturan
 
   const faltan = [];
   if(!r.empresa) faltan.push("empresa");
@@ -351,7 +387,6 @@ function validarSolicitud_(d, oferta){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.correo)) throw new Error("El correo no parece válido.");
   if(d.aceptaContrato !== true) throw new Error("Hay que aceptar las condiciones del acuerdo.");
 
-  const tipo = String(oferta.tipo).toLowerCase();
   if(tipo === "especie"){
     r.importe = 0;
     if(!r.especie) throw new Error("Describe el producto o servicio que aportas.");
@@ -368,12 +403,36 @@ function validarSolicitud_(d, oferta){
   return r;
 }
 
+/** Donación: basta con nombre y correo; los datos fiscales solo si pide factura. */
+function validarDonacion_(r, oferta){
+  r.especie = "";
+  r.valorEspecie = 0;
+  r.dniRepresentante = "";
+  r.cargo = "";
+  if(!r.representante) throw new Error("Falta tu nombre.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.correo)) throw new Error("El correo no parece válido.");
+  if(!(r.importe > 0)) throw new Error("Indica el importe de la donación.");
+  if(r.importe < oferta.importeMinimo) throw new Error("La donación mínima es " + euros_(oferta.importeMinimo) + ".");
+  if(r.facturaSolicitada){
+    const faltan = [];
+    if(!r.cif) faltan.push("NIF / CIF");
+    if(!r.direccion) faltan.push("dirección");
+    if(!r.cp) faltan.push("código postal");
+    if(!r.poblacion) faltan.push("población");
+    if(faltan.length) throw new Error("Para la factura faltan: " + faltan.join(", ") + ".");
+  }
+  if(r.cif && !/^[A-Z0-9]{8,10}$/.test(r.cif)) throw new Error("El NIF / CIF no parece válido.");
+  if(!r.empresa) r.empresa = r.representante;
+  r.tipoAportacion = "Donación";
+  return r;
+}
+
 
 /* ============================================================
    FACTURAS
    ============================================================ */
 
-/** Disparador instalable: si una fila pasa a "Pagado", se factura. */
+/** Disparador instalable: si una fila pasa a "Pagado", se emite recibo / factura. */
 function alEditar(e){
   const hoja = e.range.getSheet();
   if(hoja.getName() !== HOJA_SOLICITUDES) return;
@@ -385,10 +444,9 @@ function alEditar(e){
     const estado = hoja.getRange(fila, colEstado).getValue();
     if(estado === "Pagado"){
       try{
-        emitirFactura_(fila);
+        procesarPago_(fila);
       }catch(err){
-        hoja.getRange(fila, COLUMNAS_SOLICITUDES.indexOf("Notas internas") + 1)
-          .setValue("Error al facturar: " + err.message);
+        escribirCelda_(hoja, fila, "Notas internas", "Error al emitir recibo / factura: " + err.message);
       }
     }
   }
@@ -402,62 +460,100 @@ function emitirFacturaFilaSeleccionada(){
     return;
   }
   try{
-    const numero = emitirFactura_(hoja.getActiveRange().getRow());
-    ui.alert("Factura " + numero + " emitida y enviada.");
+    const emitidos = procesarPago_(hoja.getActiveRange().getRow());
+    ui.alert(emitidos.join(" y ") + " emitido(s) y enviado(s).");
   }catch(err){
     ui.alert(err.message);
   }
 }
 
-function emitirFactura_(fila){
+/**
+ * Pago recibido:
+ * - patrocinio -> factura
+ * - donación   -> recibo, y factura solo si "Factura solicitada" = SI
+ * Devuelve la lista de documentos emitidos, p. ej. ["Recibo DON27-0001"].
+ */
+function procesarPago_(fila){
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try{
     const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_SOLICITUDES);
     const s = leerFila_(hoja, fila);
     if(!s["Referencia"]) throw new Error("La fila " + fila + " no es una solicitud.");
-    if(s["Nº factura"]) throw new Error("Esta solicitud ya tiene la factura " + s["Nº factura"] + ".");
     if(!(Number(s["Importe económico (€)"]) > 0)){
-      throw new Error("Esta solicitud no tiene importe económico: no se factura (aportación solo en especie).");
+      throw new Error("Esta solicitud no tiene importe económico: no hay nada que facturar (aportación solo en especie).");
     }
 
     const config = leerConfig_();
-    if(!config.CLUB_DIRECCION) throw new Error("Falta CLUB_DIRECCION en la pestaña Config: es obligatoria en la factura.");
+    if(!config.CLUB_DIRECCION) throw new Error("Falta CLUB_DIRECCION en la pestaña Config: es obligatoria en recibos y facturas.");
 
-    const n = (Number(config.ULTIMO_NUMERO_FACTURA) || 0) + 1;
-    const numero = config.SERIE_FACTURA + String(n).padStart(4, "0");
+    const esDonacion = s["Tipo de aportación"] === "Donación";
+    const quiereFactura = !esDonacion || String(s["Factura solicitada"]).toUpperCase() === "SI";
+    if(esDonacion && s["Nº recibo"] && (!quiereFactura || s["Nº factura"])){
+      throw new Error("Esta donación ya tiene el recibo " + s["Nº recibo"] + (s["Nº factura"] ? " y la factura " + s["Nº factura"] : "") + ".");
+    }
+    if(!esDonacion && s["Nº factura"]) throw new Error("Esta solicitud ya tiene la factura " + s["Nº factura"] + ".");
+
     const hoy = new Date();
     const fechaPago = s["Fecha pago"] instanceof Date ? s["Fecha pago"] : hoy;
-
-    const html = htmlFactura_(s, config, numero, hoy, fechaPago);
-    const pdf = Utilities.newBlob(html, MimeType.HTML, "Factura " + numero + ".html")
-      .getAs(MimeType.PDF)
-      .setName("Factura " + numero + " - " + s["Empresa / razón social"] + ".pdf");
-
     const carpeta = carpetaDesdeUrl_(s["Carpeta"]) ||
       carpetaEmpresa_(config, s["Referencia"], s["Empresa / razón social"]);
-    const archivo = carpeta.createFile(pdf);
 
-    guardarConfig_("ULTIMO_NUMERO_FACTURA", String(n));
-    escribirCelda_(hoja, fila, "Nº factura", numero);
-    escribirCelda_(hoja, fila, "Factura PDF", archivo.getUrl());
+    const adjuntos = [];
+    const emitidos = [];
+
+    if(esDonacion && !s["Nº recibo"]){
+      const n = (Number(config.ULTIMO_NUMERO_RECIBO) || 0) + 1;
+      const numero = config.SERIE_RECIBO + String(n).padStart(4, "0");
+      const pdf = Utilities.newBlob(htmlRecibo_(s, config, numero, hoy, fechaPago), MimeType.HTML, "Recibo " + numero + ".html")
+        .getAs(MimeType.PDF)
+        .setName("Recibo donación " + numero + " - " + s["Empresa / razón social"] + ".pdf");
+      const archivo = carpeta.createFile(pdf);
+      guardarConfig_("ULTIMO_NUMERO_RECIBO", String(n));
+      escribirCelda_(hoja, fila, "Nº recibo", numero);
+      escribirCelda_(hoja, fila, "Recibo PDF", archivo.getUrl());
+      adjuntos.push(pdf);
+      emitidos.push("Recibo " + numero);
+    }
+
+    if(quiereFactura && !s["Nº factura"]){
+      if(!s["CIF / NIF"] || !s["Dirección fiscal"]){
+        throw new Error("Para la factura faltan el NIF / CIF o la dirección fiscal en la fila " + fila + ".");
+      }
+      const n = (Number(config.ULTIMO_NUMERO_FACTURA) || 0) + 1;
+      const numero = config.SERIE_FACTURA + String(n).padStart(4, "0");
+      const pdf = Utilities.newBlob(htmlFactura_(s, config, numero, hoy, fechaPago), MimeType.HTML, "Factura " + numero + ".html")
+        .getAs(MimeType.PDF)
+        .setName("Factura " + numero + " - " + s["Empresa / razón social"] + ".pdf");
+      const archivo = carpeta.createFile(pdf);
+      guardarConfig_("ULTIMO_NUMERO_FACTURA", String(n));
+      escribirCelda_(hoja, fila, "Nº factura", numero);
+      escribirCelda_(hoja, fila, "Factura PDF", archivo.getUrl());
+      adjuntos.push(pdf);
+      emitidos.push("Factura " + numero);
+    }
+
     escribirCelda_(hoja, fila, "Fecha pago", fechaPago);
-    escribirCelda_(hoja, fila, "Estado", "Facturado");
+    escribirCelda_(hoja, fila, "Estado", quiereFactura ? "Facturado" : "Recibo enviado");
 
+    const que = emitidos.map(t => "<b>" + esc_(t) + "</b>").join(" y ");
     const opciones = {
       name: config.CLUB_NOMBRE,
-      attachments: [pdf],
+      attachments: adjuntos,
       htmlBody:
         "<p>Hola " + esc_(s["Representante"]) + ",</p>" +
-        "<p>Hemos recibido el pago de vuestro patrocinio (" + esc_(s["Referencia"]) + "). " +
-        "¡Muchas gracias por apoyar a la UE Castellbisbal!</p>" +
-        "<p>Os adjuntamos la factura <b>" + esc_(numero) + "</b>.</p>" +
+        (esDonacion
+          ? "<p>Hemos recibido tu donación de " + euros_(s["Total a pagar (€)"]) + " (" + esc_(s["Referencia"]) + "). " +
+            "¡Muchísimas gracias por aportar al bienestar de la UE Castellbisbal!</p>"
+          : "<p>Hemos recibido el pago de vuestro patrocinio (" + esc_(s["Referencia"]) + "). " +
+            "¡Muchas gracias por apoyar a la UE Castellbisbal!</p>") +
+        "<p>Te adjuntamos: " + que + ".</p>" +
         "<p>Un saludo,<br>" + esc_(config.CLUB_NOMBRE) + "</p>"
     };
     if(config.CLUB_EMAIL){ opciones.cc = config.CLUB_EMAIL; opciones.replyTo = config.CLUB_EMAIL; }
-    MailApp.sendEmail(s["Correo"], "Factura " + numero + " — UE Castellbisbal", "", opciones);
+    MailApp.sendEmail(s["Correo"], emitidos.join(" y ") + " — UE Castellbisbal", "", opciones);
 
-    return numero;
+    return emitidos;
   }finally{
     lock.releaseLock();
   }
@@ -570,10 +666,17 @@ function htmlContrato_(s, c){
 }
 
 function htmlFactura_(s, c, numero, fecha, fechaPago){
-  const base = Number(s["Importe económico (€)"]) || 0;
-  const iva = Number(s["IVA (€)"]) || 0;
-  const total = Number(s["Total a pagar (€)"]) || redondear_(base + iva);
-  const ivaPct = base ? Math.round(iva / base * 100) : 0;
+  let base = Number(s["Importe económico (€)"]) || 0;
+  let iva = Number(s["IVA (€)"]) || 0;
+  let ivaPct = base ? Math.round(iva / base * 100) : 0;
+  if(s["Tipo de aportación"] === "Donación"){
+    // Lo donado es el total pagado; si el gestor indica IVA, se desglosa dentro.
+    ivaPct = Number(c.DONACION_IVA_PORCENTAJE) || 0;
+    const pagado = base;
+    base = redondear_(pagado / (1 + ivaPct / 100));
+    iva = redondear_(pagado - base);
+  }
+  const total = redondear_(base + iva);
 
   return "<html><head><meta charset='utf-8'>" + ESTILO_DOC_ + "</head><body>" +
     "<h1>FACTURA</h1>" +
@@ -588,8 +691,11 @@ function htmlFactura_(s, c, numero, fecha, fechaPago){
     "<h2>Detalle</h2>" +
     "<table class='lineas'>" +
     "<tr><th>Concepto</th><th class='num'>Importe</th></tr>" +
-    "<tr><td>Patrocinio " + esc_(s["Nivel"]) + " (" + esc_(s["Oferta"]) + ") — UE Castellbisbal, temporada " +
-      esc_(s["Temporada"]) + ". Acuerdo " + esc_(s["Referencia"]) + ".</td><td class='num'>" + euros_(base) + "</td></tr>" +
+    "<tr><td>" + (s["Tipo de aportación"] === "Donación"
+        ? "Donación voluntaria a la UE Castellbisbal, temporada " + esc_(s["Temporada"]) + ". Referencia " + esc_(s["Referencia"]) + "."
+        : "Patrocinio " + esc_(s["Nivel"]) + " (" + esc_(s["Oferta"]) + ") — UE Castellbisbal, temporada " +
+          esc_(s["Temporada"]) + ". Acuerdo " + esc_(s["Referencia"]) + ".") +
+      "</td><td class='num'>" + euros_(base) + "</td></tr>" +
     "</table>" +
     "<table style='margin-top:10px'>" +
     "<tr><td class='num' style='width:80%'>Base imponible</td><td class='num'>" + euros_(base) + "</td></tr>" +
@@ -599,6 +705,45 @@ function htmlFactura_(s, c, numero, fecha, fechaPago){
     "<p class='nota'>Pagado el " + formatoFecha_(fechaPago) + " mediante Bizum / transferencia. Referencia de pago: " +
       esc_(s["Referencia"]) + ".</p>" +
     "</body></html>";
+}
+
+function htmlRecibo_(s, c, numero, fecha, fechaPago){
+  const importe = Number(s["Total a pagar (€)"]) || Number(s["Importe económico (€)"]) || 0;
+  const donante = s["Empresa / razón social"] || s["Representante"];
+  return "<html><head><meta charset='utf-8'>" + ESTILO_DOC_ + "</head><body>" +
+    "<h1>RECIBO DE DONACIÓN</h1>" +
+    "<p class='sub'>Nº " + esc_(numero) + " · Fecha: " + formatoFecha_(fecha) + " · Referencia " + esc_(s["Referencia"]) + "</p>" +
+    "<p>" + esc_(c.CLUB_NOMBRE) + ", con CIF " + esc_(c.CLUB_CIF) + " y domicilio en " + esc_(c.CLUB_DIRECCION) + ",</p>" +
+    "<h2>Hace constar</h2>" +
+    "<p>Que ha recibido de <b>" + esc_(donante) + "</b>" +
+      (s["CIF / NIF"] ? " (NIF / CIF " + esc_(s["CIF / NIF"]) + ")" : "") +
+      " la cantidad de <b>" + euros_(importe) + "</b> en concepto de <b>donación voluntaria</b> " +
+      "para el bienestar del club, temporada " + esc_(s["Temporada"]) + ".</p>" +
+    "<p>La donación se ha recibido el " + formatoFecha_(fechaPago) + " mediante Bizum / transferencia, " +
+      "con carácter voluntario y sin contraprestación.</p>" +
+    "<table class='firmas'><tr><td>POR EL CLUB<br><br>" + esc_(c.CLUB_REPRESENTANTE) +
+      (c.CLUB_CARGO ? "<br>" + esc_(c.CLUB_CARGO) : "") + "</td><td></td></tr></table>" +
+    "<p class='nota'>Este documento es un justificante de la donación recibida y no es una factura. " +
+      "Si necesitas factura, solicítala al club.</p>" +
+    "</body></html>";
+}
+
+function enviarCorreoDonacion_(s, c){
+  const opciones = {
+    name: c.CLUB_NOMBRE,
+    htmlBody:
+      "<p>Hola " + esc_(s.representante) + ",</p>" +
+      "<p>¡Gracias por tu donación a la UE Castellbisbal! Para completarla, haz el pago:</p><ul>" +
+      "<li>Importe: <b>" + euros_(s.total) + "</b></li>" +
+      (c.BIZUM_TELEFONO ? "<li>Bizum al <b>" + esc_(c.BIZUM_TELEFONO) + "</b></li>" : "") +
+      (c.IBAN ? "<li>O transferencia a <b>" + esc_(c.IBAN) + "</b></li>" : "") +
+      "<li>Concepto: <b>" + esc_(s.referencia) + "</b></li></ul>" +
+      "<p>Cuando lo recibamos te enviaremos el <b>recibo de la donación</b>" +
+      (s.facturaSolicitada ? " y la <b>factura</b> que has solicitado" : "") + ".</p>" +
+      "<p>Un saludo,<br>" + esc_(c.CLUB_NOMBRE) + "</p>"
+  };
+  if(c.CLUB_EMAIL){ opciones.cc = c.CLUB_EMAIL; opciones.replyTo = c.CLUB_EMAIL; }
+  MailApp.sendEmail(s.correo, "Tu donación " + s.referencia + " — UE Castellbisbal", "", opciones);
 }
 
 function enviarCorreoContrato_(s, c, pdf){

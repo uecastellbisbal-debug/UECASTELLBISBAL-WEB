@@ -285,7 +285,7 @@ ul{ list-style:none; }
 
 .pat-ofertas{
   display:grid;
-  grid-template-columns:repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns:repeat(auto-fit, minmax(235px, 1fr));
   gap:20px;
   margin-top:28px;
 }
@@ -649,19 +649,19 @@ ul{ list-style:none; }
   <div class="wrap">
     <p class="section-eyebrow" id="patEyebrow">Temporada 2027/28</p>
     <h1 class="section-title">Patrocina a la UE</h1>
-    <p class="mvp-intro">Elige cómo quieres formar parte del club la próxima temporada. Los <b>colaboradores</b> aportan producto o servicio; los <b>patrocinadores</b> aportan dinero, y si quieren también producto o servicio. Aceptas el acuerdo aquí mismo, te llega el contrato por correo y, si hay aportación económica, pagas por Bizum y recibes la factura.</p>
+    <p class="mvp-intro">Elige cómo quieres formar parte del club la próxima temporada. Puedes hacer una <b>donación</b> voluntaria; los <b>colaboradores</b> aportan producto o servicio; los <b>patrocinadores</b> aportan dinero, y si quieren también producto o servicio. Aceptas el acuerdo aquí mismo, te llega el contrato por correo y, si hay aportación económica, pagas por Bizum y recibes la factura.</p>
     <div class="pat-pasos" aria-label="Pasos">
       <span class="pat-paso is-activo" data-paso="1"><b>1</b> Elige la oferta</span>
       <span class="pat-paso" data-paso="2"><b>2</b> Tus datos</span>
-      <span class="pat-paso" data-paso="3"><b>3</b> Acepta y recibe el contrato</span>
-      <span class="pat-paso" data-paso="4"><b>4</b> Paga por Bizum y recibe la factura</span>
+      <span class="pat-paso" data-paso="3"><b>3</b> <span id="pasoTres">Acepta y recibe el contrato</span></span>
+      <span class="pat-paso" data-paso="4"><b>4</b> <span id="pasoCuatro">Paga por Bizum y recibe la factura</span></span>
     </div>
   </div>
 </section>
 
 <section class="section pat-bloque reveal" id="ofertas">
   <div class="wrap">
-    <p class="section-eyebrow">2 vías, 3 niveles</p>
+    <p class="section-eyebrow">Donación y 3 niveles</p>
     <h2 class="section-title">Ofertas</h2>
     <div class="pat-ofertas" id="patOfertas" aria-live="polite"></div>
     <p class="pat-nota">La visibilidad concreta se adaptará al tipo de colaboración y a las posibilidades reales del club. ¿No encaja ninguna? <a href="index.html#colaboradores" style="color:var(--lilac-light);text-decoration:underline">Habla con el club</a> y buscamos juntos la fórmula.</p>
@@ -671,7 +671,7 @@ ul{ list-style:none; }
 <section class="section pat-bloque" id="datos" hidden>
   <div class="wrap">
     <p class="section-eyebrow">Paso 2 y 3</p>
-    <h2 class="section-title">Tus datos y aceptación</h2>
+    <h2 class="section-title" id="tituloDatos">Tus datos y aceptación</h2>
 
     <form class="pat-form" id="patForm" novalidate>
       <div class="pat-elegida">
@@ -680,12 +680,12 @@ ul{ list-style:none; }
         <a href="#ofertas" id="patCambiar">Cambiar de oferta</a>
       </div>
 
-      <fieldset class="pat-fieldset">
-        <legend>Empresa o autónomo</legend>
+      <fieldset class="pat-fieldset" id="fsEmpresa">
+        <legend id="legendEmpresa">Empresa o autónomo</legend>
         <div class="pat-grid">
-          <div class="pat-campo pat-campo-ancho"><label for="fEmpresa">Razón social o nombre</label><input id="fEmpresa" name="empresa" required autocomplete="organization"></div>
+          <div class="pat-campo pat-campo-ancho"><label for="fEmpresa" id="labelEmpresa">Razón social o nombre</label><input id="fEmpresa" name="empresa" required autocomplete="organization"></div>
           <div class="pat-campo"><label for="fCif">CIF / NIF</label><input id="fCif" name="cif" required maxlength="12" placeholder="B12345678"></div>
-          <div class="pat-campo"><label for="fTelefono">Teléfono</label><input id="fTelefono" name="telefono" type="tel" required autocomplete="tel"></div>
+          <div class="pat-campo" id="campoTelefono"><label for="fTelefono">Teléfono</label><input id="fTelefono" name="telefono" type="tel" required autocomplete="tel"></div>
           <div class="pat-campo pat-campo-ancho"><label for="fDireccion">Dirección fiscal</label><input id="fDireccion" name="direccion" required autocomplete="street-address"></div>
           <div class="pat-campo"><label for="fCp">Código postal</label><input id="fCp" name="cp" required inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
           <div class="pat-campo"><label for="fPoblacion">Población</label><input id="fPoblacion" name="poblacion" required autocomplete="address-level2" value="Castellbisbal"></div>
@@ -693,21 +693,25 @@ ul{ list-style:none; }
       </fieldset>
 
       <fieldset class="pat-fieldset">
-        <legend>Quien firma</legend>
+        <legend id="legendFirma">Quien firma</legend>
         <div class="pat-grid">
           <div class="pat-campo"><label for="fRepresentante">Nombre y apellidos</label><input id="fRepresentante" name="representante" required autocomplete="name"></div>
-          <div class="pat-campo"><label for="fDni">DNI <span>(opcional)</span></label><input id="fDni" name="dniRepresentante" maxlength="12"></div>
-          <div class="pat-campo"><label for="fCargo">Cargo <span>(opcional)</span></label><input id="fCargo" name="cargo" placeholder="Gerente, titular..."></div>
-          <div class="pat-campo"><label for="fCorreo">Correo</label><input id="fCorreo" name="correo" type="email" required autocomplete="email"><p class="pat-ayuda">Aquí recibirás el contrato y la factura.</p></div>
+          <div class="pat-campo" id="campoDni"><label for="fDni">DNI <span>(opcional)</span></label><input id="fDni" name="dniRepresentante" maxlength="12"></div>
+          <div class="pat-campo" id="campoCargo"><label for="fCargo">Cargo <span>(opcional)</span></label><input id="fCargo" name="cargo" placeholder="Gerente, titular..."></div>
+          <div class="pat-campo"><label for="fCorreo">Correo</label><input id="fCorreo" name="correo" type="email" required autocomplete="email"><p class="pat-ayuda" id="ayudaCorreo">Aquí recibirás el contrato y la factura.</p></div>
         </div>
       </fieldset>
 
       <fieldset class="pat-fieldset">
-        <legend>Tu aportación</legend>
+        <legend id="legendAportacion">Tu aportación</legend>
         <div class="pat-grid">
-          <div class="pat-campo" id="campoImporte"><label for="fImporte">Aportación económica (€, sin IVA)</label><input id="fImporte" name="importe" type="number" min="0" step="1" inputmode="decimal"><p class="pat-ayuda" id="ayudaImporte"></p></div>
+          <div class="pat-campo" id="campoImporte"><label for="fImporte" id="labelImporte">Aportación económica (€, sin IVA)</label><input id="fImporte" name="importe" type="number" min="0" step="1" inputmode="decimal"><p class="pat-ayuda" id="ayudaImporte"></p></div>
           <div class="pat-campo" id="campoValorEspecie"><label for="fValorEspecie">Valor estimado de la especie (€) <span>(opcional)</span></label><input id="fValorEspecie" name="valorEspecie" type="number" min="0" step="1" inputmode="decimal"></div>
           <div class="pat-campo pat-campo-ancho" id="campoEspecie"><label for="fEspecie" id="labelEspecie">Producto o servicio que aportas</label><textarea id="fEspecie" name="especie" placeholder="Ej.: 20 garrafas de agua por partido en casa, revisión médica de la plantilla, impresión de carteles..."></textarea></div>
+          <label class="pat-acepto pat-campo-ancho" id="campoFactura" hidden style="margin-bottom:0">
+            <input type="checkbox" id="fFactura">
+            <span>Necesito factura. Por defecto recibirás un <b>recibo de la donación</b>; si necesitas factura, solicítala aquí y rellena los datos fiscales.</span>
+          </label>
           <div class="pat-campo pat-campo-ancho"><label for="fComentarios">Comentarios <span>(opcional)</span></label><textarea id="fComentarios" name="comentarios" placeholder="Cualquier detalle que quieras que tengamos en cuenta."></textarea></div>
         </div>
         <div class="pat-trampa" aria-hidden="true"><label for="fWeb">No rellenar</label><input id="fWeb" name="web" tabindex="-1" autocomplete="off"></div>
@@ -717,7 +721,8 @@ ul{ list-style:none; }
 
       <label class="pat-acepto">
         <input type="checkbox" id="fAcepto" required>
-        <span>He leído y acepto las <a href="#" id="verCondiciones">condiciones del acuerdo de colaboración</a> para la temporada <span class="js-temporada">2027/28</span>, en nombre de la empresa indicada. Entiendo que esta aceptación tiene validez de firma y que recibiré el contrato por correo.</span>
+        <span id="textoAceptoPatrocinio">He leído y acepto las <a href="#" id="verCondiciones">condiciones del acuerdo de colaboración</a> para la temporada <span class="js-temporada">2027/28</span>, en nombre de la empresa indicada. Entiendo que esta aceptación tiene validez de firma y que recibiré el contrato por correo.</span>
+        <span id="textoAceptoDonacion" hidden>Confirmo que hago una donación voluntaria, sin contraprestación, para aportar al bienestar del club. Recibiré un recibo de la donación cuando el club reciba el pago.</span>
       </label>
 
       <p class="pat-error" id="patError" role="alert"></p>
@@ -808,6 +813,9 @@ const URL_PATROCINIOS = "";
 let temporada = "2027/28";
 let ivaPorcentaje = 21;
 let ofertas = [
+  { id:"donacion", via:"Donar", nivel:"Donación", nombre:"Donación voluntaria", tipo:"donacion", importeMinimo:5,
+    descripcion:"Realiza una donación voluntaria para aportar al bienestar del club.",
+    contraprestaciones:"Recibo de la donación por correo; Factura solo si la solicitas" },
   { id:"bronce", via:"Colaborar", nivel:"Bronce", nombre:"Colaborador base", tipo:"especie", importeMinimo:0,
     descripcion:"Producto o servicio útil para el día a día del club.",
     contraprestaciones:"Logo en redes sociales (incluido); 3 menciones en redes por temporada; Presencia general en carteles de partido; Asociación de marca: Colaborador" },
@@ -846,6 +854,7 @@ function marcarPaso(n){
 }
 
 function textoTipo(tipo){
+  if(tipo === "donacion") return "Tú eliges el importe";
   return tipo === "especie" ? "En especie" : tipo === "dinero" ? "Económico" : "Económico + especie";
 }
 
@@ -864,6 +873,8 @@ function pintarOfertas(){
     const claseNivel = "pat-nivel-" + String(o.nivel).toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
     const precio = o.tipo === "especie"
       ? `<p class="pat-oferta-precio">Aportas <strong style="font-size:18px">producto o servicio</strong></p>`
+      : o.tipo === "donacion"
+      ? `<p class="pat-oferta-precio">Desde <strong>${euros(o.importeMinimo)}</strong>, sin IVA</p>`
       : `<p class="pat-oferta-precio">Desde <strong>${euros(o.importeMinimo)}</strong> + IVA</p>`;
     return `
       <article class="pat-oferta${ofertaElegida && ofertaElegida.id === o.id ? " is-elegida" : ""}" data-id="${escaparHTML(o.id)}">
@@ -874,7 +885,7 @@ function pintarOfertas(){
         ${precio}
         <p class="pat-oferta-desc">${escaparHTML(o.descripcion)}</p>
         <ul class="pat-oferta-lista">${lista.map(t => `<li>${escaparHTML(t)}</li>`).join("")}</ul>
-        <button class="pat-btn" type="button" data-elegir="${escaparHTML(o.id)}">Elegir ${escaparHTML(o.nivel)}</button>
+        <button class="pat-btn" type="button" data-elegir="${escaparHTML(o.id)}">${o.tipo === "donacion" ? "Hacer una donación" : "Elegir " + escaparHTML(o.nivel)}</button>
       </article>`;
   }).join("");
 
@@ -910,16 +921,38 @@ function elegirOferta(id){
   document.getElementById("patElegidaNivel").textContent = o.nivel;
   document.getElementById("patElegidaTexto").textContent = `${o.via} · ${o.nombre}`;
 
+  const esDonacion = o.tipo === "donacion";
   const conDinero = o.tipo !== "especie";
-  const conEspecie = o.tipo !== "dinero";
+  const conEspecie = o.tipo !== "dinero" && !esDonacion;
   const fImporte = document.getElementById("fImporte");
   document.getElementById("campoImporte").hidden = !conDinero;
   fImporte.required = conDinero;
   fImporte.min = o.importeMinimo || 0;
-  if(conDinero && numero(fImporte.value) < o.importeMinimo) fImporte.value = o.importeMinimo || "";
-  document.getElementById("ayudaImporte").textContent = o.importeMinimo
-    ? `Mínimo ${euros(o.importeMinimo)}. Se le suma el IVA (${ivaPorcentaje}%).`
-    : `Se le suma el IVA (${ivaPorcentaje}%).`;
+  if(conDinero && numero(fImporte.value) < o.importeMinimo) fImporte.value = esDonacion ? "" : (o.importeMinimo || "");
+  const minimo = o.importeMinimo ? `Mínimo ${euros(o.importeMinimo)}. ` : "";
+  document.getElementById("ayudaImporte").textContent = esDonacion
+    ? `${minimo}Las donaciones no llevan IVA.`
+    : `${minimo}Se le suma el IVA (${ivaPorcentaje}%).`;
+  document.getElementById("labelImporte").textContent = esDonacion ? "Importe de la donación (€)" : "Aportación económica (€, sin IVA)";
+
+  // Donación: solo nombre y correo; los datos fiscales, si pide factura
+  const txt = (id, t) => document.getElementById(id).textContent = t;
+  document.getElementById("campoFactura").hidden = !esDonacion;
+  document.getElementById("fFactura").checked = false;
+  document.getElementById("campoDni").hidden = esDonacion;
+  document.getElementById("campoCargo").hidden = esDonacion;
+  document.getElementById("textoAceptoPatrocinio").hidden = esDonacion;
+  document.getElementById("textoAceptoDonacion").hidden = !esDonacion;
+  txt("legendFirma", esDonacion ? "Tus datos" : "Quien firma");
+  txt("legendAportacion", esDonacion ? "Tu donación" : "Tu aportación");
+  txt("legendEmpresa", esDonacion ? "Datos para la factura" : "Empresa o autónomo");
+  txt("labelEmpresa", esDonacion ? "Nombre o razón social que debe salir en la factura" : "Razón social o nombre");
+  txt("ayudaCorreo", esDonacion ? "Aquí recibirás el recibo de la donación." : "Aquí recibirás el contrato y la factura.");
+  txt("tituloDatos", esDonacion ? "Tus datos" : "Tus datos y aceptación");
+  txt("pasoTres", esDonacion ? "Confirma la donación" : "Acepta y recibe el contrato");
+  txt("pasoCuatro", esDonacion ? "Paga por Bizum y recibe el recibo" : "Paga por Bizum y recibe la factura");
+  txt("patEnviar", esDonacion ? "Confirmar donación" : "Aceptar y recibir el contrato");
+  mostrarDatosFiscales();
 
   document.getElementById("campoEspecie").hidden = !conEspecie;
   document.getElementById("campoValorEspecie").hidden = !conEspecie;
@@ -937,10 +970,24 @@ function elegirOferta(id){
   seccion.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
+function esDonacion(){ return !!ofertaElegida && ofertaElegida.tipo === "donacion"; }
+
+function mostrarDatosFiscales(){
+  const ver = !esDonacion() || document.getElementById("fFactura").checked;
+  document.getElementById("fsEmpresa").hidden = !ver;
+}
+document.getElementById("fFactura").addEventListener("change", mostrarDatosFiscales);
+
 function actualizarResumen(){
   const o = ofertaElegida;
   if(!o) return;
   const importe = o.tipo === "especie" ? 0 : numero(document.getElementById("fImporte").value);
+  if(esDonacion()){
+    document.getElementById("patResumen").innerHTML =
+      `<div><span>Tipo</span><span>Donación voluntaria (sin IVA)</span></div>` +
+      `<div><span>Total a pagar por Bizum</span><span>${euros(importe)}</span></div>`;
+    return;
+  }
   const iva = Math.round(importe * ivaPorcentaje) / 100;
   const especie = document.getElementById("fEspecie").value.trim();
   const filas = [`<div><span>Oferta</span><span>${escaparHTML(o.nivel)} · ${escaparHTML(o.nombre)}</span></div>`];
@@ -974,6 +1021,23 @@ function ocultarError(){ document.getElementById("patError").classList.remove("i
 function validar(d){
   const o = ofertaElegida;
   const faltan = [];
+  if(esDonacion()){
+    if(!d.representante) faltan.push("nombre");
+    if(!d.correo) faltan.push("correo");
+    if(!d.importe) faltan.push("importe de la donación");
+    if(d.facturaSolicitada){
+      if(!d.cif) faltan.push("NIF / CIF");
+      if(!d.direccion) faltan.push("dirección");
+      if(!d.cp) faltan.push("código postal");
+      if(!d.poblacion) faltan.push("población");
+    }
+    if(faltan.length) return "Falta rellenar: " + faltan.join(", ") + ".";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)) return "El correo no parece válido.";
+    if(d.importe < o.importeMinimo) return `La donación mínima es ${euros(o.importeMinimo)}.`;
+    if(d.cif && !/^[A-Z0-9]{8,10}$/.test(d.cif)) return "El NIF / CIF no parece válido (8 a 10 letras y números, sin espacios).";
+    if(!d.aceptaContrato) return "Marca la casilla para confirmar la donación.";
+    return "";
+  }
   if(!d.empresa) faltan.push("razón social");
   if(!d.cif) faltan.push("CIF / NIF");
   if(!d.telefono) faltan.push("teléfono");
@@ -1013,8 +1077,13 @@ document.getElementById("patForm").addEventListener("submit", async (e) => {
     valorEspecie: o.tipo === "dinero" ? 0 : numero(v("fValorEspecie")),
     comentarios: v("fComentarios"),
     web: v("fWeb"),
-    aceptaContrato: document.getElementById("fAcepto").checked
+    aceptaContrato: document.getElementById("fAcepto").checked,
+    facturaSolicitada: o.tipo === "donacion" && document.getElementById("fFactura").checked
   };
+  if(o.tipo === "donacion"){
+    d.especie = ""; d.valorEspecie = 0; d.dniRepresentante = ""; d.cargo = "";
+    if(!d.facturaSolicitada){ d.empresa = ""; d.cif = ""; d.direccion = ""; d.cp = ""; d.poblacion = ""; d.telefono = ""; }
+  }
 
   const error = validar(d);
   if(error){ mostrarError(error); return; }
@@ -1026,8 +1095,9 @@ document.getElementById("patForm").addEventListener("submit", async (e) => {
     let res;
     if(MODO_DEMO){
       await new Promise(r => setTimeout(r, 700));
-      const iva = Math.round(d.importe * ivaPorcentaje) / 100;
-      res = { ok:true, referencia:"UECB-2728-DEMO", empresa:d.empresa, correo:d.correo,
+      const iva = o.tipo === "donacion" ? 0 : Math.round(d.importe * ivaPorcentaje) / 100;
+      res = { ok:true, referencia:"UECB-2728-DEMO", empresa:d.empresa || d.representante, correo:d.correo,
+              donacion: o.tipo === "donacion", facturaSolicitada: d.facturaSolicitada,
               importe:d.importe, iva, total:d.importe + iva, ivaPorcentaje,
               pago: d.importe > 0 ? { bizum:"600 000 000", iban:"", concepto:"UECB-2728-DEMO", plazoDias:30 } : null };
     }else{
@@ -1046,7 +1116,7 @@ document.getElementById("patForm").addEventListener("submit", async (e) => {
     mostrarError(err.message || "No se ha podido enviar. Inténtalo de nuevo en unos minutos.");
   }finally{
     btn.disabled = false;
-    btn.textContent = "Aceptar y recibir el contrato";
+    btn.textContent = esDonacion() ? "Confirmar donación" : "Aceptar y recibir el contrato";
   }
 });
 
@@ -1061,7 +1131,7 @@ function pintarResultado(r){
     datos.push(`<div class="pat-pago-dato"><span>Concepto</span><strong>${escaparHTML(p.concepto)}</strong><button class="pat-copiar" type="button" data-copiar="${escaparHTML(p.concepto)}">Copiar</button></div>`);
     if(p.iban) datos.push(`<div class="pat-pago-dato"><span>O transferencia</span><strong style="font-size:15px">${escaparHTML(p.iban)}</strong><button class="pat-copiar" type="button" data-copiar="${escaparHTML(String(p.iban).replace(/\s/g, ""))}">Copiar</button></div>`);
     pago = `
-      <p><b>Último paso: el pago.</b> Haz un Bizum con estos datos en los próximos ${p.plazoDias} días. Pon el concepto tal cual para que sepamos que es tuyo. En cuanto lo recibamos te enviaremos la factura a <b>${escaparHTML(r.correo)}</b>.</p>
+      <p><b>Último paso: el pago.</b> Haz un Bizum con estos datos${r.donacion ? "" : ` en los próximos ${p.plazoDias} días`}. Pon el concepto tal cual para que sepamos que es tuyo. En cuanto lo recibamos te enviaremos ${r.donacion ? (r.facturaSolicitada ? "el recibo de la donación y la factura" : "el recibo de la donación") : "la factura"} a <b>${escaparHTML(r.correo)}</b>.</p>
       <div class="pat-pago">${datos.join("")}</div>`;
     marcarPaso(4);
   }else{
@@ -1072,7 +1142,9 @@ function pintarResultado(r){
   document.getElementById("patOk").innerHTML = `
     <p class="section-eyebrow">Referencia ${escaparHTML(r.referencia)}</p>
     <h2>¡Gracias, ${escaparHTML(r.empresa)}!</h2>
-    <p>Hemos registrado tu acuerdo para la temporada ${escaparHTML(temporada)}. Te hemos enviado el <b>contrato en PDF</b> a <b>${escaparHTML(r.correo)}</b>. Si no lo ves, revisa la carpeta de spam.</p>
+    ${r.donacion
+      ? `<p>Hemos registrado tu donación para aportar al bienestar del club. Te hemos enviado los datos de pago a <b>${escaparHTML(r.correo)}</b>. Si no los ves, revisa la carpeta de spam.</p>`
+      : `<p>Hemos registrado tu acuerdo para la temporada ${escaparHTML(temporada)}. Te hemos enviado el <b>contrato en PDF</b> a <b>${escaparHTML(r.correo)}</b>. Si no lo ves, revisa la carpeta de spam.</p>`}
     ${pago}
     ${MODO_DEMO ? `<p class="pat-demo">Modo demostración: la página aún no está conectada al Google Sheet del club. No se ha guardado nada ni se ha enviado ningún correo, y el número de Bizum es de ejemplo.</p>` : ""}
   `;
