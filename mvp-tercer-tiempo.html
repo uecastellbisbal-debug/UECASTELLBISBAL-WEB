@@ -348,6 +348,10 @@ ul{ list-style:none; }
   transition:background .2s ease, transform .2s ease;
 }
 .mvp-dot.is-active{ background:var(--lilac-light); transform:scale(1.3); }
+/* jornada con una sola foto: sin flechas, contador ni puntos */
+.mvp-carousel.una-foto .mvp-carousel-arrow,
+.mvp-carousel.una-foto .mvp-carousel-contador,
+.mvp-carousel.una-foto .mvp-carousel-dots{ display:none; }
 @media (max-width:640px){
   .mvp-card-header{ padding:14px 16px; }
   .mvp-carousel-arrow{ width:40px; height:40px; font-size:20px; }
@@ -545,6 +549,7 @@ let jornadasMVP = [
   { jornada: 4, rival: "Juan XXIII C.S.", fecha: "10/10/2026", fotos: ["assets/mvp-tercer-tiempo/j4-1.jpg", "assets/mvp-tercer-tiempo/j4-2.jpg"] },
   { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
   { jornada: 8, rival: "Torrelles U.E.", fecha: "07/11/2026", fotos: ["assets/mvp-tercer-tiempo/j8-1.jpg", "assets/mvp-tercer-tiempo/j8-2.jpg"] },
+  { jornada: 10, rival: "Sant Vicenç dels Horts", fecha: "21/11/2026", fotos: ["assets/mvp-tercer-tiempo/j10-1.jpg"] },
 ];
 
 function escaparHTML(texto){
@@ -580,7 +585,7 @@ function pintarMVP(){
           <span class="mvp-rival">UE Castellbisbal vs ${escaparHTML(j.rival)}</span>
           <span class="mvp-fecha">${escaparHTML(j.fecha)}</span>
         </div>
-        <div class="mvp-carousel">
+        <div class="mvp-carousel${total === 1 ? " una-foto" : ""}">
           <div class="mvp-carousel-track" style="width:${anchoTrack}%">${fotosHTML}</div>
           <button class="mvp-carousel-arrow mvp-carousel-prev" type="button" aria-label="Foto anterior">‹</button>
           <button class="mvp-carousel-arrow mvp-carousel-next" type="button" aria-label="Foto siguiente">›</button>
