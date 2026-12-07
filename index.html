@@ -660,6 +660,13 @@ a:focus-visible, button:focus-visible{
 @media (max-width:640px){
   .hero-menu-simple{ padding:8px 0 24px; }
   .hero-scroll-hint{ display:none; }
+  /* en el móvil los tres recuadros (césped, partido y botones) llenan
+     toda la pantalla con el mismo hueco de 12px por todos lados:
+     arriba, a los lados, entre ellos y abajo */
+  .hero-photo-zone{ padding:12px; }
+  .hero-photo-zone .hero-cesped{ margin:0 0 12px; }
+  .hero-photo-zone .live-banner{ padding-bottom:0; }
+  .hero-photo-zone .hero-menu-simple{ padding:12px 0 0; border-bottom:0; }
 }
 
 /* --------------------------------------------------------------
