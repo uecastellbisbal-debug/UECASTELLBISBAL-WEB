@@ -200,6 +200,146 @@ a:focus-visible, button:focus-visible{
    HEADER
    ============================================================ */
 /* ============================================================
+   FELICITACIÓN DE NAVIDAD (dentro del recuadro azul del césped)
+   Se muestra hasta NAVIDAD_HASTA (en el script); después desaparece
+   sola y el recuadro queda vacío como antes.
+   ============================================================ */
+/* el recuadro azul mide lo que sobra de pantalla; la felicitación se
+   adapta a ese alto (--navh, lo mide el script) para no empujar nunca los
+   recuadros verde y lila fuera de la pantalla */
+.hero-cesped{ position:relative; min-height:0; }
+.navidad{
+  /* superpuesta dentro del recuadro: no cuenta para su tamaño */
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  /* arriba deja sitio a la cabecera (título y ☰), que va dentro del recuadro */
+  padding:54px 12px 10px;
+  overflow:hidden;
+  pointer-events:none;
+}
+.navidad-contenido{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:14px clamp(12px, 4vw, 26px) 16px;
+  max-width:100%;
+  border-radius:14px;
+  background:radial-gradient(ellipse at center, rgba(5,5,5,0.62) 0%, rgba(5,5,5,0.38) 60%, rgba(5,5,5,0) 100%);
+}
+/* guirnalda de luces */
+.navidad-luces{
+  display:flex;
+  gap:clamp(10px, 3.2vw, 18px);
+  margin-bottom:clamp(6px, 1.4vh, 12px);
+}
+.navidad-luces span{
+  width:9px; height:12px;
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  background:var(--c);
+  box-shadow:0 0 6px 1px var(--c), 0 0 14px 2px var(--c);
+  animation:navidad-brillo 1.6s ease-in-out infinite;
+}
+.navidad-luces span:nth-child(odd){ transform:translateY(4px); }
+.navidad-luces span:nth-child(4n+1){ --c:#ff4d5e; animation-delay:0s; }
+.navidad-luces span:nth-child(4n+2){ --c:#ffd25e; animation-delay:.4s; }
+.navidad-luces span:nth-child(4n+3){ --c:#4ade80; animation-delay:.8s; }
+.navidad-luces span:nth-child(4n+4){ --c:#7dd3fc; animation-delay:1.2s; }
+@keyframes navidad-brillo{
+  0%, 100%{ opacity:1; filter:brightness(1.15); }
+  50%{ opacity:.35; filter:brightness(.7); }
+}
+.navidad-marca{
+  font-family:var(--display);
+  text-transform:uppercase;
+  font-size:clamp(10px, min(3.6vw, calc(var(--navh, 300px) * 0.07)), 20px);
+  letter-spacing:0.04em;
+  line-height:1.1;
+  background:linear-gradient(180deg, #f7e9ab 0%, #d4af37 42%, #a8791f 58%, #f0d878 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+.navidad-desea{
+  margin-top:4px;
+  font-size:clamp(8.5px, min(2.6vw, calc(var(--navh, 300px) * 0.05)), 12.5px);
+  letter-spacing:0.32em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:rgba(245,245,243,0.85);
+  text-shadow:0 1px 4px rgba(0,0,0,0.8);
+}
+.navidad-titulo{
+  font-family:"Dancing Script", cursive;
+  font-weight:700;
+  font-size:clamp(24px, min(10vw, calc(var(--navh, 300px) * 0.22)), 64px);
+  white-space:nowrap;
+  line-height:1.05;
+  margin-top:2px;
+  color:#fff;
+  text-shadow:
+    0 0 10px rgba(255,77,94,0.75),
+    0 0 26px rgba(255,77,94,0.45),
+    0 3px 6px rgba(0,0,0,0.7);
+  display:flex;
+  align-items:center;
+  gap:clamp(6px, 2vw, 14px);
+}
+.navidad-estrella{
+  width:clamp(16px, 4.6vw, 24px);
+  height:clamp(16px, 4.6vw, 24px);
+  color:#ffd25e;
+  filter:drop-shadow(0 0 6px rgba(255,210,94,0.9));
+  animation:navidad-estrella 2.4s ease-in-out infinite;
+  flex:none;
+}
+.navidad-estrella:last-child{ animation-delay:1.2s; }
+@keyframes navidad-estrella{
+  0%, 100%{ transform:scale(1) rotate(0deg); opacity:1; }
+  50%{ transform:scale(.72) rotate(20deg); opacity:.6; }
+}
+/* nieve */
+.navidad-nieve{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  overflow:hidden;
+}
+.navidad-nieve i{
+  position:absolute;
+  top:-10px;
+  border-radius:50%;
+  background:#fff;
+  opacity:.8;
+  animation:navidad-nieve linear infinite;
+}
+@keyframes navidad-nieve{
+  0%{ transform:translate3d(0, -10px, 0); }
+  100%{ transform:translate3d(var(--deriva, 20px), 110vh, 0); }
+}
+@media (prefers-reduced-motion:reduce){
+  .navidad-nieve{ display:none; }
+  .navidad-luces span, .navidad-estrella{ animation:none; }
+}
+/* recuadro azul bajo (móviles pequeños): más compacto y sin guirnalda.
+   Las clases las pone el script según el alto del recuadro */
+.navidad.is-baja .navidad-contenido{ padding:4px 16px 6px; }
+.navidad.is-baja .navidad-luces{ display:none; }
+.navidad.is-muy-baja{ padding-top:48px; padding-bottom:4px; }
+.navidad.is-muy-baja .navidad-contenido{ padding:0 14px; }
+.navidad.is-muy-baja .navidad-desea{ margin-top:1px; }
+.navidad.is-muy-baja .navidad-titulo{ margin-top:0; }
+/* sin sitio (el recuadro casi no tiene alto): no se muestra */
+.navidad.is-sin-sitio{ display:none; }
+
+/* ============================================================
    PARTIDO: PRÓXIMO / EN DIRECTO / FINAL
    ============================================================ */
 .live-banner{
@@ -688,8 +828,26 @@ a:focus-visible, button:focus-visible{
      primera pantalla. La zona sigue midiendo una pantalla justa, así que
      el apartado siguiente no asoma. El relleno de arriba deja sitio a la
      cabecera fija, y el de abajo es igual para que queden en el centro */
-  body .hero-photo-zone{ justify-content:center; padding-top:84px; padding-bottom:84px; }
-  .hero-photo-zone .hero-cesped{ flex:0 0 0; min-height:0; height:0; margin:0; border:0; }
+  body .hero-photo-zone{ justify-content:center; padding-top:70px; padding-bottom:70px; }
+  .hero-photo-zone .hero-cesped{ flex:0 0 auto; min-height:0; height:auto; margin:0 auto 10px; border:0; }
+  /* en PC la felicitación va encima de los recuadros, centrada con ellos;
+     la nieve cae por toda la primera pantalla */
+  .hero-photo-zone .navidad{ position:static; padding:0; overflow:visible; }
+  .hero-photo-zone .navidad-nieve{ z-index:0; }
+  /* los recuadros verde y lila por encima de la nieve */
+  .hero-photo-zone .live-banner, .hero-photo-zone .hero-menu-simple{ position:relative; z-index:1; }
+  .hero-photo-zone .navidad-titulo{ font-size:58px; }
+  .hero-photo-zone .navidad-marca{ font-size:20px; }
+  .hero-photo-zone .navidad-desea{ font-size:12.5px; }
+  .hero-photo-zone .navidad-luces{ display:flex; }
+  .hero-photo-zone .navidad.is-sin-sitio{ display:flex; }
+}
+/* PC de poca altura (portátiles): felicitación algo más compacta */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) and (max-height:800px){
+  .hero-photo-zone .navidad-titulo{ font-size:46px; }
+  .hero-photo-zone .navidad-contenido{ padding:8px 26px 10px; }
+  .hero-photo-zone .navidad-luces{ margin-bottom:6px; }
+  body .hero-photo-zone{ padding-top:60px; padding-bottom:60px; }
 }
 /* PC con la ventana muy baja: no cabe el hueco de abajo, así que los
    recuadros bajan hasta el borde como antes en vez de salirse de la pantalla */
@@ -2719,7 +2877,22 @@ a:focus-visible, button:focus-visible{
      vea mas alla del final de "Cero insultos en la grada" -->
 <div class="hero-photo-zone">
   <div class="hero-photo" role="img" aria-label="Campo municipal de la UE Castellbisbal"></div>
-  <div class="hero-cesped" aria-hidden="true"></div>
+  <div class="hero-cesped">
+    <!-- FELICITACIÓN DE NAVIDAD: se quita sola a partir de NAVIDAD_HASTA (script) -->
+    <div class="navidad" id="felicitacionNavidad">
+      <div class="navidad-nieve" id="navidadNieve" aria-hidden="true"></div>
+      <div class="navidad-contenido">
+        <div class="navidad-luces" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="navidad-marca">Uecastellbisbal.cat</p>
+        <p class="navidad-desea">os desea</p>
+        <p class="navidad-titulo">
+          <svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg>
+          <span>¡Feliz Navidad!</span>
+          <svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg>
+        </p>
+      </div>
+    </div>
+  </div>
 
 <!-- ============ PARTIDO: PRÓXIMO / EN DIRECTO / FINAL ============ -->
 <section class="live-banner" id="liveBanner">
@@ -5152,6 +5325,48 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("service-worker.js").catch(() => {});
   });
 }
+
+/* ---------- felicitación de Navidad ----------
+   Se ve hasta el día de Reyes incluido; a partir de NAVIDAD_HASTA se
+   quita sola y el recuadro azul queda vacío como antes.
+   Mes en 0: Ene=0 ... Dic=11 */
+const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
+(function(){
+  const felicitacion = document.getElementById("felicitacionNavidad");
+  if(!felicitacion) return;
+  if(new Date() >= NAVIDAD_HASTA){ felicitacion.remove(); return; }
+  // copos de nieve: menos en móvil, más en PC (allí cae por toda la pantalla)
+  const nieve = document.getElementById("navidadNieve");
+  const total = window.innerWidth > 1024 ? 70 : 34;
+  let copos = "";
+  for(let i = 0; i < total; i++){
+    const tam = (2 + Math.random() * 3.5).toFixed(1);
+    copos += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${tam}px;height:${tam}px;` +
+      `opacity:${(0.45 + Math.random() * 0.5).toFixed(2)};--deriva:${Math.round(-30 + Math.random() * 60)}px;` +
+      `animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s"></i>`;
+  }
+  nieve.innerHTML = copos;
+
+  // tamaño según el alto del recuadro azul (solo cuenta en móvil y tablet;
+  // en PC los tamaños son fijos en el CSS)
+  const recuadro = felicitacion.parentElement;
+  const esPC = window.matchMedia("(min-width:1025px) and (hover:hover) and (pointer:fine)");
+  const ajustar = () => {
+    if(esPC.matches){
+      felicitacion.classList.remove("is-baja", "is-muy-baja", "is-sin-sitio");
+      return;
+    }
+    const alto = recuadro.clientHeight;
+    felicitacion.style.setProperty("--navh", alto + "px");
+    felicitacion.classList.toggle("is-baja", alto < 230);
+    felicitacion.classList.toggle("is-muy-baja", alto < 150);
+    felicitacion.classList.toggle("is-sin-sitio", alto < 100);
+  };
+  ajustar();
+  if("ResizeObserver" in window) new ResizeObserver(ajustar).observe(recuadro);
+  else window.addEventListener("resize", ajustar);
+  if(esPC.addEventListener) esPC.addEventListener("change", ajustar);
+})();
 
 /* ---------- banner promocional a pantalla ----------
    Para desactivarlo del todo sin borrar nada, pon MOSTRAR_BANNER_PROMOCIONAL
