@@ -217,6 +217,26 @@ ul{ list-style:none; }
 .section{ padding:120px 0; }
 @media (max-width:640px){ .section{ padding:80px 0; } }
 .mvp-hero{ padding-top:150px; padding-bottom:0; }
+/* botón "Volver a la portada" (arriba y al final de la página) */
+.btn-volver{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 18px 10px 14px;
+  border:1px solid var(--lilac);
+  border-radius:999px;
+  background:rgba(123,53,200,0.12);
+  color:var(--white);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:0.04em;
+  text-decoration:none;
+  transition:background .2s ease, transform .2s ease;
+}
+.btn-volver:hover{ background:rgba(123,53,200,0.3); transform:translateX(-2px); }
+.btn-volver svg{ width:16px; height:16px; flex:none; }
+.mvp-hero .btn-volver{ margin-bottom:22px; }
+.volver-final{ display:flex; justify-content:center; padding:10px 0 50px; }
 @media (max-width:640px){ .mvp-hero{ padding-top:110px; } }
 .mvp-lista{ padding-top:48px; }
 
@@ -570,6 +590,7 @@ ul{ list-style:none; }
 
 <section class="section mvp-hero reveal">
   <div class="wrap">
+    <a class="btn-volver" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Volver a la portada</a>
     <p class="section-eyebrow">Temporada 2026/27</p>
     <h1 class="section-title">MVP y Tercer Tiempo</h1>
     <ul class="mvp-resumen" id="mvpResumen" aria-label="MVP de cada jornada" hidden></ul>
@@ -582,6 +603,10 @@ ul{ list-style:none; }
     <div id="mvpLista"></div>
   </div>
 </section>
+
+<div class="volver-final">
+  <a class="btn-volver" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Volver a la portada</a>
+</div>
 
 </main>
 
