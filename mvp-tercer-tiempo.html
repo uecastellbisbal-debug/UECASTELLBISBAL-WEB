@@ -255,6 +255,19 @@ ul{ list-style:none; }
   font-weight:700;
   font-size:14px;
 }
+/* etiqueta MVP dorada con trofeo al principio del resumen */
+.mvp-resumen .mvp-resumen-titulo{
+  gap:6px;
+  padding:5px 14px 5px 10px;
+  border-color:rgba(245,197,66,0.55);
+  background:linear-gradient(135deg, rgba(245,197,66,0.22), rgba(245,197,66,0.06));
+  color:#f5c542;
+  font-family:var(--display);
+  font-style:italic;
+  font-size:16px;
+  letter-spacing:0.08em;
+}
+.mvp-resumen-titulo svg{ width:18px; height:18px; flex:none; }
 .mvp-resumen-j{
   font-family:var(--display);
   font-size:12px;
@@ -623,7 +636,7 @@ function pintarMVP(){
   // resumen de MVPs bajo el título, de la primera jornada a la última
   const resumen = document.getElementById("mvpResumen");
   const conMVP = [...jornadasMVP].filter(j => j.mvp).sort((a, b) => a.jornada - b.jornada);
-  resumen.innerHTML = conMVP.map(j =>
+  resumen.innerHTML = `<li class="mvp-resumen-titulo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v3a5 5 0 0 1-10 0V4z"/><path d="M7 5H4.5a1.5 1.5 0 0 0 0 3H7M17 5h2.5a1.5 1.5 0 0 1 0 3H17"/></svg>MVP</li>` + conMVP.map(j =>
     `<li><span class="mvp-resumen-j">J${j.jornada}</span>${escaparHTML(j.mvp)}</li>`
   ).join("");
   resumen.hidden = !conMVP.length;
