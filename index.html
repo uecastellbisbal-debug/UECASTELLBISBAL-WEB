@@ -669,6 +669,16 @@ a:focus-visible, button:focus-visible{
 .hero-photo-zone{
   position:relative;
   overflow:hidden;
+  /* ocupa al menos toda la pantalla: el siguiente apartado (Último
+     partido) empieza justo debajo y no asoma su título al entrar */
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  /* en pantallas altas el espacio que sobra queda arriba, donde se ve
+     la foto del campo, y el banner y los botones bajan hasta el borde
+     inferior: así no queda una franja vacía debajo de los botones */
+  justify-content:flex-end;
 }
 .hero-photo{
   position:absolute;
