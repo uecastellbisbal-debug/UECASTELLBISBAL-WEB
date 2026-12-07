@@ -1810,6 +1810,26 @@ a:focus-visible, button:focus-visible{
   color:var(--white-faint);
 }
 .clasi-row.es-nuestro .clasi-pos{ color:var(--lilac-light); }
+/* raya de color junto a la posición, sea el equipo que sea (como en la
+   web de la FCF): 1º verde, 2º amarillo, 3º azul, 12º naranja y del 13º
+   en adelante rojo */
+.clasi-row.puesto-1 .clasi-pos::before,
+.clasi-row.puesto-2 .clasi-pos::before,
+.clasi-row.puesto-3 .clasi-pos::before,
+.clasi-row.puesto-12 .clasi-pos::before,
+.clasi-row.puesto-descenso .clasi-pos::before{
+  content:"";
+  position:absolute;
+  left:5px; top:50%;
+  width:5px; height:60%;
+  transform:translateY(-50%);
+  border-radius:3px;
+}
+.clasi-row.puesto-1 .clasi-pos::before{ background:#4cc45a; }
+.clasi-row.puesto-2 .clasi-pos::before{ background:#f5c04a; }
+.clasi-row.puesto-3 .clasi-pos::before{ background:#8ec5f2; }
+.clasi-row.puesto-12 .clasi-pos::before{ background:#f39a1e; }
+.clasi-row.puesto-descenso .clasi-pos::before{ background:#e0393b; }
 .clasi-equipo{
   display:flex;
   align-items:center;
@@ -3703,7 +3723,9 @@ function pintarClasificacion(){
   conCalculos.forEach((eq, i) => {
     const escudo = eq.esNuestro ? escudoCastellbisbal : (ESCUDOS_RIVALES[eq.equipo] || ESCUDO_GENERICO);
     const row = document.createElement("div");
-    row.className = "clasi-row" + (eq.esNuestro ? " es-nuestro" : "");
+    const puesto = i + 1;
+    const clasePuesto = (puesto <= 3 || puesto === 12) ? ` puesto-${puesto}` : (puesto >= 13 ? " puesto-descenso" : "");
+    row.className = "clasi-row" + (eq.esNuestro ? " es-nuestro" : "") + clasePuesto;
     row.innerHTML = `
       <span class="clasi-pos">${i + 1}</span>
       <span class="clasi-equipo"><img class="clasi-crest" src="${escudo}" alt="">${escaparHTML(eq.equipo)}</span>
