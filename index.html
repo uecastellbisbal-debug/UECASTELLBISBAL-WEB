@@ -218,9 +218,9 @@ a:focus-visible, button:focus-visible{
   width:100%;
   max-width:640px;
   min-height:48px;
-  /* empieza arriba del todo de la web, con el mismo hueco de 12px que
-     hay entre recuadros; la cabecera fija queda dentro del recuadro */
-  margin:12px auto 12px;
+  /* empieza arriba del todo de la web; la cabecera fija queda dentro
+     del recuadro (los huecos los fija .hero-photo-zone más abajo) */
+  margin:0 auto 4px;
   border:2px solid rgba(56,132,214,0.55);
   border-radius:4px;
 }
@@ -660,14 +660,15 @@ a:focus-visible, button:focus-visible{
 @media (max-width:640px){
   .hero-menu-simple{ padding:8px 0 24px; }
   .hero-scroll-hint{ display:none; }
-  /* en el móvil los tres recuadros (césped, partido y botones) llenan
-     toda la pantalla con el mismo hueco de 12px por todos lados:
-     arriba, a los lados, entre ellos y abajo */
-  .hero-photo-zone{ padding:12px; }
-  .hero-photo-zone .hero-cesped{ margin:0 0 12px; }
-  .hero-photo-zone .live-banner{ padding-bottom:0; }
-  .hero-photo-zone .hero-menu-simple{ padding:12px 0 0; border-bottom:0; }
 }
+/* los tres recuadros (césped, partido y botones) llenan toda la pantalla:
+   el primero pegado arriba, el último pegado abajo, y entre ellos y con
+   los bordes solo un hueco mínimo de 4px para que no se pisen */
+.hero-photo-zone{ padding:4px; }
+.hero-photo-zone .hero-cesped{ margin:0 auto 4px; }
+.hero-photo-zone .live-banner{ padding-bottom:0; }
+.hero-photo-zone .hero-menu-simple{ padding:4px 0 0; border-bottom:0; }
+.hero-photo-zone .hero-scroll-hint{ display:none; }
 
 /* --------------------------------------------------------------
    FOTO DEL CAMPO DE FONDO — FIJA A TODA LA WEB
