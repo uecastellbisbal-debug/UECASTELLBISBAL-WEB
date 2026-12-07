@@ -364,7 +364,7 @@ a:focus-visible, button:focus-visible{
 }
 /* Tiras de luces de Navidad en los dos laterales (después de la portada):
    bombillas lila, azul, verde y dorada (como la guirnalda de la
-   felicitación) colgadas de un cable ondulado, que parpadean y se deslizan
+   felicitación) sueltas (sin cable), que parpadean y se deslizan
    con el scroll. Van en el margen libre junto al contenido y no se pueden
    tocar: no molestan para leer ni para pulsar nada */
 .luces-lado{
@@ -391,8 +391,6 @@ a:focus-visible, button:focus-visible{
   top:-136px;
   bottom:-136px;
   will-change:transform;
-  /* cable: una onda que se repite cada 68px */
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='68'%3E%3Cpath d='M11 0 Q-3 17 11 34 Q25 51 11 68' fill='none' stroke='%231d4a2c' stroke-width='1.6'/%3E%3C/svg%3E") repeat-y;
 }
 .luces-tira span{
   position:absolute;
@@ -402,15 +400,6 @@ a:focus-visible, button:focus-visible{
   background:var(--c);
   box-shadow:0 0 6px 1px var(--c), 0 0 14px 2px var(--c);
   animation:navidad-brillo 1.6s ease-in-out infinite;
-}
-/* casquillo de cada bombilla */
-.luces-tira span::before{
-  content:"";
-  position:absolute;
-  left:2px; top:-3px;
-  width:4px; height:4px;
-  border-radius:1px;
-  background:#2c3a2f;
 }
 /* nieve suave por toda la página (después de la portada): copos pequeños
    y medio transparentes que no tapan nada ni se pueden tocar */
