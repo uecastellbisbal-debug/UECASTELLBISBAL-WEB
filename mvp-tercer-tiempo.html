@@ -296,6 +296,11 @@ ul{ list-style:none; }
   font-size:14px;
 }
 .mvp-card{
+  /* en pantallas anchas las fotos (verticales) no pasan de este ancho,
+     para que cada una quepa más o menos en la pantalla */
+  max-width:560px;
+  margin-left:auto;
+  margin-right:auto;
   border:1px solid var(--line);
   border-radius:8px;
   background:var(--black-soft);
@@ -786,7 +791,10 @@ if("IntersectionObserver" in window){
         io.unobserve(entry.target);
       }
     });
-  }, { threshold:0.1 });
+  // threshold 0 + margen: basta con que asome un poco. Con threshold:0.1 la
+  // lista de MVPs (muy alta en el portátil) nunca llegaba al 10% visible
+  // y se quedaba invisible
+  }, { threshold:0, rootMargin:"0px 0px -10% 0px" });
   revealEls.forEach(el => io.observe(el));
 }else{
   revealEls.forEach(el => el.classList.add("is-visible"));
