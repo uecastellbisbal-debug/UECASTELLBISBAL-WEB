@@ -233,6 +233,36 @@ ul{ list-style:none; }
   font-size:clamp(28px, 4vw, 42px);
   margin-top:10px;
 }
+/* resumen de MVPs bajo el título: J1 Jordan · J4 Guillem · ... */
+.mvp-resumen{
+  list-style:none;
+  margin:16px 0 0;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.mvp-resumen[hidden]{ display:none; }
+.mvp-resumen li{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 12px 5px 5px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--black-soft);
+  color:var(--white);
+  font-weight:700;
+  font-size:14px;
+}
+.mvp-resumen-j{
+  font-family:var(--display);
+  font-size:12px;
+  color:var(--lilac-light);
+  background:rgba(123,53,200,0.18);
+  padding:3px 8px;
+  border-radius:999px;
+}
 .mvp-intro{
   max-width:640px;
   margin-top:16px;
@@ -509,6 +539,7 @@ ul{ list-style:none; }
   <div class="wrap">
     <p class="section-eyebrow">Temporada 2026/27</p>
     <h1 class="section-title">MVP y Tercer Tiempo</h1>
+    <ul class="mvp-resumen" id="mvpResumen" aria-label="MVP de cada jornada" hidden></ul>
     <p class="mvp-intro">Cada jornada que jugamos como locales: el mejor jugador del partido y los momentos del tercer tiempo, en fotos.</p>
   </div>
 </section>
@@ -566,11 +597,11 @@ ul{ list-style:none; }
    a este array (el más reciente sale siempre arriba, se ordena solo).
    ============================================================ */
 let jornadasMVP = [
-  { jornada: 1, rival: "Vallirana C.F.", fecha: "19/09/2026", fotos: ["assets/mvp-tercer-tiempo/j1-1.jpg", "assets/mvp-tercer-tiempo/j1-2.jpg", "assets/mvp-tercer-tiempo/j1-3.jpg"] },
-  { jornada: 4, rival: "Juan XXIII C.S.", fecha: "10/10/2026", fotos: ["assets/mvp-tercer-tiempo/j4-1.jpg", "assets/mvp-tercer-tiempo/j4-2.jpg"] },
-  { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
-  { jornada: 8, rival: "Torrelles U.E.", fecha: "07/11/2026", fotos: ["assets/mvp-tercer-tiempo/j8-1.jpg", "assets/mvp-tercer-tiempo/j8-2.jpg"] },
-  { jornada: 10, rival: "Sant Vicenç dels Horts", fecha: "21/11/2026", nota: "🏆 MVP DE LA JORNADA: UNAI", patrocinador: "New Generation Men's Salón", fotos: ["assets/mvp-tercer-tiempo/j10-1.jpg"] },
+  { jornada: 1, rival: "Vallirana C.F.", fecha: "19/09/2026", mvp: "Jordan", fotos: ["assets/mvp-tercer-tiempo/j1-1.jpg", "assets/mvp-tercer-tiempo/j1-2.jpg", "assets/mvp-tercer-tiempo/j1-3.jpg"] },
+  { jornada: 4, rival: "Juan XXIII C.S.", fecha: "10/10/2026", mvp: "Guillem", fotos: ["assets/mvp-tercer-tiempo/j4-1.jpg", "assets/mvp-tercer-tiempo/j4-2.jpg"] },
+  { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", mvp: "Frank", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
+  { jornada: 8, rival: "Torrelles U.E.", fecha: "07/11/2026", mvp: "Ernest", fotos: ["assets/mvp-tercer-tiempo/j8-1.jpg", "assets/mvp-tercer-tiempo/j8-2.jpg"] },
+  { jornada: 10, rival: "Sant Vicenç dels Horts", fecha: "21/11/2026", mvp: "Unai", nota: "🏆 MVP DE LA JORNADA: UNAI", patrocinador: "New Generation Men's Salón", fotos: ["assets/mvp-tercer-tiempo/j10-1.jpg"] },
 ];
 
 function escaparHTML(texto){
@@ -588,6 +619,14 @@ function pintarMVP(){
   }
 
   const ordenadas = [...jornadasMVP].sort((a, b) => b.jornada - a.jornada);
+
+  // resumen de MVPs bajo el título, de la primera jornada a la última
+  const resumen = document.getElementById("mvpResumen");
+  const conMVP = [...jornadasMVP].filter(j => j.mvp).sort((a, b) => a.jornada - b.jornada);
+  resumen.innerHTML = conMVP.map(j =>
+    `<li><span class="mvp-resumen-j">J${j.jornada}</span>${escaparHTML(j.mvp)}</li>`
+  ).join("");
+  resumen.hidden = !conMVP.length;
 
   cont.innerHTML = ordenadas.map(j => {
     const total = j.fotos.length;
