@@ -569,7 +569,9 @@ a:focus-visible, button:focus-visible{
 .menu-toggle.is-open span:nth-child(2){ opacity:0; }
 .menu-toggle.is-open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
 
-@media (max-width:1320px){
+/* menú lateral (☰) en todas las pantallas, también en PC: la cabecera va
+   dentro del recuadro azul, que mide 640px, y la fila de enlaces no cabe */
+@media all{
   .header-nav{
     display:flex;
     position:fixed;
@@ -669,6 +671,14 @@ a:focus-visible, button:focus-visible{
 .hero-photo-zone .live-banner{ padding-bottom:0; }
 .hero-photo-zone .hero-menu-simple{ padding:4px 0 0; border-bottom:0; }
 .hero-photo-zone .hero-scroll-hint{ display:none; }
+/* en PC la cabecera (título y ☰) se alinea con los tres recuadros, que miden
+   640px y van centrados: así queda dentro del recuadro azul, igual que en el
+   móvil, en vez de irse a los bordes de la pantalla */
+@media (min-width:641px){
+  .site-header .wrap{ max-width:640px; padding:0 18px; }
+  /* al bajar, la barra de la cabecera se alinea con el contenido de la web */
+  .site-header.is-scrolled .wrap{ max-width:var(--wrap); padding:0 32px; }
+}
 
 /* --------------------------------------------------------------
    FOTO DEL CAMPO DE FONDO — FIJA A TODA LA WEB
