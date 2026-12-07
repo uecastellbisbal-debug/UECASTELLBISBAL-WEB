@@ -679,6 +679,12 @@ a:focus-visible, button:focus-visible{
   /* al bajar, la barra de la cabecera se alinea con el contenido de la web */
   .site-header.is-scrolled .wrap{ max-width:var(--wrap); padding:0 32px; }
 }
+/* en PC (pantalla ancha y ratón) el recuadro azul no se dibuja: queda el
+   mismo hueco sobre la foto del campo, pero sin borde. En móviles y tablets
+   (pantalla táctil) se sigue viendo, también con la tablet en horizontal */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine){
+  .hero-cesped{ border-color:transparent; }
+}
 
 /* --------------------------------------------------------------
    FOTO DEL CAMPO DE FONDO — FIJA A TODA LA WEB
