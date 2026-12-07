@@ -407,27 +407,21 @@ a:focus-visible, button:focus-visible{
   0%, 100%{ opacity:.55; }
   50%{ opacity:.25; }
 }
-/* "¡Feliz Navidad!" abajo de la pantalla (después de la portada): el mismo
-   rojo con degradado blanco de la portada; baja con el scroll hasta quedar
-   abajo del todo al final de la página, y sube si se sube. No se puede
-   tocar y queda centrado, lejos del botón "volver arriba" */
-.feliz-abajo{
-  position:fixed;
-  left:50%;
-  bottom:0;
-  z-index:81;
-  pointer-events:none;
-  opacity:0;
-  transition:opacity .6s ease;
+/* "¡Feliz Navidad!" al final de la página (lo último del pie): el mismo
+   rojo con degradado blanco de la portada. Al llegar abajo se desliza un
+   poco con el scroll (sube al bajar, baja al subir) */
+.feliz-final{
+  display:flex;
+  justify-content:center;
+  padding:28px 12px 34px;
+  overflow:hidden;
+}
+.feliz-final .navidad-titulo{
+  font-size:clamp(30px, 9vw, 54px);
+  margin:0;
   will-change:transform;
 }
-.feliz-abajo.is-visible{ opacity:.92; }
-.feliz-abajo .navidad-titulo{
-  font-size:clamp(24px, 7vw, 40px);
-  margin:0;
-  gap:8px;
-}
-.feliz-abajo .navidad-estrella{ width:clamp(12px, 3.4vw, 18px); height:clamp(12px, 3.4vw, 18px); }
+.feliz-final .navidad-estrella{ width:clamp(16px, 4.4vw, 24px); height:clamp(16px, 4.4vw, 24px); }
 /* nieve suave por toda la página (después de la portada): copos pequeños
    y medio transparentes que no tapan nada ni se pueden tocar */
 .nieve-pagina{
@@ -3654,6 +3648,10 @@ a:focus-visible, button:focus-visible{
     </div>
     <p class="footer-credit">Página hecha íntegramente con IA — <a href="https://claude.com" target="_blank" rel="noopener">Claude</a>, de Anthropic</p>
   </div>
+  <!-- "¡Feliz Navidad!" al final de la página: se quita solo con NAVIDAD_HASTA -->
+  <div class="feliz-final" id="felizFinal">
+    <p class="navidad-titulo"><svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg><span>¡Feliz Navidad!</span><svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg></p>
+  </div>
 </footer>
 
 </div><!-- /.page-body -->
@@ -5530,14 +5528,6 @@ function crearAdornosNavidad(){
   nievePagina.innerHTML = coposPagina;
   document.body.appendChild(nievePagina);
 
-  // "¡Feliz Navidad!" abajo, con las estrellas de la portada
-  const estrella = '<svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg>';
-  const feliz = document.createElement("div");
-  feliz.className = "feliz-abajo";
-  feliz.setAttribute("aria-hidden", "true");
-  feliz.innerHTML = `<p class="navidad-titulo">${estrella}<span>¡Feliz Navidad!</span>${estrella}</p>`;
-  document.body.appendChild(feliz);
-
   // posición: en PC, centradas en el margen libre junto a las tarjetas del
   // contenido; en móvil (casi sin margen), pegadas al borde
   const portada = document.querySelector(".hero-photo-zone");
@@ -5561,12 +5551,6 @@ function crearAdornosNavidad(){
     const inicio = portada ? portada.getBoundingClientRect().bottom + y - alto * 0.4 : alto;
     const visible = y > inicio;
     nievePagina.classList.toggle("is-visible", visible);
-    // el "¡Feliz Navidad!" baja con el scroll: al empezar está un poco más
-    // arriba (90px) y al llegar al final de la página queda abajo del todo
-    const fin = document.documentElement.scrollHeight - alto;
-    const avance = visible && fin > inicio ? Math.min(1, Math.max(0, (y - inicio) / (fin - inicio))) : 0;
-    feliz.classList.toggle("is-visible", visible);
-    feliz.style.transform = `translate(-50%, ${Math.round(-90 * (1 - avance) - 8)}px)`;
     // las bombillas bajan con el scroll (a un tercio de su velocidad)
     const desplaza = ((y * 0.35) % CICLO + CICLO) % CICLO;
     tiras.forEach(t => {
@@ -5574,9 +5558,22 @@ function crearAdornosNavidad(){
       t.tira.style.transform = `translateY(${desplaza.toFixed(1)}px)`;
     });
   };
-  const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(mover); } };
+  // "¡Feliz Navidad!" del final: según asoma por abajo de la pantalla se
+  // desliza hacia arriba hasta su sitio (al subir, vuelve a bajar)
+  const felizFinal = document.querySelector("#felizFinal .navidad-titulo");
+  const moverFinal = () => {
+    if(!felizFinal) return;
+    const r = felizFinal.parentElement.getBoundingClientRect();
+    const alto = window.innerHeight;
+    // 0 = acaba de asomar por abajo; 1 = ya está entero a la vista
+    const p = Math.max(0, Math.min(1, (alto - r.top) / Math.max(1, r.height)));
+    felizFinal.style.transform = `translateY(${Math.round(28 * (1 - p))}px)`;
+    felizFinal.style.opacity = (0.3 + 0.7 * p).toFixed(2);
+  };
+  const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(() => { mover(); moverFinal(); }); } };
   window.addEventListener("scroll", pedir, { passive:true });
   window.addEventListener("resize", () => { ajustarPosicion(); pedir(); });
+  moverFinal();
   mover();
 }
 (function(){
@@ -5586,6 +5583,7 @@ function crearAdornosNavidad(){
     felicitacion.remove();
     document.getElementById("bannerNavidad")?.remove();
     document.getElementById("bannerNavidadNieve")?.remove();
+    document.getElementById("felizFinal")?.remove();
     return;
   }
   document.getElementById("bannerPromoOverlay")?.classList.add("con-navidad");
