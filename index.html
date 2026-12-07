@@ -285,13 +285,19 @@ a:focus-visible, button:focus-visible{
   line-height:1.05;
   margin-top:2px;
   color:#fff;
-  text-shadow:
-    0 0 10px rgba(255,77,94,0.75),
-    0 0 26px rgba(255,77,94,0.45),
-    0 3px 6px rgba(0,0,0,0.7);
   display:flex;
   align-items:center;
   gap:clamp(6px, 2vw, 14px);
+}
+/* "¡Feliz Navidad!": difuminado de blanco (arriba) a rojo, con más rojo */
+.navidad-titulo span{
+  padding:0 .08em .12em;
+  background:linear-gradient(180deg, #ffffff 0%, #ffe3e6 16%, #ff6b78 38%, #f0283b 62%, #c8102e 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(240,40,59,0.55)) drop-shadow(0 3px 4px rgba(0,0,0,0.75));
 }
 .navidad-estrella{
   width:clamp(16px, 4.6vw, 24px);
