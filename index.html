@@ -231,6 +231,10 @@ a:focus-visible, button:focus-visible{
   padding:14px clamp(12px, 4vw, 26px) 16px;
   max-width:100%;
   border-radius:14px;
+  /* se mueve en un círculo pequeño, sin girar (el texto siempre se lee
+     recto): una vuelta cada 6 s */
+  --radio-giro:6px;
+  animation:navidad-circulo 6s linear infinite;
   background:radial-gradient(ellipse at center, rgba(5,5,5,0.62) 0%, rgba(5,5,5,0.38) 60%, rgba(5,5,5,0) 100%);
 }
 /* guirnalda de luces */
@@ -331,7 +335,15 @@ a:focus-visible, button:focus-visible{
   0%{ transform:translate3d(0, -10px, 0); }
   100%{ transform:translate3d(var(--deriva, 20px), 110vh, 0); }
 }
+@keyframes navidad-circulo{
+  from{ transform:rotate(0deg) translateX(var(--radio-giro)) rotate(0deg); }
+  to{ transform:rotate(360deg) translateX(var(--radio-giro)) rotate(-360deg); }
+}
+@media (min-width:641px){
+  .navidad-contenido{ --radio-giro:10px; }
+}
 @media (prefers-reduced-motion:reduce){
+  .navidad-contenido{ animation:none; }
   .navidad-nieve{ display:none; }
   .navidad-luces span, .navidad-estrella{ animation:none; }
 }
