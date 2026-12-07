@@ -443,6 +443,13 @@ a:focus-visible, button:focus-visible{
   transition:opacity .5s ease;
 }
 .feliz-flotante.is-visible{ opacity:1; }
+/* halo oscuro difuminado detrás del texto (el que acompaña y el del final):
+   oscurece lo que tiene alrededor para que se distinga bien del fondo */
+.feliz-flotante .navidad-titulo,
+.feliz-final .navidad-titulo{
+  padding:22px 44px 20px;
+  background:radial-gradient(closest-side, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.94) 55%, rgba(0,0,0,0.6) 78%, rgba(0,0,0,0) 100%);
+}
 .feliz-final .navidad-estrella{ width:clamp(16px, 4.4vw, 24px); height:clamp(16px, 4.4vw, 24px); }
 /* nieve suave por toda la página (después de la portada): copos pequeños
    y medio transparentes que no tapan nada ni se pueden tocar */
