@@ -411,20 +411,38 @@ a:focus-visible, button:focus-visible{
    rojo con degradado blanco de la portada. Al llegar abajo se desliza un
    poco con el scroll (sube al bajar, baja al subir) */
 .feliz-final{
-  /* espacio propio por el que el texto va bajando con el scroll */
+  /* sitio final del texto, abajo del todo de la página. Antes de llegar
+     aquí, el texto acompaña pegado abajo de la pantalla (lo mueve el
+     script) desde que se deja atrás la portada */
   position:relative;
-  height:clamp(230px, 34vh, 300px);
-  overflow:hidden;
+  height:110px;
 }
+.feliz-final .navidad-titulo,
+.feliz-flotante .navidad-titulo{
+  font-size:clamp(28px, 8vw, 48px);
+  margin:0;
+}
+/* el del final, ya en su sitio */
 .feliz-final .navidad-titulo{
   position:absolute;
   left:50%;
-  top:0;
-  font-size:clamp(30px, 9vw, 54px);
-  margin:0;
-  will-change:transform;
+  bottom:22px;
   transform:translateX(-50%);
+  visibility:hidden;
 }
+.feliz-final.en-su-sitio .navidad-titulo{ visibility:visible; }
+/* la copia que acompaña pegada abajo de la pantalla */
+.feliz-flotante{
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  z-index:81;
+  transform:translateX(-50%);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .5s ease;
+}
+.feliz-flotante.is-visible{ opacity:1; }
 .feliz-final .navidad-estrella{ width:clamp(16px, 4.4vw, 24px); height:clamp(16px, 4.4vw, 24px); }
 /* nieve suave por toda la página (después de la portada): copos pequeños
    y medio transparentes que no tapan nada ni se pueden tocar */
@@ -5562,22 +5580,30 @@ function crearAdornosNavidad(){
       t.tira.style.transform = `translateY(${desplaza.toFixed(1)}px)`;
     });
   };
-  // "¡Feliz Navidad!" del final: mientras su espacio está a la vista, el
-  // texto va pegado justo encima del borde de abajo de la pantalla, así que
-  // al bajar va bajando por ese espacio y al subir, sube; al final de la
-  // página queda abajo del todo
-  const felizFinal = document.querySelector("#felizFinal .navidad-titulo");
+  // "¡Feliz Navidad!": desde que se deja atrás la portada, una copia va
+  // pegada abajo de la pantalla durante toda la página; cuando el del final
+  // llega a esa misma altura, la copia se esconde y se queda el del final
+  // en su sitio, abajo del todo (al subir, la copia vuelve a acompañar)
+  const felizFinalCaja = document.getElementById("felizFinal");
+  const felizFinal = felizFinalCaja?.querySelector(".navidad-titulo");
+  let felizFlotante = null;
+  if(felizFinal){
+    felizFlotante = document.createElement("div");
+    felizFlotante.className = "feliz-flotante";
+    felizFlotante.setAttribute("aria-hidden", "true");
+    felizFlotante.innerHTML = felizFinal.outerHTML;
+    document.body.appendChild(felizFlotante);
+  }
   const moverFinal = () => {
     if(!felizFinal) return;
-    const caja = felizFinal.parentElement;
-    const r = caja.getBoundingClientRect();
+    const y = window.scrollY;
     const alto = window.innerHeight;
-    const altoTexto = felizFinal.offsetHeight;
-    const maxBajada = Math.max(0, caja.clientHeight - altoTexto - 16);
-    // dónde querríamos el texto en pantalla: justo encima del borde de abajo
-    const deseado = alto - altoTexto - 18;
-    const bajada = Math.max(8, Math.min(maxBajada, deseado - r.top));
-    felizFinal.style.transform = `translate(-50%, ${Math.round(bajada)}px)`;
+    const inicio = portada ? portada.getBoundingClientRect().bottom + y - alto * 0.4 : alto;
+    // ¿el del final ya ha subido hasta donde va la copia?
+    const enSuSitio = felizFinal.getBoundingClientRect().top <= felizFlotante.firstElementChild.getBoundingClientRect().top + 0.5;
+    felizFinalCaja.classList.toggle("en-su-sitio", enSuSitio);
+    felizFlotante.style.visibility = enSuSitio ? "hidden" : "";
+    felizFlotante.classList.toggle("is-visible", y > inicio);
   };
   const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(() => { mover(); moverFinal(); }); } };
   window.addEventListener("scroll", pedir, { passive:true });
