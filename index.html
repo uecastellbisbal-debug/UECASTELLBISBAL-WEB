@@ -208,10 +208,22 @@ a:focus-visible, button:focus-visible{
      ahora que el título vive dentro del propio header, este es el primer
      bloque en flujo normal, así que hereda ese hueco */
   margin-top:0;
-  padding:148px 0 2px;
+  padding:0 0 2px;
+}
+/* recuadro azul sobre el césped: ocupa todo el hueco libre entre la
+   cabecera y el banner del partido (verde), encima de los botones (lila).
+   El hueco de la cabecera fija lo deja ahora su margen superior */
+.hero-cesped{
+  flex:1;
+  width:100%;
+  max-width:640px;
+  min-height:48px;
+  margin:80px auto 12px;
+  border:2px solid rgba(56,132,214,0.55);
+  border-radius:4px;
 }
 @media (max-width:640px){
-  .live-banner{ margin-top:0; padding-top:138px; }
+  .hero-cesped{ margin-top:84px; }
 }
 .live-card{
   max-width:640px;
@@ -230,7 +242,7 @@ a:focus-visible, button:focus-visible{
   transition:background .3s ease, border-color .3s ease, min-height .3s ease;
   /* por defecto (próximo partido): acento verde */
   background:linear-gradient(135deg, rgba(22,163,74,0.14), var(--black-soft) 55%);
-  border:1px solid rgba(22,163,74,0.4);
+  border:2px solid rgba(22,163,74,0.4);
 }
 .live-banner.is-directo .live-card,
 .live-banner.is-aplazado .live-card,
@@ -735,7 +747,7 @@ a:focus-visible, button:focus-visible{
   border-radius:4px;
   padding:17px 23px;
   background:linear-gradient(135deg, rgba(123,53,200,0.18), var(--black-soft) 55%);
-  border:1px solid rgba(123,53,200,0.45);
+  border:2px solid rgba(123,53,200,0.45);
 }
 @media (max-width:640px){
   .hero-menu-card{ padding:15px 12px; }
@@ -2673,6 +2685,7 @@ a:focus-visible, button:focus-visible{
      vea mas alla del final de "Cero insultos en la grada" -->
 <div class="hero-photo-zone">
   <div class="hero-photo" role="img" aria-label="Campo municipal de la UE Castellbisbal"></div>
+  <div class="hero-cesped" aria-hidden="true"></div>
 
 <!-- ============ PARTIDO: PRÓXIMO / EN DIRECTO / FINAL ============ -->
 <section class="live-banner" id="liveBanner">
