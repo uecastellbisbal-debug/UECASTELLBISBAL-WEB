@@ -338,8 +338,13 @@ a:focus-visible, button:focus-visible{
 /* recuadro azul bajo (móviles pequeños): más compacto y sin guirnalda.
    Las clases las pone el script según el alto del recuadro */
 .navidad.is-baja .navidad-contenido{ padding:4px 16px 6px; }
-.navidad.is-baja .navidad-luces{ display:none; }
-.navidad.is-muy-baja{ padding-top:48px; padding-bottom:4px; }
+/* la guirnalda se mantiene siempre, solo más pequeña */
+.navidad.is-baja .navidad-luces{ gap:12px; margin-bottom:4px; }
+.navidad.is-baja .navidad-luces span{ width:7px; height:9px; }
+.navidad.is-muy-baja .navidad-luces{ gap:10px; margin-bottom:2px; }
+.navidad.is-muy-baja .navidad-luces span{ width:6px; height:7px; box-shadow:0 0 4px 1px var(--c), 0 0 8px 1px var(--c); }
+.navidad.is-muy-baja .navidad-luces span:nth-child(odd){ transform:translateY(2px); }
+.navidad.is-muy-baja{ padding-top:46px; padding-bottom:2px; }
 .navidad.is-muy-baja .navidad-contenido{ padding:0 14px; }
 .navidad.is-muy-baja .navidad-desea{ margin-top:1px; }
 .navidad.is-muy-baja .navidad-titulo{ margin-top:0; }
