@@ -362,6 +362,30 @@ a:focus-visible, button:focus-visible{
   0%{ transform:translate3d(0, -10px, 0); }
   100%{ transform:translate3d(var(--deriva, 20px), 110vh, 0); }
 }
+/* Papá Noel en trineo: aparece al bajar de la portada y cruza la parte
+   de abajo de la pantalla según el scroll (no se puede tocar, no tapa
+   botones: se queda a la izquierda del botón "volver arriba") */
+.papanoel{
+  position:fixed;
+  left:0;
+  bottom:10px;
+  z-index:80;
+  width:92px;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .5s ease;
+  will-change:transform;
+}
+.papanoel.is-visible{ opacity:.95; }
+.papanoel-giro{ transition:transform .35s ease; }
+.papanoel.va-izquierda .papanoel-giro{ transform:scaleX(-1); }
+.papanoel svg{ display:block; width:100%; height:auto; animation:papanoel-vuelo 1.8s ease-in-out infinite; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
+@keyframes papanoel-vuelo{
+  0%, 100%{ transform:translateY(0) rotate(-2deg); }
+  50%{ transform:translateY(-5px) rotate(2deg); }
+}
+@media (min-width:1025px){ .papanoel{ width:130px; bottom:16px; } }
+@media (prefers-reduced-motion:reduce){ .papanoel svg{ animation:none; } }
 @keyframes navidad-circulo{
   from{ transform:rotate(0deg) translateX(var(--radio-giro)) rotate(0deg); }
   to{ transform:rotate(360deg) translateX(var(--radio-giro)) rotate(-360deg); }
@@ -5396,6 +5420,68 @@ if("serviceWorker" in navigator){
    quita sola y el recuadro azul queda vacío como antes.
    Mes en 0: Ene=0 ... Dic=11 */
 const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
+
+/* Papá Noel en trineo: se ve solo después de la portada (recuadros azul,
+   verde y lila) y avanza de izquierda a derecha a medida que se baja por la
+   página; si se sube, se da la vuelta y vuelve hacia atrás */
+function crearPapaNoel(){
+  const p = document.createElement("div");
+  p.className = "papanoel";
+  p.setAttribute("aria-hidden", "true");
+  p.innerHTML = `<div class="papanoel-giro"><svg viewBox="0 0 140 64" xmlns="http://www.w3.org/2000/svg">
+    <!-- estela de estrellitas con los colores del club -->
+    <circle cx="6" cy="40" r="2" fill="#a868e8"/><circle cx="14" cy="34" r="1.6" fill="#3b8fe0"/>
+    <circle cx="20" cy="44" r="1.8" fill="#3fbf6a"/><circle cx="27" cy="37" r="1.5" fill="#e5c158"/>
+    <!-- trineo -->
+    <path d="M34 34 h34 q8 0 8 -10 v-4 h6 v8 q0 18 -18 18 h-26 q-6 0 -6 -6z" fill="#c8102e"/>
+    <path d="M34 34 h34 q8 0 8 -10" fill="none" stroke="#e5c158" stroke-width="2"/>
+    <path d="M30 52 h48 q8 0 10 -6" fill="none" stroke="#e5c158" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="42" y1="46" x2="40" y2="52" stroke="#e5c158" stroke-width="2"/><line x1="66" y1="46" x2="68" y2="52" stroke="#e5c158" stroke-width="2"/>
+    <!-- saco de regalos -->
+    <path d="M36 34 q-4 -14 6 -18 q10 -2 10 8 q0 6 -2 10z" fill="#7a4a24"/>
+    <rect x="41" y="18" width="8" height="7" rx="1" fill="#a868e8"/><rect x="44" y="18" width="2" height="7" fill="#e5c158"/>
+    <!-- Papá Noel -->
+    <path d="M54 34 q0 -14 9 -14 q9 0 9 14z" fill="#d81e2e"/>
+    <rect x="54" y="28" width="18" height="3" fill="#2a1a10"/><rect x="61" y="27.5" width="4" height="4" fill="#e5c158"/>
+    <circle cx="63" cy="15" r="5.5" fill="#f2c9a8"/>
+    <path d="M57 15 q6 12 12 0 q-2 4 -6 4 q-4 0 -6 -4z" fill="#fff"/>
+    <path d="M57 12 q6 -12 14 -2 l3 4 l-3 1 q-4 -6 -14 -2z" fill="#d81e2e"/>
+    <rect x="56" y="10.5" width="13" height="3" rx="1.5" fill="#fff"/><circle cx="74" cy="15" r="2" fill="#fff"/>
+    <!-- riendas -->
+    <path d="M70 26 q14 -2 30 -6" fill="none" stroke="#e5c158" stroke-width="1"/>
+    <!-- reno -->
+    <ellipse cx="110" cy="26" rx="13" ry="6.5" fill="#8b5a2b"/>
+    <path d="M100 30 l-4 10 M104 31 l-1 10 M116 31 l3 10 M120 29 l6 8" stroke="#6e4520" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M120 24 q4 -8 8 -10" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="131" cy="13" rx="5.5" ry="4" fill="#8b5a2b"/>
+    <circle cx="137" cy="13.5" r="2" fill="#ff2d3c"/>
+    <circle cx="131" cy="11.5" r=".9" fill="#111"/>
+    <path d="M128 9 l-3 -7 M126 5 l-4 -1 M131 9 l2 -7 M132 5 l4 -2" stroke="#d9b98c" stroke-width="1.4" stroke-linecap="round"/>
+  </svg></div>`;
+  document.body.appendChild(p);
+
+  const portada = document.querySelector(".hero-photo-zone");
+  let ultimoY = window.scrollY;
+  let pendiente = false;
+  const mover = () => {
+    pendiente = false;
+    const y = window.scrollY;
+    const inicio = portada ? portada.getBoundingClientRect().bottom + y - window.innerHeight * 0.4 : window.innerHeight;
+    const fin = document.documentElement.scrollHeight - window.innerHeight;
+    const visible = y > inicio && fin > inicio;
+    p.classList.toggle("is-visible", visible);
+    // recorrido: del borde izquierdo hasta antes del botón "volver arriba"
+    const recorrido = Math.max(0, window.innerWidth - p.offsetWidth - 80);
+    const avance = visible ? Math.min(1, (y - inicio) / (fin - inicio)) : 0;
+    p.style.transform = `translateX(${Math.round(avance * recorrido)}px)`;
+    if(y !== ultimoY) p.classList.toggle("va-izquierda", y < ultimoY);
+    ultimoY = y;
+  };
+  const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(mover); } };
+  window.addEventListener("scroll", pedir, { passive:true });
+  window.addEventListener("resize", pedir);
+  mover();
+}
 (function(){
   const felicitacion = document.getElementById("felicitacionNavidad");
   if(!felicitacion) return;
@@ -5406,6 +5492,7 @@ const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
     return;
   }
   document.getElementById("bannerPromoOverlay")?.classList.add("con-navidad");
+  crearPapaNoel();
   // copos de nieve: menos en móvil, más en PC (allí cae por toda la pantalla)
   const nieve = document.getElementById("navidadNieve");
   const total = window.innerWidth > 1024 ? 70 : 34;
