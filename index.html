@@ -218,12 +218,11 @@ a:focus-visible, button:focus-visible{
   width:100%;
   max-width:640px;
   min-height:48px;
-  margin:80px auto 12px;
+  /* empieza arriba del todo de la web, con el mismo hueco de 12px que
+     hay entre recuadros; la cabecera fija queda dentro del recuadro */
+  margin:12px auto 12px;
   border:2px solid rgba(56,132,214,0.55);
   border-radius:4px;
-}
-@media (max-width:640px){
-  .hero-cesped{ margin-top:84px; }
 }
 .live-card{
   max-width:640px;
