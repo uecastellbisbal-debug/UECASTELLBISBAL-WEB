@@ -159,6 +159,33 @@ img{ max-width:100%; display:block; }
 }
 .banner-promo-cerrar:hover{ background:var(--lilac-light); }
 .banner-promo-cerrar svg{ width:18px; height:18px; flex:none; }
+/* Navidad: encima de la foto va la felicitación (luces, título y
+   estrellas, la misma de la portada), con nieve por el fondo oscuro y un
+   marco dorado brillante alrededor de la foto */
+/* mientras el banner está abierto, la felicitación de la portada se
+   esconde para que no se vea "doble" a través del fondo oscuro */
+body.banner-abierto #felicitacionNavidad .navidad-contenido{ visibility:hidden; }
+.banner-promo-overlay.con-navidad{ background:rgba(0,0,0,0.88); flex-direction:column; gap:clamp(8px, 2vh, 16px); overflow:hidden; }
+.banner-promo-overlay .navidad-nieve{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+.banner-navidad{ position:relative; z-index:1; flex:none; pointer-events:none; }
+.banner-navidad .navidad-contenido{ background:none; padding:0 8px; }
+.banner-navidad .navidad-titulo{ font-size:clamp(28px, min(10vw, 8vh), 60px); }
+.banner-navidad .navidad-marca{ font-size:clamp(12px, 3.8vw, 20px); }
+.banner-navidad .navidad-desea{ font-size:clamp(9px, 2.7vw, 12.5px); }
+.con-navidad .banner-promo-box{ z-index:1; }
+.con-navidad .banner-promo-box,
+.con-navidad .banner-promo-img{ max-height:min(80vh, calc(100vh - 250px)); }
+.con-navidad .banner-promo-img{
+  box-shadow:0 0 0 3px #e5c158, 0 0 26px 6px rgba(229,193,88,0.55), 0 24px 70px rgba(0,0,0,0.65);
+  animation:banner-navidad-marco 2.4s ease-in-out infinite;
+}
+@keyframes banner-navidad-marco{
+  0%, 100%{ box-shadow:0 0 0 3px #e5c158, 0 0 26px 6px rgba(229,193,88,0.55), 0 24px 70px rgba(0,0,0,0.65); }
+  50%{ box-shadow:0 0 0 3px #f0d878, 0 0 40px 12px rgba(240,40,59,0.45), 0 24px 70px rgba(0,0,0,0.65); }
+}
+@media (prefers-reduced-motion:reduce){
+  .con-navidad .banner-promo-img{ animation:none; }
+}
 @media (max-width:640px){
   .banner-promo-cerrar{ top:-14px; right:-14px; width:32px; height:32px; }
   .banner-promo-cerrar svg{ width:16px; height:16px; }
@@ -2850,6 +2877,20 @@ a:focus-visible, button:focus-visible{
      más abajo, en el script) sin desaparecer. Para desactivarlo del todo sin
      borrar nada, pon MOSTRAR_BANNER_PROMOCIONAL a false (también en el script). -->
 <div class="banner-promo-overlay" id="bannerPromoOverlay" style="display:none;">
+  <!-- felicitación de Navidad del banner: se quita sola con NAVIDAD_HASTA -->
+  <div class="navidad-nieve" id="bannerNavidadNieve" aria-hidden="true"></div>
+  <div class="banner-navidad" id="bannerNavidad">
+    <div class="navidad-contenido">
+      <div class="navidad-luces" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="navidad-marca">Uecastellbisbal.cat</p>
+      <p class="navidad-desea">os desea</p>
+      <p class="navidad-titulo">
+        <svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg>
+        <span>¡Feliz Navidad!</span>
+        <svg class="navidad-estrella" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 16.4l-6.1 3.7 1.7-6.9L2.2 8.6l7.1-.5z"/></svg>
+      </p>
+    </div>
+  </div>
   <div class="banner-promo-box">
     <button class="banner-promo-cerrar" id="btnCerrarBannerPromo" type="button" aria-label="Cerrar aviso">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
@@ -5358,7 +5399,13 @@ const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
 (function(){
   const felicitacion = document.getElementById("felicitacionNavidad");
   if(!felicitacion) return;
-  if(new Date() >= NAVIDAD_HASTA){ felicitacion.remove(); return; }
+  if(new Date() >= NAVIDAD_HASTA){
+    felicitacion.remove();
+    document.getElementById("bannerNavidad")?.remove();
+    document.getElementById("bannerNavidadNieve")?.remove();
+    return;
+  }
+  document.getElementById("bannerPromoOverlay")?.classList.add("con-navidad");
   // copos de nieve: menos en móvil, más en PC (allí cae por toda la pantalla)
   const nieve = document.getElementById("navidadNieve");
   const total = window.innerWidth > 1024 ? 70 : 34;
@@ -5370,6 +5417,9 @@ const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
       `animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s"></i>`;
   }
   nieve.innerHTML = copos;
+  // la misma nieve cae también sobre el fondo oscuro del banner de inicio
+  const nieveBanner = document.getElementById("bannerNavidadNieve");
+  if(nieveBanner) nieveBanner.innerHTML = copos;
 
   // tamaño según el alto del recuadro azul (solo cuenta en móvil y tablet;
   // en PC los tamaños son fijos en el CSS)
@@ -5409,6 +5459,7 @@ const BANNER_PROMOCIONAL_CAMBIO = new Date(2026, 8, 26, 16, 0);
 const bannerPromoOverlay = document.getElementById("bannerPromoOverlay");
 function cerrarBannerPromo(){
   bannerPromoOverlay.style.display = "none";
+  document.body.classList.remove("banner-abierto");
 }
 if(MOSTRAR_BANNER_PROMOCIONAL){
   const imagenBannerPromo = new Date() < BANNER_PROMOCIONAL_CAMBIO
@@ -5416,6 +5467,7 @@ if(MOSTRAR_BANNER_PROMOCIONAL){
     : BANNER_PROMOCIONAL_IMG_DESPUES;
   document.getElementById("bannerPromoImg").src = imagenBannerPromo;
   bannerPromoOverlay.style.display = "flex";
+  document.body.classList.add("banner-abierto");
 }
 document.getElementById("btnCerrarBannerPromo").onclick = cerrarBannerPromo;
 // también se cierra si se hace clic fuera de la imagen (en el fondo oscuro)
