@@ -362,11 +362,13 @@ a:focus-visible, button:focus-visible{
   0%{ transform:translate3d(0, -10px, 0); }
   100%{ transform:translate3d(var(--deriva, 20px), 110vh, 0); }
 }
-/* Adornos al hacer scroll (después de la portada): un muñeco de nieve en
-   el lateral derecho, por la mitad de arriba, y Papá Noel en trineo en el
-   lateral izquierdo, por la mitad de abajo. Se desplazan con el scroll, van
-   en el margen libre junto al contenido (el script ajusta su tamaño a ese
-   margen) y no se pueden tocar: no molestan para leer ni para pulsar nada */
+/* Adornos al hacer scroll (después de la portada): cuatro por cada lado,
+   cada uno en su tramo de la pantalla, desplazándose con el scroll.
+   Izquierda: árbol, regalo, bastón de caramelo y Papá Noel (abajo).
+   Derecha: muñeco de nieve (arriba), estrella, bola y calcetín (por encima
+   del botón "volver arriba"). Van en el margen libre junto al contenido
+   (el script ajusta su tamaño a ese margen) y no se pueden tocar: no
+   molestan para leer ni para pulsar nada */
 .adorno-navidad{
   position:fixed;
   top:0;
@@ -377,30 +379,68 @@ a:focus-visible, button:focus-visible{
   will-change:transform;
 }
 .adorno-navidad.is-visible{ opacity:.95; }
+/* nieve suave por toda la página (después de la portada): copos pequeños
+   y medio transparentes que no tapan nada ni se pueden tocar */
+.nieve-pagina{
+  position:fixed;
+  inset:0;
+  z-index:79;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity .8s ease;
+}
+.nieve-pagina.is-visible{ opacity:1; }
+.nieve-pagina i{
+  position:absolute;
+  top:-10px;
+  border-radius:50%;
+  background:#fff;
+  animation:navidad-nieve linear infinite;
+}
+.adorno-navidad.lado-izq{ left:3px; }
+.adorno-navidad.lado-der{ right:10px; }
 .adorno-navidad svg{ display:block; width:100%; height:auto; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
-.papanoel{ left:2px; width:54px; }
-.muneco-nieve{ right:2px; width:36px; }
 /* el trineo baja con el morro hacia abajo; al subir, hacia arriba */
 .papanoel-giro{ transform:rotate(14deg); transition:transform .45s ease; }
 .papanoel.va-arriba .papanoel-giro{ transform:rotate(-14deg); }
-.papanoel svg{ animation:papanoel-vuelo 1.8s ease-in-out infinite; }
+.anim-vuelo svg{ animation:papanoel-vuelo 1.8s ease-in-out infinite; }
 @keyframes papanoel-vuelo{
   0%, 100%{ transform:translateY(0) rotate(-2deg); }
   50%{ transform:translateY(-5px) rotate(2deg); }
 }
-/* el muñeco se balancea un poco y saluda con el brazo */
-.muneco-nieve svg{ transform-origin:50% 100%; animation:muneco-balanceo 3s ease-in-out infinite; }
-.muneco-brazo{ transform-origin:44px 47px; animation:muneco-saludo 1.2s ease-in-out infinite; }
-@keyframes muneco-balanceo{
+/* balanceo suave desde la base (árbol, muñeco, regalo, bastón) */
+.anim-balanceo svg{ transform-origin:50% 100%; animation:adorno-balanceo 3s ease-in-out infinite; }
+@keyframes adorno-balanceo{
   0%, 100%{ transform:rotate(-4deg); }
   50%{ transform:rotate(4deg); }
 }
+/* péndulo colgando desde arriba (bola y calcetín) */
+.anim-pendulo svg{ transform-origin:50% 0; animation:adorno-pendulo 2.6s ease-in-out infinite; }
+@keyframes adorno-pendulo{
+  0%, 100%{ transform:rotate(-8deg); }
+  50%{ transform:rotate(8deg); }
+}
+/* la estrella brilla y gira un poco */
+.anim-brillo svg{ animation:adorno-brillo 2.2s ease-in-out infinite; }
+@keyframes adorno-brillo{
+  0%, 100%{ transform:scale(1) rotate(0deg); filter:drop-shadow(0 0 6px rgba(255,210,94,0.9)); }
+  50%{ transform:scale(.85) rotate(18deg); filter:drop-shadow(0 0 2px rgba(255,210,94,0.5)); }
+}
+/* las luces del árbol parpadean */
+.adorno-luz{ animation:navidad-brillo 1.6s ease-in-out infinite; }
+.adorno-luz:nth-of-type(2n){ animation-delay:.5s; }
+.adorno-luz:nth-of-type(3n){ animation-delay:1s; }
+/* el muñeco saluda con el brazo */
+.muneco-brazo{ transform-origin:44px 47px; animation:muneco-saludo 1.2s ease-in-out infinite; }
 @keyframes muneco-saludo{
   0%, 100%{ transform:rotate(0deg); }
   50%{ transform:rotate(-22deg); }
 }
+.adorno-navidad:nth-child(odd) svg{ animation-delay:-.9s; }
 @media (prefers-reduced-motion:reduce){
-  .papanoel svg, .muneco-nieve svg, .muneco-brazo{ animation:none; }
+  .adorno-navidad svg, .muneco-brazo, .adorno-luz{ animation:none; }
+  .nieve-pagina{ display:none; }
 }
 @keyframes navidad-circulo{
   from{ transform:rotate(0deg) translateX(var(--radio-giro)) rotate(0deg); }
@@ -5438,15 +5478,52 @@ if("serviceWorker" in navigator){
 const NAVIDAD_HASTA = new Date(2027, 0, 7, 0, 0);
 
 /* Adornos de Navidad al hacer scroll: se ven solo después de la portada
-   (recuadros azul, verde y lila). El muñeco de nieve baja por el lateral
-   derecho dentro de la mitad de arriba de la pantalla y Papá Noel por el
-   izquierdo dentro de la mitad de abajo, a medida que se baja por la
-   página (si se sube, suben) */
-function crearAdornosNavidad(){
-  const papa = document.createElement("div");
-  papa.className = "adorno-navidad papanoel";
-  papa.setAttribute("aria-hidden", "true");
-  papa.innerHTML = `<div class="papanoel-giro"><svg viewBox="0 0 140 64" xmlns="http://www.w3.org/2000/svg">
+   (recuadros azul, verde y lila). Cuatro por lado; cada uno tiene su tramo
+   de la pantalla y baja dentro de él a medida que se baja por la página
+   (si se sube, suben). Para quitar o cambiar uno, toca la lista ADORNOS:
+   lado ("izq"/"der"), animación, tamaño (en PC / mínimo en móvil) y dibujo */
+const ADORNOS_SVG = {
+  arbol: `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+    <rect x="26" y="66" width="8" height="10" fill="#7a4a24"/>
+    <path d="M30 8 L52 40 H8z" fill="#1f8f4a"/>
+    <path d="M30 22 L56 56 H4z" fill="#22a052"/>
+    <path d="M30 36 L58 70 H2z" fill="#28b45c"/>
+    <path d="M14 48 q16 8 32 -4 M10 62 q20 8 40 -6" fill="none" stroke="#e5c158" stroke-width="1.4"/>
+    <circle class="adorno-luz" cx="22" cy="34" r="2.4" fill="#a868e8"/><circle class="adorno-luz" cx="36" cy="44" r="2.4" fill="#3b8fe0"/>
+    <circle class="adorno-luz" cx="18" cy="56" r="2.4" fill="#e5c158"/><circle class="adorno-luz" cx="40" cy="60" r="2.4" fill="#a868e8"/>
+    <circle class="adorno-luz" cx="28" cy="50" r="2.4" fill="#ff4d5e"/><circle class="adorno-luz" cx="30" cy="64" r="2.4" fill="#3b8fe0"/>
+    <path d="M30 0 l2.6 5.4 l5.9 .6 l-4.4 4 l1.2 5.8 L30 13 l-5.3 2.8 l1.2 -5.8 l-4.4 -4 l5.9 -.6z" fill="#ffd25e"/>
+  </svg>`,
+  regalo: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="24" width="48" height="34" rx="3" fill="#7b35c8"/>
+    <rect x="3" y="16" width="54" height="11" rx="2" fill="#9550de"/>
+    <rect x="26" y="16" width="8" height="42" fill="#e5c158"/>
+    <path d="M30 16 q-18 -16 -14 -4 q2 5 14 4z M30 16 q18 -16 14 -4 q-2 5 -14 4z" fill="#e5c158" stroke="#c9a03c" stroke-width="1"/>
+  </svg>`,
+  baston: `<svg viewBox="0 0 36 80" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 76 V22 a10 10 0 0 0 -20 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M24 76 V22 a10 10 0 0 0 -20 0" fill="none" stroke="#e0182d" stroke-width="8" stroke-dasharray="5 6" stroke-linecap="butt"/>
+  </svg>`,
+  estrella: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 3 l7.6 16 l17.4 2.2 l-12.8 12 l3.4 17.3 L30 41.8 l-15.6 8.7 l3.4 -17.3 l-12.8 -12 l17.4 -2.2z" fill="#ffd25e" stroke="#e5a92e" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M30 12 l4 9 l-4 -2 l-4 2z" fill="#fff6c8" opacity=".8"/>
+  </svg>`,
+  bola: `<svg viewBox="0 0 50 70" xmlns="http://www.w3.org/2000/svg">
+    <line x1="25" y1="0" x2="25" y2="14" stroke="#e5c158" stroke-width="1.4"/>
+    <rect x="19" y="12" width="12" height="7" rx="1.5" fill="#e5c158"/>
+    <circle cx="25" cy="42" r="23" fill="#3b8fe0"/>
+    <path d="M3 38 q22 10 44 0 v6 q-22 10 -44 0z" fill="#e5c158"/>
+    <circle cx="16" cy="56" r="2" fill="#a868e8"/><circle cx="25" cy="58" r="2" fill="#3fbf6a"/><circle cx="34" cy="56" r="2" fill="#a868e8"/>
+    <ellipse cx="16" cy="30" rx="5" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 16 30)"/>
+  </svg>`,
+  calcetin: `<svg viewBox="0 0 50 72" xmlns="http://www.w3.org/2000/svg">
+    <line x1="22" y1="0" x2="22" y2="8" stroke="#e5c158" stroke-width="1.4"/>
+    <path d="M10 18 H34 V44 L46 54 q6 6 0 12 q-6 6 -14 0 L12 50 q-4 -3 -2 -8z" fill="#d81e2e"/>
+    <path d="M32 50 l12 4 q6 6 0 12 q-6 6 -14 0z" fill="#3fbf6a" opacity=".9"/>
+    <path d="M10 30 H34 M10 38 H34" stroke="#e5c158" stroke-width="2"/>
+    <rect x="6" y="6" width="32" height="13" rx="5" fill="#fff"/>
+  </svg>`,
+  papanoel: `<div class="papanoel-giro"><svg viewBox="0 0 140 64" xmlns="http://www.w3.org/2000/svg">
     <circle cx="6" cy="40" r="2" fill="#a868e8"/><circle cx="14" cy="34" r="1.6" fill="#3b8fe0"/>
     <circle cx="20" cy="44" r="1.8" fill="#3fbf6a"/><circle cx="27" cy="37" r="1.5" fill="#e5c158"/>
     <path d="M34 34 h34 q8 0 8 -10 v-4 h6 v8 q0 18 -18 18 h-26 q-6 0 -6 -6z" fill="#c8102e"/>
@@ -5469,12 +5546,8 @@ function crearAdornosNavidad(){
     <circle cx="137" cy="13.5" r="2" fill="#ff2d3c"/>
     <circle cx="131" cy="11.5" r=".9" fill="#111"/>
     <path d="M128 9 l-3 -7 M126 5 l-4 -1 M131 9 l2 -7 M132 5 l4 -2" stroke="#d9b98c" stroke-width="1.4" stroke-linecap="round"/>
-  </svg></div>`;
-
-  const muneco = document.createElement("div");
-  muneco.className = "adorno-navidad muneco-nieve";
-  muneco.setAttribute("aria-hidden", "true");
-  muneco.innerHTML = `<svg viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg">
+  </svg></div>`,
+  muneco: `<svg viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="32" cy="92" rx="22" ry="3.5" fill="rgba(255,255,255,0.18)"/>
     <line x1="20" y1="50" x2="4" y2="40" stroke="#6e4520" stroke-width="2.4" stroke-linecap="round"/>
     <line x1="9" y1="43" x2="5" y2="36" stroke="#6e4520" stroke-width="1.8" stroke-linecap="round"/>
@@ -5496,9 +5569,47 @@ function crearAdornosNavidad(){
     <rect x="19" y="13" width="26" height="3.5" rx="1.5" fill="#151515"/>
     <rect x="23" y="0" width="18" height="14" rx="2" fill="#151515"/>
     <rect x="23" y="9" width="18" height="3" fill="#3fbf6a"/>
-  </svg>`;
-  document.body.appendChild(muneco);
-  document.body.appendChild(papa);
+  </svg>`
+};
+const ADORNOS = [
+  // lado izquierdo, de arriba abajo
+  { lado:"izq", dibujo:"arbol",    anim:"anim-balanceo", pc:68,  movil:24 },
+  { lado:"izq", dibujo:"regalo",   anim:"anim-balanceo", pc:56,  movil:21 },
+  { lado:"izq", dibujo:"baston",   anim:"anim-balanceo", pc:34,  movil:13 },
+  { lado:"izq", dibujo:"papanoel", anim:"anim-vuelo",    pc:120, movil:44 },
+  // lado derecho, de arriba abajo
+  { lado:"der", dibujo:"muneco",   anim:"anim-balanceo", pc:64,  movil:22 },
+  { lado:"der", dibujo:"estrella", anim:"anim-brillo",   pc:50,  movil:20 },
+  { lado:"der", dibujo:"bola",     anim:"anim-pendulo",  pc:44,  movil:17 },
+  { lado:"der", dibujo:"calcetin", anim:"anim-pendulo",  pc:48,  movil:18 }
+];
+function crearAdornosNavidad(){
+  const elementos = ADORNOS.map(a => {
+    const el = document.createElement("div");
+    el.className = `adorno-navidad lado-${a.lado} ${a.anim}` + (a.dibujo === "papanoel" ? " papanoel" : "");
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = a.dibujo === "papanoel"
+      ? `<div class="papanoel-giro">${ADORNOS_SVG.papanoel}</div>`
+      : ADORNOS_SVG[a.dibujo];
+    document.body.appendChild(el);
+    return { ...a, el };
+  });
+  const papa = elementos.find(a => a.dibujo === "papanoel")?.el;
+
+  // nieve suave por toda la página: pocos copos, pequeños y transparentes
+  const nievePagina = document.createElement("div");
+  nievePagina.className = "nieve-pagina";
+  nievePagina.setAttribute("aria-hidden", "true");
+  const totalCopos = window.innerWidth > 1024 ? 45 : 22;
+  let coposPagina = "";
+  for(let i = 0; i < totalCopos; i++){
+    const tam = (1.5 + Math.random() * 2.5).toFixed(1);
+    coposPagina += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${tam}px;height:${tam}px;` +
+      `opacity:${(0.25 + Math.random() * 0.35).toFixed(2)};--deriva:${Math.round(-40 + Math.random() * 80)}px;` +
+      `animation-duration:${(10 + Math.random() * 10).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s"></i>`;
+  }
+  nievePagina.innerHTML = coposPagina;
+  document.body.appendChild(nievePagina);
 
   const portada = document.querySelector(".hero-photo-zone");
   // tamaño: lo que cabe en el margen libre junto a las tarjetas del
@@ -5510,8 +5621,11 @@ function crearAdornosNavidad(){
       if(r.width > 280) margen = Math.min(margen, r.left);
     });
     if(margen === window.innerWidth) margen = 0;
-    papa.style.width = Math.round(Math.max(48, Math.min(120, margen - 8))) + "px";
-    muneco.style.width = Math.round(Math.max(30, Math.min(66, margen - 14))) + "px";
+    // 1 = hay sitio de sobra (margen de 128px o más); 0 = móvil
+    const sitio = Math.max(0, Math.min(1, (margen - 8) / 120));
+    elementos.forEach(a => {
+      a.el.style.width = Math.round(Math.max(a.movil, a.pc * sitio)) + "px";
+    });
   };
   ajustarTamano();
 
@@ -5525,17 +5639,21 @@ function crearAdornosNavidad(){
     const fin = document.documentElement.scrollHeight - alto;
     const visible = y > inicio && fin > inicio;
     const avance = visible ? Math.min(1, (y - inicio) / (fin - inicio)) : 0;
-    muneco.classList.toggle("is-visible", visible);
-    papa.classList.toggle("is-visible", visible);
-    // muñeco: de debajo de la cabecera hasta la mitad de la pantalla
-    const mArriba = 80;
-    const mRecorrido = Math.max(0, alto * 0.5 - muneco.offsetHeight - mArriba);
-    muneco.style.transform = `translateY(${Math.round(mArriba + avance * mRecorrido)}px)`;
-    // Papá Noel: de la mitad de la pantalla hasta el fondo
-    const pArriba = alto * 0.5;
-    const pRecorrido = Math.max(0, alto - papa.offsetHeight - 16 - pArriba);
-    papa.style.transform = `translateY(${Math.round(pArriba + avance * pRecorrido)}px)`;
-    if(y !== ultimoY) papa.classList.toggle("va-arriba", y < ultimoY);
+    nievePagina.classList.toggle("is-visible", visible);
+    ["izq", "der"].forEach(lado => {
+      const grupo = elementos.filter(a => a.lado === lado);
+      // franja de pantalla del lado: bajo la cabecera y, a la derecha, por
+      // encima del botón "volver arriba"
+      const arriba = 80;
+      const abajo = alto - (lado === "der" ? 160 : 16);
+      const tramo = (abajo - arriba) / grupo.length;
+      grupo.forEach((a, n) => {
+        a.el.classList.toggle("is-visible", visible);
+        const libre = Math.max(0, tramo - a.el.offsetHeight);
+        a.el.style.transform = `translateY(${Math.round(arriba + n * tramo + avance * libre)}px)`;
+      });
+    });
+    if(papa && y !== ultimoY) papa.classList.toggle("va-arriba", y < ultimoY);
     ultimoY = y;
   };
   const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(mover); } };
