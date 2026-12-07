@@ -392,14 +392,20 @@ a:focus-visible, button:focus-visible{
   bottom:-136px;
   will-change:transform;
 }
+/* discretas: se aprecian pero no llaman demasiado la atención */
 .luces-tira span{
   position:absolute;
-  width:8px; height:11px;
-  margin-left:-4px;
+  width:6px; height:8px;
+  margin-left:-3px;
   border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
   background:var(--c);
-  box-shadow:0 0 6px 1px var(--c), 0 0 14px 2px var(--c);
-  animation:navidad-brillo 1.6s ease-in-out infinite;
+  box-shadow:0 0 4px 0 var(--c);
+  opacity:.55;
+  animation:luces-lado-brillo 2.4s ease-in-out infinite;
+}
+@keyframes luces-lado-brillo{
+  0%, 100%{ opacity:.55; }
+  50%{ opacity:.25; }
 }
 /* nieve suave por toda la página (después de la portada): copos pequeños
    y medio transparentes que no tapan nada ni se pueden tocar */
