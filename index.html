@@ -1830,6 +1830,27 @@ a:focus-visible, button:focus-visible{
 .clasi-row.puesto-3 .clasi-pos::before{ background:#8ec5f2; }
 .clasi-row.puesto-12 .clasi-pos::before{ background:#f39a1e; }
 .clasi-row.puesto-descenso .clasi-pos::before{ background:#e0393b; }
+/* leyenda de esos colores, encima de la tabla (mismos colores que arriba) */
+.clasi-leyenda{
+  list-style:none;
+  margin:0 0 16px;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  font-size:12px;
+  color:var(--white-dim);
+}
+.clasi-leyenda li{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.clasi-leyenda-raya{
+  width:5px; height:14px;
+  border-radius:3px;
+  flex:none;
+}
 .clasi-equipo{
   display:flex;
   align-items:center;
@@ -2921,6 +2942,13 @@ a:focus-visible, button:focus-visible{
         <h2 class="section-title">Clasificación</h2>
       </div>
     </div>
+    <ul class="clasi-leyenda" aria-label="Leyenda de colores de la clasificación">
+      <li><span class="clasi-leyenda-raya" style="background:#4cc45a"></span>Ascenso</li>
+      <li><span class="clasi-leyenda-raya" style="background:#f5c04a"></span>Promoción de ascenso</li>
+      <li><span class="clasi-leyenda-raya" style="background:#8ec5f2"></span>Posible promoción de ascenso</li>
+      <li><span class="clasi-leyenda-raya" style="background:#f39a1e"></span>Posible descenso</li>
+      <li><span class="clasi-leyenda-raya" style="background:#e0393b"></span>Descenso</li>
+    </ul>
     <div class="clasi-scroll">
       <div class="clasi-header">
         <span>P.</span>
