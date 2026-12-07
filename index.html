@@ -4479,9 +4479,11 @@ function pintarGraficoLineal(contenedorId, datos, series, opciones){
 
     // jornadas pendientes (aplazadas/suspendidas) por delante del último dato:
     // solo una línea de puntitos que sigue desde el último valor hasta esa
-    // jornada, sin marcador, a la espera de ver cómo queda
+    // jornada y, después, hasta la jornada siguiente (la próxima por jugar),
+    // sin marcador, a la espera de ver cómo queda
     if(opciones.pendientes){
-      let previo = datos[datos.length - 1];
+      const ultimoDato = datos[datos.length - 1];
+      let previo = ultimoDato;
       opciones.pendientes
         .filter(j => j > previo.jornada && j <= maxX)
         .sort((a, b) => a - b)
@@ -4490,6 +4492,10 @@ function pintarGraficoLineal(contenedorId, datos, series, opciones){
           svg += lineaHueco(previo, destino, s.key);
           previo = destino;
         });
+      if(previo !== ultimoDato && previo.jornada + 1 <= maxX){
+        const siguiente = { jornada: previo.jornada + 1, [s.key]: previo[s.key] };
+        svg += lineaHueco(previo, siguiente, s.key);
+      }
     }
   });
 
@@ -4754,18 +4760,16 @@ function partidoTieneResultado(p){
    para volver a la selección automática de siempre. ---------- */
 const JORNADA_FIJADA_BANNER = null;
 
-/* ---------- partido suspendido forzado a mano: la jornada indicada sale
-   como "suspendido" (banner, calendario y resto de la web) aunque la hoja
-   diga otra cosa, con el minuto en el que se paró junto a la etiqueta.
-   Poned null para volver a lo que diga la hoja. ---------- */
+/* ---------- partido suspendido forzado a mano: la jornada indicada cuenta
+   como "suspendido" (calendario, gráficas con sus puntitos, radar...)
+   aunque la hoja diga otra cosa, con el minuto en el que se paró junto a la
+   etiqueta. Ya NO se queda fijo en el banner: el banner vuelve a sacar el
+   próximo partido como siempre (el marcado "proximo"/"en_directo" en la
+   hoja). Poned null para volver a lo que diga la hoja. ---------- */
 const SUSPENDIDO_FORZADO = { jornada: 11, minuto: "45'" };
 
 function aplicarSuspendidoForzado(){
   if(!SUSPENDIDO_FORZADO) return;
-  // también el que la hoja tenga "en directo", por si su jornada no
-  // coincide con la de arriba: ese pasa a ser el partido suspendido
-  const enDirecto = partidos.find(p => p.estado === "en_directo");
-  if(enDirecto) SUSPENDIDO_FORZADO.jornada = enDirecto.jornada;
   partidos.forEach(p => {
     if(p.jornada === SUSPENDIDO_FORZADO.jornada) p.estado = "suspendido";
   });
@@ -4777,10 +4781,6 @@ function seleccionarPartidos(){
   const fijado = JORNADA_FIJADA_BANNER === null ? null
     : ordenados.find(p => p.jornada === JORNADA_FIJADA_BANNER && p.estado === "final");
   if(fijado) return { partidoActual: fijado, partidoAnterior: fijado };
-
-  // partido suspendido forzado a mano: manda sobre todo lo demás
-  const forzado = SUSPENDIDO_FORZADO
-    ? ordenados.find(p => p.jornada === SUSPENDIDO_FORZADO.jornada) : null;
 
   // "partido anterior" (tarjeta de "Último partido"): el último marcado
   // "final" en la hoja, por fecha -- no la fila justo antes en la lista,
@@ -4806,9 +4806,7 @@ function seleccionarPartidos(){
   const ultimoSuspendido = suspendidos.length ? suspendidos[suspendidos.length - 1] : null;
 
   let partidoActual;
-  if(forzado){
-    partidoActual = forzado;
-  }else if(indiceDirecto !== -1){
+  if(indiceDirecto !== -1){
     partidoActual = ordenados[indiceDirecto];
   }else if(indiceProximo !== -1){
     // la fila marcada "proximo" en la hoja es la que sale en el banner de
