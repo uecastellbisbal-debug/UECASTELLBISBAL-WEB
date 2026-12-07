@@ -341,6 +341,11 @@ ul{ list-style:none; }
   color:#3cf02a;
   text-shadow:0 0 8px rgba(60,240,42,0.45);
 }
+/* Acros Fitness Club: amarillo oscuro */
+.mvp-patrocinio strong.patrocinador-acros{
+  color:#c9a227;
+  text-shadow:none;
+}
 .mvp-carousel{
   position:relative;
   aspect-ratio:4/5;
@@ -612,10 +617,16 @@ ul{ list-style:none; }
 let jornadasMVP = [
   { jornada: 1, rival: "Vallirana C.F.", fecha: "19/09/2026", mvp: "Jordan", fotos: ["assets/mvp-tercer-tiempo/j1-1.jpg", "assets/mvp-tercer-tiempo/j1-2.jpg", "assets/mvp-tercer-tiempo/j1-3.jpg"] },
   { jornada: 4, rival: "Juan XXIII C.S.", fecha: "10/10/2026", mvp: "Guillem", patrocinador: "New Generation Men's Salón", fotos: ["assets/mvp-tercer-tiempo/j4-1.jpg", "assets/mvp-tercer-tiempo/j4-2.jpg"] },
-  { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", mvp: "Frank", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
+  { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", mvp: "Frank", patrocinador: "Acros Fitness Club", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
   { jornada: 8, rival: "Torrelles U.E.", fecha: "07/11/2026", mvp: "Ernest", fotos: ["assets/mvp-tercer-tiempo/j8-1.jpg", "assets/mvp-tercer-tiempo/j8-2.jpg"] },
   { jornada: 10, rival: "Sant Vicenç dels Horts", fecha: "21/11/2026", mvp: "Unai", nota: "🏆 MVP DE LA JORNADA: UNAI", patrocinador: "New Generation Men's Salón", fotos: ["assets/mvp-tercer-tiempo/j10-1.jpg"] },
 ];
+
+/* color del nombre de cada patrocinador (ver .mvp-patrocinio strong en el CSS);
+   el que no esté aquí sale en el verde de New Generation */
+const CLASE_PATROCINADOR = {
+  "Acros Fitness Club": "patrocinador-acros"
+};
 
 function escaparHTML(texto){
   const div = document.createElement("div");
@@ -658,7 +669,7 @@ function pintarMVP(){
           <span class="mvp-rival">UE Castellbisbal vs ${escaparHTML(j.rival)}</span>
           <span class="mvp-fecha">${escaparHTML(j.fecha)}</span>
           ${j.nota ? `<p class="mvp-nota">${escaparHTML(j.nota)}</p>` : ""}
-          ${j.patrocinador ? `<p class="mvp-patrocinio">Patrocinado por <strong>${escaparHTML(j.patrocinador)}</strong></p>` : ""}
+          ${j.patrocinador ? `<p class="mvp-patrocinio">Patrocinado por <strong class="${CLASE_PATROCINADOR[j.patrocinador] || ""}">${escaparHTML(j.patrocinador)}</strong></p>` : ""}
         </div>
         <div class="mvp-carousel${total === 1 ? " una-foto" : ""}">
           <div class="mvp-carousel-track" style="width:${anchoTrack}%">${fotosHTML}</div>
