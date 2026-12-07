@@ -247,10 +247,11 @@ a:focus-visible, button:focus-visible{
   animation:navidad-brillo 1.6s ease-in-out infinite;
 }
 .navidad-luces span:nth-child(odd){ transform:translateY(4px); }
-.navidad-luces span:nth-child(4n+1){ --c:#ff4d5e; animation-delay:0s; }
-.navidad-luces span:nth-child(4n+2){ --c:#ffd25e; animation-delay:.4s; }
-.navidad-luces span:nth-child(4n+3){ --c:#4ade80; animation-delay:.8s; }
-.navidad-luces span:nth-child(4n+4){ --c:#7dd3fc; animation-delay:1.2s; }
+/* colores del club: lila, azul, verde y dorado */
+.navidad-luces span:nth-child(4n+1){ --c:#a868e8; animation-delay:0s; }
+.navidad-luces span:nth-child(4n+2){ --c:#3b8fe0; animation-delay:.4s; }
+.navidad-luces span:nth-child(4n+3){ --c:#3fbf6a; animation-delay:.8s; }
+.navidad-luces span:nth-child(4n+4){ --c:#e5c158; animation-delay:1.2s; }
 @keyframes navidad-brillo{
   0%, 100%{ opacity:1; filter:brightness(1.15); }
   50%{ opacity:.35; filter:brightness(.7); }
