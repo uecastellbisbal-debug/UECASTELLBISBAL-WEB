@@ -292,6 +292,12 @@ ul{ list-style:none; }
   font-size:12.5px;
   color:var(--white-faint);
 }
+/* nombre del patrocinador en el verde neón del rótulo de New Generation */
+.mvp-patrocinio strong{
+  font-weight:800;
+  color:#3cf02a;
+  text-shadow:0 0 8px rgba(60,240,42,0.45);
+}
 .mvp-carousel{
   position:relative;
   aspect-ratio:4/5;
@@ -600,7 +606,7 @@ function pintarMVP(){
           <span class="mvp-rival">UE Castellbisbal vs ${escaparHTML(j.rival)}</span>
           <span class="mvp-fecha">${escaparHTML(j.fecha)}</span>
           ${j.nota ? `<p class="mvp-nota">${escaparHTML(j.nota)}</p>` : ""}
-          ${j.patrocinador ? `<p class="mvp-patrocinio">Patrocinado por ${escaparHTML(j.patrocinador)}</p>` : ""}
+          ${j.patrocinador ? `<p class="mvp-patrocinio">Patrocinado por <strong>${escaparHTML(j.patrocinador)}</strong></p>` : ""}
         </div>
         <div class="mvp-carousel${total === 1 ? " una-foto" : ""}">
           <div class="mvp-carousel-track" style="width:${anchoTrack}%">${fotosHTML}</div>
