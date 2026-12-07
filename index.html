@@ -411,15 +411,19 @@ a:focus-visible, button:focus-visible{
    rojo con degradado blanco de la portada. Al llegar abajo se desliza un
    poco con el scroll (sube al bajar, baja al subir) */
 .feliz-final{
-  display:flex;
-  justify-content:center;
-  padding:28px 12px 34px;
+  /* espacio propio por el que el texto va bajando con el scroll */
+  position:relative;
+  height:clamp(230px, 34vh, 300px);
   overflow:hidden;
 }
 .feliz-final .navidad-titulo{
+  position:absolute;
+  left:50%;
+  top:0;
   font-size:clamp(30px, 9vw, 54px);
   margin:0;
   will-change:transform;
+  transform:translateX(-50%);
 }
 .feliz-final .navidad-estrella{ width:clamp(16px, 4.4vw, 24px); height:clamp(16px, 4.4vw, 24px); }
 /* nieve suave por toda la página (después de la portada): copos pequeños
@@ -5558,17 +5562,22 @@ function crearAdornosNavidad(){
       t.tira.style.transform = `translateY(${desplaza.toFixed(1)}px)`;
     });
   };
-  // "¡Feliz Navidad!" del final: según asoma por abajo de la pantalla se
-  // desliza hacia arriba hasta su sitio (al subir, vuelve a bajar)
+  // "¡Feliz Navidad!" del final: mientras su espacio está a la vista, el
+  // texto va pegado justo encima del borde de abajo de la pantalla, así que
+  // al bajar va bajando por ese espacio y al subir, sube; al final de la
+  // página queda abajo del todo
   const felizFinal = document.querySelector("#felizFinal .navidad-titulo");
   const moverFinal = () => {
     if(!felizFinal) return;
-    const r = felizFinal.parentElement.getBoundingClientRect();
+    const caja = felizFinal.parentElement;
+    const r = caja.getBoundingClientRect();
     const alto = window.innerHeight;
-    // 0 = acaba de asomar por abajo; 1 = ya está entero a la vista
-    const p = Math.max(0, Math.min(1, (alto - r.top) / Math.max(1, r.height)));
-    felizFinal.style.transform = `translateY(${Math.round(28 * (1 - p))}px)`;
-    felizFinal.style.opacity = (0.3 + 0.7 * p).toFixed(2);
+    const altoTexto = felizFinal.offsetHeight;
+    const maxBajada = Math.max(0, caja.clientHeight - altoTexto - 16);
+    // dónde querríamos el texto en pantalla: justo encima del borde de abajo
+    const deseado = alto - altoTexto - 18;
+    const bajada = Math.max(8, Math.min(maxBajada, deseado - r.top));
+    felizFinal.style.transform = `translate(-50%, ${Math.round(bajada)}px)`;
   };
   const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(() => { mover(); moverFinal(); }); } };
   window.addEventListener("scroll", pedir, { passive:true });
