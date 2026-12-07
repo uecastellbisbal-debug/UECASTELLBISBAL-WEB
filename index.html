@@ -684,6 +684,17 @@ a:focus-visible, button:focus-visible{
    (pantalla táctil) se sigue viendo, también con la tablet en horizontal */
 @media (min-width:1025px) and (hover:hover) and (pointer:fine){
   .hero-cesped{ border-color:transparent; }
+  /* en PC los recuadros verde y lila van centrados en vertical en la
+     primera pantalla. La zona sigue midiendo una pantalla justa, así que
+     el apartado siguiente no asoma. El relleno de arriba deja sitio a la
+     cabecera fija, y el de abajo es igual para que queden en el centro */
+  body .hero-photo-zone{ justify-content:center; padding-top:84px; padding-bottom:84px; }
+  .hero-photo-zone .hero-cesped{ flex:0 0 0; min-height:0; height:0; margin:0; border:0; }
+}
+/* PC con la ventana muy baja: no cabe el hueco de abajo, así que los
+   recuadros bajan hasta el borde como antes en vez de salirse de la pantalla */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) and (max-height:640px){
+  body .hero-photo-zone{ padding-bottom:4px; }
 }
 
 /* --------------------------------------------------------------
