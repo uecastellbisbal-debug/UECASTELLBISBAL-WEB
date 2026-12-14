@@ -4081,7 +4081,12 @@ function normalizarEquipoFederacion(nombre){
     .replace(/[.,]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/\s+[AB]$/, "");
+    .replace(/\s+[AB]$/, "")
+    // al final se quitan acentos, espacios y cualquier signo: así "U.E." y
+    // "UE", "CF" y "C.F." o "FÚTBOL" y "FUTBOL" quedan iguales (la hoja ha
+    // cambiado de formato más de una vez al pegar la clasificación)
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Z0-9]/g, "");
 }
 const NOMBRES_EQUIPOS_FEDERACION = {};
 [
@@ -4102,7 +4107,10 @@ const NOMBRES_EQUIPOS_FEDERACION = {};
   ["VALLIRANA C.F. \"A\"", "Vallirana C.F."],
   // la hoja tiene una errata ("ANT ANDREU" sin la "S"): se admiten las dos
   ["ANT ANDREU DE LA BARCA AGRUP. \"A\"", "Sant Andreu de la Barca"],
-  ["SANT ANDREU DE LA BARCA AGRUP. \"A\"", "Sant Andreu de la Barca"]
+  ["SANT ANDREU DE LA BARCA AGRUP. \"A\"", "Sant Andreu de la Barca"],
+  // formato nuevo de la hoja (diciembre 2026): dos equipos cambian el orden de las palabras
+  ["AGRUP SANT ANDREU DE LA BARCA. A", "Sant Andreu de la Barca"],
+  ["ASOCIACIÓN DE SANT VICENÇ DELS HORTS. FÚTBOL A", "Sant Vicenç dels Horts"]
 ].forEach(([crudo, limpio]) => { NOMBRES_EQUIPOS_FEDERACION[normalizarEquipoFederacion(crudo)] = limpio; });
 
 /* ---------- convierte una fila de la hoja (formato federación) en un equipo tal como lo espera el resto del código ---------- */
