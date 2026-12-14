@@ -371,6 +371,10 @@ ul{ list-style:none; }
   color:#c9a227;
   text-shadow:none;
 }
+.mvp-patrocinio strong.patrocinador-naranja{
+  color:#ffb06b;
+  text-shadow:0 0 8px rgba(255,176,107,0.35);
+}
 .mvp-patrocinio strong.patrocinador-granate{
   color:#b83a48;
   text-shadow:none;
@@ -660,6 +664,7 @@ let jornadasMVP = [
   { jornada: 6, rival: "Penya Barcelonista Sant Vicenç", fecha: "24/10/2026", mvp: "Frank", patrocinador: "Acros Fitness Club", fotos: ["assets/mvp-tercer-tiempo/j6-1.jpg", "assets/mvp-tercer-tiempo/j6-2.jpg"] },
   { jornada: 8, rival: "Torrelles U.E.", fecha: "07/11/2026", mvp: "Ernest", patrocinador: ["Bar Salsa", "Tasta'm"], fotos: ["assets/mvp-tercer-tiempo/j8-1.jpg", "assets/mvp-tercer-tiempo/j8-2.jpg"] },
   { jornada: 10, rival: "Sant Vicenç dels Horts", fecha: "21/11/2026", mvp: "Unai", nota: "🏆 MVP DE LA JORNADA: UNAI", patrocinador: "New Generation Men's Salón", fotos: ["assets/mvp-tercer-tiempo/j10-1.jpg", "assets/mvp-tercer-tiempo/j10-2.jpg?v=2"] },
+  { jornada: 12, rival: "Martorell C.F. B", fecha: "12/12/2026", mvp: "Izan", nota: "🏆 MVP DE LA JORNADA: IZAN", patrocinador: "Tubifruit", fotos: ["assets/mvp-tercer-tiempo/j12-1.jpg", "assets/mvp-tercer-tiempo/j12-2.jpg"] },
 ];
 
 /* color del nombre de cada patrocinador (ver .mvp-patrocinio strong en el CSS);
@@ -668,7 +673,8 @@ const CLASE_PATROCINADOR = {
   "Acros Fitness Club": "patrocinador-amarillo",
   "Tasta'm": "patrocinador-amarillo",
   "Bar Salsa": "patrocinador-granate",
-  "SIRT": "patrocinador-normal"
+  "SIRT": "patrocinador-normal",
+  "Tubifruit": "patrocinador-naranja"
 };
 
 /* patrocinador puede ser un nombre o una lista de nombres: "A", "A y B", "A, B y C" */
